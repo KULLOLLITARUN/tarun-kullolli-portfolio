@@ -14,6 +14,8 @@ import { useReducedMotion } from '../hooks.js'
 let nextId = 1
 // Once the live model fails (out of quota, down), answer offline for a while instead of waiting on it each time.
 const liveGate = createLiveGate()
+const THINKING = 'Kairo is thinking…'
+const STILL_THINKING = 'Still thinking, one moment…'
 const OFFLINE_NOTE = 'The live assistant is busy right now, so this answer comes straight from his résumé.'
 
 // Live answer from Groq via /api/chat, streamed: onText gets the text so far as it arrives.
@@ -92,6 +94,7 @@ export default function Chat({ visible }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [announce, setAnnounce] = useState('')
+  const [wait, setWait] = useState(0) // 0 = quick, 1 = the answer is taking a while
   const [mode, setMode] = useState(null) // 'live' | 'offline' after the first answer
   const [logging, setLogging] = useState(false) // questions are logged (server/questionLog.js)
   const noted = useRef(false) // the offline note is shown once per visit
@@ -138,6 +141,14 @@ export default function Chat({ visible }) {
     setMessages((ms) => [...ms, { id: nextId++, from: 'user', text: q }])
     faceState.thinking = true
     orbController.contract() // the orbs squeeze, then release into thinking
+    setWait(0)
+    setAnnounce(THINKING)
+    // A slow live model: say so, in the label and to screen readers.
+    later(() => {
+      if (typing) return
+      setWait(1)
+      setAnnounce(STILL_THINKING)
+    }, 3000)
 
     // The offline engine always runs: it supplies follow-up chips and action links,
     // and its text is used whenever the live model is unavailable.
@@ -249,6 +260,7 @@ export default function Chat({ visible }) {
               <i />
               <i />
             </span>
+            <span className="typing-label mono">{wait ? STILL_THINKING : THINKING}</span>
           </li>
         )}
       </ol>

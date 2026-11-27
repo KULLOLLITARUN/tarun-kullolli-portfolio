@@ -159,16 +159,6 @@ export default function Hero({ onTour }) {
   // Wide screens with motion get the golden canvas orb as Kairo's hero avatar; phones, narrow
   // windows and reduced motion keep Kairo's own drawing.
   // If the canvas cannot draw, Kairo's own drawing comes back.
-  // The particle scene only renders while the hero is on screen: once it has scrolled away, a
-  // full-screen WebGL scene with bloom would keep burning the GPU behind the rest of the page.
-  const [inView, setInView] = useState(true)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '120px 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
   const [orbFailed, setOrbFailed] = useState(false)
   const onOrbFail = useCallback(() => setOrbFailed(true), [])
   const orbOn = wide && !reduce && !orbFailed
@@ -223,7 +213,7 @@ export default function Hero({ onTour }) {
         {particles && fontsReady ? (
           <Suspense fallback={null}>
             <ParticleScene
-              active={inView}
+              active
               split={split}
               resolved={resolved}
               nameAnchor={nameRef}

@@ -161,14 +161,17 @@ export default function KairoOrb({
 
     // ---- colour: re-read when the theme changes -------------------------
     let pal = readAccent()
+    let palVer = 0 // bumps when the accent changes, so cached streak colours are rebuilt
     const onTheme = () => {
       pal = readAccent()
+      palVer++
     }
     window.addEventListener('theme-change', onTheme)
     const mo = new MutationObserver(onTheme)
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-theme', 'class'] })
     // dh is the hue offset from the accent (the gold spread is about +-7 degrees)
     const tint = (dh, l, a) => `hsla(${pal.h + dh},${pal.s}%,${l}%,${a})`
+    const tintSolid = (dh, l) => `hsl(${pal.h + dh},${pal.s}%,${l}%)`
 
     // ---- outer geometry: the gold shell ------------------------------------
     const shell = Array.from({ length: Math.round(1700 * density) }, () => {
@@ -188,8 +191,13 @@ export default function KairoOrb({
         rad: rnd(0.95, 1.05),
         k: Math.random(), // when it peels off as the page scrolls (0 to 1 of the spread)
         ph: rnd(0, TAU),
+        col: '', // its solid colour, cached (the alpha goes in globalAlpha, so no string per frame)
+        colVer: -1,
       }
     })
+    // the two ends of a streak, reused every frame instead of allocating new arrays
+    const A = [0, 0]
+    const B = [0, 0]
 
     // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
     const arcs = Array.from({ length: Math.max(10, Math.round(80 * density)) }, () => {
@@ -468,14 +476,39 @@ export default function KairoOrb({
       // where the chat panel is, in this canvas (only while the page is scrolling apart)
       const chatBox = sa > 0 ? layout.chatBox : null
       const asm = !small && C.wakeT < 1
+      const shellA = wS * outerFade
       for (const s of shell) {
         const sh = 0.6 + 0.4 * Math.sin(t * 2 + s.ph)
         const len = s.len * (1 + cur.stream * 1.8 * sh) * (1 + 0.5 * env)
         const rr = s.rad + (mode === 'thinking' ? 0.015 * Math.sin(t * 5 + s.ph) : 0)
-        const p0 = rot(s.p)
-        const p1 = rot(norm([s.p[0] + s.t[0] * len, s.p[1] + s.t[1] * len, s.p[2] + s.t[2] * len]))
-        const a = pr([p0[0] * rr, p0[1] * rr, p0[2] * rr], shellM)
-        const b = pr([p1[0] * rr, p1[1] * rr, p1[2] * rr], shellM)
+        // Both ends of the streak, rotated and projected inline (the same maths as rot, norm and pr):
+        // this runs about 1,700 times a frame, so it allocates nothing.
+        const px = s.p[0]
+        const py = s.p[1]
+        const pz = s.p[2]
+        const z0r = -px * sy_ + pz * cy_
+        const x0 = px * cy_ + pz * sy_
+        const y0 = py * cp_ - z0r * sp_
+        const z0 = py * sp_ + z0r * cp_
+        let qx = px + s.t[0] * len
+        let qy = py + s.t[1] * len
+        let qz = pz + s.t[2] * len
+        const ql = Math.hypot(qx, qy, qz) || 1
+        qx /= ql
+        qy /= ql
+        qz /= ql
+        const z1r = -qx * sy_ + qz * cy_
+        const x1 = qx * cy_ + qz * sy_
+        const y1 = qy * cp_ - z1r * sp_
+        const z1 = qy * sp_ + z1r * cp_
+        const f0 = (sc * shellM) / (1 - z0 * rr * 0.12)
+        const f1 = (sc * shellM) / (1 - z1 * rr * 0.12)
+        const a = A
+        const b = B
+        a[0] = c0 + x0 * rr * R * f0
+        a[1] = c0 + y0 * rr * R * f0
+        b[0] = c0 + x1 * rr * R * f1
+        b[1] = c0 + y1 * rr * R * f1
         // wake-up: the streak flies in from its scattered spot and settles (hero only)
         let fly = 1
         if (asm) {
@@ -505,7 +538,7 @@ export default function KairoOrb({
           }
         }
         const fade =
-          (p0[2] > 0 && Math.hypot(a[0] - c0, a[1] - c0) < fadeR ? SHELL_FADE.alpha : 1) *
+          (z0 > 0 && Math.hypot(a[0] - c0, a[1] - c0) < fadeR ? SHELL_FADE.alpha : 1) *
           fly *
           (1 - sm(0.55, 1, aw)) *
           (chatBox && a[0] > chatBox[0] && a[0] < chatBox[2] && a[1] > chatBox[1] && a[1] < chatBox[3]
@@ -517,12 +550,20 @@ export default function KairoOrb({
           const d = Math.hypot(a[0] - c0, a[1] - c0) / (R * sc)
           for (const w of C.waves) boost += w.a * Math.exp(-(((d - w.r) / w.w) ** 2))
         }
-        ctx.strokeStyle = tint(
-          s.h,
-          Math.min(92, s.l + DRIFT.lift * aw),
-          Math.min(1, s.a * dA(p0[2]) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost)),
-        )
-        ctx.lineWidth = (0.7 + dA(p0[2]) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
+        // The colour is solid and the alpha goes in globalAlpha: the same result as an hsla() string,
+        // without building a string for every streak every frame.
+        const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
+        if (al < 0.004) continue
+        ctx.globalAlpha = shellA * al
+        if (aw > 0) ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
+        else {
+          if (s.colVer !== palVer) {
+            s.col = tintSolid(s.h, s.l)
+            s.colVer = palVer
+          }
+          ctx.strokeStyle = s.col
+        }
+        ctx.lineWidth = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
         ctx.beginPath()
         ctx.moveTo(a[0], a[1])
         ctx.lineTo(b[0], b[1])

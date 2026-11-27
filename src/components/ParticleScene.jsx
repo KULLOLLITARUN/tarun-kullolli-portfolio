@@ -1254,6 +1254,27 @@ function ShootingStars() {
   )
 }
 
+// On a machine that cannot keep up, lower the render resolution a step at a time (never below 1x)
+// until frames are back under about 24 ms. A fast machine never sees it; it only ever steps down.
+function AdaptiveResolution() {
+  const setDpr = useThree((s) => s.setDpr)
+  const gl = useThree((s) => s.gl)
+  const acc = useRef({ t: 0, n: 0 })
+  useFrame((_, delta) => {
+    const a = acc.current
+    if (delta > 0.25) return // a stall (tab switch, resume), not a sustained load
+    a.t += delta
+    a.n++
+    if (a.t < 1.5) return
+    const avg = a.t / a.n
+    a.t = 0
+    a.n = 0
+    const cur = gl.getPixelRatio()
+    if (avg > 0.024 && cur > 1) setDpr(Math.max(1, Math.round((cur - 0.25) * 100) / 100))
+  })
+  return null
+}
+
 export default function ParticleScene({ active, split, resolved, nameAnchor, reduce, wide, onFormed, onSwept }) {
   const ndc = usePointer()
   return (
@@ -1263,6 +1284,7 @@ export default function ParticleScene({ active, split, resolved, nameAnchor, red
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       frameloop={active ? 'always' : 'never'}
     >
+      <AdaptiveResolution />
       <StarField ndc={ndc} wide={wide} reduce={reduce} />
       {reduce ? null : <ShootingStars />}
       <NameField

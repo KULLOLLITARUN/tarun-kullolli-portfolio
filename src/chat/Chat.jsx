@@ -230,7 +230,7 @@ export default function Chat({ visible }) {
       <header className="chat-head mono">
         <span>
           <span className="chat-orb-slot">
-            <KairoOrb size={30} density={0.2} ticks={false} className="chat-orb" />
+            <KairoOrb size={30} density={0.2} ticks={false} paused={!visible} className="chat-orb" />
           </span>{' '}
           KAIRO <span className="dim">{'// Assistant'}</span>
         </span>

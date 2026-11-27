@@ -114,10 +114,17 @@ export default function KairoOrb({
   tail = 0,
   onFail,
   onLight,
+  paused = false,
   className,
   style,
 }) {
   const canvasRef = useRef(null)
+  // While paused (the header orb with the chat still closed) nothing is drawn; the clock keeps
+  // running through the other orb, so it picks up in step when it wakes.
+  const pausedRef = useRef(paused)
+  useEffect(() => {
+    pausedRef.current = paused
+  })
   // The hero orb calls onLight(strength, innerRgb) every frame, so the page can be lit by it.
   const lightRef = useRef(onLight)
   useEffect(() => {
@@ -147,6 +154,14 @@ export default function KairoOrb({
       canvas.height = Math.round((size + tail) * DPR * q)
       ctx.setTransform(DPR * q, 0, 0, DPR * q, 0, 0)
     }
+    // Adaptive resolution (the hero orb): if frames stay slow, the canvas steps down in resolution
+    // until they are back to about 30 fps. It never goes below 1.2 device pixels per CSS pixel, and a
+    // machine that keeps up never leaves 1.
+    let quality = 1
+    const minQuality = Math.min(1, Math.max(0.6, 1.2 / DPR))
+    let lastNow = 0
+    let slowT = 0
+    let slowN = 0
     let lastY = 0
     let lastMove = -1e9
     let scrolling = false
@@ -191,13 +206,24 @@ export default function KairoOrb({
         rad: rnd(0.95, 1.05),
         k: Math.random(), // when it peels off as the page scrolls (0 to 1 of the spread)
         ph: rnd(0, TAU),
-        col: '', // its solid colour, cached (the alpha goes in globalAlpha, so no string per frame)
-        colVer: -1,
       }
     })
     // the two ends of a streak, reused every frame instead of allocating new arrays
     const A = [0, 0]
     const B = [0, 0]
+    // Streaks are drawn in groups: one colour of six (hue x lightness), one of AL_STEPS opacity steps and
+    // one width (quarter pixels) share a single path and one stroke(), so about 100 strokes a frame
+    // replace about 1,700. The steps are finer than the eye can tell on thin additive lines.
+    const AL_STEPS = 12
+    const W_KEYS = 16
+    const SHELL_H = [-4.7, 0, 4.7]
+    const SHELL_L = [60, 71]
+    const SHELL_COLS = SHELL_H.length * SHELL_L.length
+    const shellCols = new Array(SHELL_COLS).fill('')
+    let shellColsVer = -1
+    const buckets = []
+    const used = []
+    for (const s of shell) s.cb = (s.h < -2.33 ? 0 : s.h < 2.33 ? 1 : 2) * 2 + (s.l < 65.5 ? 0 : 1)
 
     // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
     const arcs = Array.from({ length: Math.max(10, Math.round(80 * density)) }, () => {
@@ -407,7 +433,7 @@ export default function KairoOrb({
           lastMove = nowMs
         }
         scrolling = nowMs - lastMove < SCROLL_RES_HOLD
-        setRes(scrolling ? SCROLL_RES : 1)
+        setRes(scrolling ? Math.min(quality, SCROLL_RES) : quality)
         const away = clamp01(window.scrollY / Math.max((layout.heroH || window.innerHeight) * 0.7, 1))
         sa += (away - sa) * Math.min(1, dt * 6)
         if (sa < 0.001) sa = 0
@@ -554,20 +580,50 @@ export default function KairoOrb({
         // without building a string for every streak every frame.
         const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
         if (al < 0.004) continue
-        ctx.globalAlpha = shellA * al
-        if (aw > 0) ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
-        else {
-          if (s.colVer !== palVer) {
-            s.col = tintSolid(s.h, s.l)
-            s.colVer = palVer
+        const lw = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
+        if (aw > 0) {
+          // peeling off as the page scrolls: each piece on its own, its colour lifting as it falls
+          ctx.globalAlpha = shellA * al
+          ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
+          ctx.lineWidth = lw
+          ctx.beginPath()
+          ctx.moveTo(a[0], a[1])
+          ctx.lineTo(b[0], b[1])
+          ctx.stroke()
+        } else {
+          // the rest of the time streaks of one colour, opacity step and width share a single path
+          const lv = Math.round(al * (AL_STEPS - 1))
+          if (lv > 0) {
+            const key = (s.cb * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, Math.round(lw * 4))
+            let bk = buckets[key]
+            if (!bk) bk = buckets[key] = []
+            if (!bk.length) used.push(key)
+            bk.push(a[0], a[1], b[0], b[1])
           }
-          ctx.strokeStyle = s.col
         }
-        ctx.lineWidth = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
-        ctx.beginPath()
-        ctx.moveTo(a[0], a[1])
-        ctx.lineTo(b[0], b[1])
-        ctx.stroke()
+      }
+      if (used.length) {
+        if (shellColsVer !== palVer) {
+          for (let i = 0; i < SHELL_COLS; i++) shellCols[i] = tintSolid(SHELL_H[(i / 2) | 0], SHELL_L[i % 2])
+          shellColsVer = palVer
+        }
+        for (const key of used) {
+          const bk = buckets[key]
+          const wi = key % W_KEYS
+          const rest = (key - wi) / W_KEYS
+          const lv = rest % AL_STEPS
+          ctx.globalAlpha = (shellA * lv) / (AL_STEPS - 1)
+          ctx.strokeStyle = shellCols[(rest - lv) / AL_STEPS]
+          ctx.lineWidth = wi / 4
+          ctx.beginPath()
+          for (let i = 0; i < bk.length; i += 4) {
+            ctx.moveTo(bk[i], bk[i + 1])
+            ctx.lineTo(bk[i + 2], bk[i + 3])
+          }
+          ctx.stroke()
+          bk.length = 0
+        }
+        used.length = 0
       }
 
       // gold shell: circuit arcs (and the tick rings below) sink and fade as the page scrolls
@@ -978,7 +1034,20 @@ export default function KairoOrb({
     } else {
       const loop = (now) => {
         const dt = C.tick(now) // the first orb to call this frame advances the shared clock
-        if (visible && !document.hidden) {
+        if (scrollApart && visible && !document.hidden && !scrolling && lastNow) {
+          const raw = now - lastNow
+          if (raw < 250) {
+            slowT += raw
+            slowN++
+            if (slowT >= 1500) {
+              if (slowT / slowN > 30 && quality > minQuality) quality = Math.max(minQuality, quality - 0.15)
+              slowT = 0
+              slowN = 0
+            }
+          }
+        }
+        lastNow = now
+        if (visible && !document.hidden && !pausedRef.current) {
           // while scrolling, every other frame is skipped (the time it owes is added to the next one)
           owedDt += dt
           skipFrame = scrolling && !skipFrame

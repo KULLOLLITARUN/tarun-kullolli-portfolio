@@ -142,7 +142,8 @@ function HeroOrb({ visible, heroRef, onFail }) {
         style={{ marginTop: tail / 2 }}
         aria-hidden="true"
       >
-        <KairoOrb size={size} tail={tail} scrollApart onFail={onFail} onLight={onLight} />
+        {/* Not drawn until the reveal: during the particle intro the orb is not on screen yet. */}
+        <KairoOrb size={size} tail={tail} scrollApart onFail={onFail} onLight={onLight} paused={!visible} />
       </div>
     </>
   )

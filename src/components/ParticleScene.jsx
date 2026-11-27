@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { profile } from '../data.js'
@@ -1275,16 +1275,44 @@ function AdaptiveResolution() {
   return null
 }
 
+// Compile the scene's shaders without blocking the page. Compiling them on the first frame holds the
+// main thread for more than half a second; compileAsync lets the GPU process do it in parallel
+// (KHR_parallel_shader_compile), and rendering starts once it is done. A timer starts it anyway if
+// that never finishes.
+function Precompile({ onDone }) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    let alive = true
+    const done = () => alive && onDone()
+    const timer = setTimeout(done, 1500)
+    try {
+      gl.compileAsync(scene, camera).then(done, done)
+    } catch {
+      done()
+    }
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [gl, scene, camera, onDone])
+  return null
+}
+
 export default function ParticleScene({ active, split, resolved, nameAnchor, reduce, wide, onFormed, onSwept }) {
   const ndc = usePointer()
+  const [compiled, setCompiled] = useState(false)
+  const onCompiled = useCallback(() => setCompiled(true), [])
   return (
     <Canvas
       camera={{ position: [0, 0, 10], fov: 35 }}
       dpr={[1, 1.75]}
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
-      frameloop={active ? 'always' : 'never'}
+      frameloop={active && compiled ? 'always' : 'never'}
     >
       <AdaptiveResolution />
+      <Precompile onDone={onCompiled} />
       <StarField ndc={ndc} wide={wide} reduce={reduce} />
       {reduce ? null : <ShootingStars />}
       <NameField

@@ -10,6 +10,14 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # ESLint 10 is skipped for now: eslint-plugin-jsx-a11y and eslint-plugin-react only support ESLint 9 or
+    # older, so the major bump fails the tests. @eslint/js is versioned with eslint, so it is held back too.
+    # Remove these when both plugins list ESLint 10 as a supported peer.
+    ignore:
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

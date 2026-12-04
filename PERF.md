@@ -33,13 +33,33 @@ and ~1.3 s (the three.js first frame). They reproduce in the production build (h
 software rendering: long tasks at ~0.1 s, ~0.65-0.8 s when the particle-scene chunk arrives, and
 ~1.0-1.4 s), so they are not only dev-mode overhead.
 
-| Idea                                                                                                                    | Commit        | Before                                                                                         | After                                                            | Verdict  | Why                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cache `window.scrollY` in one shared `pageScroll.y` (passive scroll listener) instead of reading it in every frame loop | not committed | `scrollY` getter 66-208 ms in the first 2.6 s; layouts 90-98 (187-210 ms); task 1,804-1,884 ms | `scrollY` ~0 ms; layouts 92-95 (196-215 ms); task 1,803-1,903 ms | reverted | The cost moved, it did not go away: `getBoundingClientRect` rose from 7-19 ms to 97-248 ms because it now pays the same forced layout. Layout count, layout time and total task time were unchanged (five interleaved runs), and the long-task sum before 2 s overlapped (798-1,102 vs 925-1,049 ms over six loads). Frames over 25 ms before 1.5 s dropped slightly (mean 5.3 to 4.2), inside noise. |
+| Idea                                                                                                                    | Commit        | Before                                                                                                                              | After                                                                                                                                                                  | Verdict  | Why                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache `window.scrollY` in one shared `pageScroll.y` (passive scroll listener) instead of reading it in every frame loop | not committed | `scrollY` getter 66-208 ms in the first 2.6 s; layouts 90-98 (187-210 ms); task 1,804-1,884 ms                                      | `scrollY` ~0 ms; layouts 92-95 (196-215 ms); task 1,803-1,903 ms                                                                                                       | reverted | The cost moved, it did not go away: `getBoundingClientRect` rose from 7-19 ms to 97-248 ms because it now pays the same forced layout. Layout count, layout time and total task time were unchanged (five interleaved runs), and the long-task sum before 2 s overlapped (798-1,102 vs 925-1,049 ms over six loads). Frames over 25 ms before 1.5 s dropped slightly (mean 5.3 to 4.2), inside noise. |
+| Read the orb's accent from `themeState.colors.accent` instead of `getComputedStyle` in `readAccent` (`KairoOrb.jsx`)    | not committed | 3 forced style recalcs from `readAccent`, 46-50 ms; layouts 67-71 (124-156 ms); style recalcs 79-82 (107-112 ms) (three dev traces) | `readAccent` gone, but `Hero.jsx` `measure` gained 2 forced style recalcs of 37-44 ms; layouts 69-73 (126-134 ms); style recalcs 79-83 (104-108 ms) (three dev traces) | reverted | The cost moved again. About 940 elements restyle when the web fonts finish loading ("Fonts changed" invalidations, 939 both before and after); that work is paid by whichever code first forces a style flush, which was `readAccent` and is now `measure`. Totals did not move beyond run-to-run variation.                                                                                          |
 
-What the attempt showed: about 92 layouts in 2.6 s is roughly one per frame, so the page is not
-flushing layout repeatedly within a frame. The ~200 ms of layout comes from something changing the DOM
-or styles on every frame during the intro, and reading `scrollY` was only where that bill was paid.
+What the `scrollY` attempt showed: about 92 layouts in 2.6 s is roughly one per frame, so the page is
+not flushing layout repeatedly within a frame. The ~200 ms of layout comes from something changing the
+DOM or styles on every frame during the intro, and reading `scrollY` was only where that bill was paid.
+
+What a Chrome trace of the first 1.5 s showed (dev build, invalidation tracking on, headless; 68
+layouts, 124 ms, and 79 style recalcs, 107 ms). Counts are inflated by tracing, so read them as
+relative:
+
+- The mascot rewrites SVG attributes every frame, and each write is logged as an "SVG resource
+  invalidated" layout invalidation. In `Mascot.jsx`: `setArm` (666-668), the eyes, brows and cheeks
+  block (768-782), the floating hearts loop (810-813), the legs and `zzz` (912-923). About 114 frames
+  each wrote these attributes, and the three hearts wrote `cx`, `cy`, `r` and `opacity` (about 342
+  writes each). This is the main source of per-frame invalidation. Not yet tried: skip writes whose
+  value did not change, run the mascot's loop at 30 fps like the orb, or start it after the intro.
+- `readAccent` forced 3 style recalcs costing 46-50 ms, but only because fonts were still loading
+  (see the table). The same restyle would still happen at the next style flush.
+- `Hero.jsx` `measure` forces one layout (13 ms) through `el.clientHeight`; the `ResizeObserver`
+  entry's size would avoid that.
+- The starfield's `window.scrollY` read (`ParticleScene.jsx`) forced 29 layouts (22 ms) and 29 style
+  recalcs (27 ms), but it is only the first reader after the mascot's writes. Not the cause.
+- About 1,000 "Added to layout" invalidations had no JavaScript stack (probably React inserting DOM
+  during the intro); not attributed.
 
 Where the load time goes (CPU profile of the dev build, first 2.6 s, self time): the starfield's
 `useFrame` 195 ms (which is where the `scrollY` reads sit), three's first use of its programs 65 ms,
@@ -49,9 +69,14 @@ off-thread with `compileAsync`.
 
 ## Still open
 
-- Find what dirties layout on every frame during the intro (the hero's intro animations, or the
-  per-frame DOM style writes in the mascot and particle scene). Trace it with a Performance
-  recording in a real browser before changing code; headless Chrome cannot show real GPU timings.
+- Fonts: `index.html` has no `<link rel="preload">` for the web fonts, and about 940 elements restyle
+  when they arrive during the intro (939 "Fonts changed" invalidations, 37-50 ms of forced style
+  recalc whichever code reads first). Untested idea: preload the font files, or make sure the fonts
+  are ready before the first style pass, so the restyle leaves the intro window.
+- The mascot's per-frame SVG attribute writes (see above): skip unchanged writes, halve the loop rate,
+  or start it after the intro. Measure with the same trace (`Layout`, `UpdateLayoutTree` and the
+  invalidation counts for `Mascot.jsx`) and keep it only if they drop beyond run-to-run variation.
+- `Hero.jsx` `measure`: use the `ResizeObserver` entry's size instead of `el.clientHeight`.
 - Dashed edge strokes run on all 18 glass sheets (36 dashed strokes a redraw at full detail). Dashing
   is expensive in the rasteriser. Limiting it to the 6 big sheets would change the look, so it is
   the owner's call.

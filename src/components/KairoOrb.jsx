@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createQualityGovernor } from '../orb/adaptiveQuality.js'
 import { orbController } from '../orb/orbController.js'
 import {
   ASSEMBLE,
@@ -174,10 +175,9 @@ export default function KairoOrb({
       ctx.setTransform(DPR * q, 0, 0, DPR * q, 0, 0)
     }
     // Adaptive resolution (the hero orb): if frames stay slow, the canvas steps down in resolution
-    // until they are back to about 30 fps. It never goes below 1.2 device pixels per CSS pixel, and a
-    // machine that keeps up never leaves 1.
-    let quality = 1
-    const minQuality = Math.min(1, Math.max(0.6, 1.2 / DPR))
+    // until they are back to about 30 fps, and back up again once they have run fast for a while. It never
+    // goes below 1.2 device pixels per CSS pixel, and a machine that keeps up never leaves 1.
+    const gov = createQualityGovernor(Math.min(1, Math.max(0.6, 1.2 / DPR))) // orb/adaptiveQuality.js
     let lastNow = 0
     let slowT = 0
     let slowN = 0
@@ -234,14 +234,57 @@ export default function KairoOrb({
     // one width (quarter pixels) share a single path and one stroke(), so about 100 strokes a frame
     // replace about 1,700. The steps are finer than the eye can tell on thin additive lines.
     const AL_STEPS = 12
-    const W_KEYS = 16
+    const W_KEYS = 24 // up to 6 px: falling pieces are thicker and burn brighter than the resting shell
+    const LIFT_STEPS = 4 // how far a falling piece's colour has lifted toward white (0 = not at all)
     const SHELL_H = [-4.7, 0, 4.7]
     const SHELL_L = [60, 71]
-    const SHELL_COLS = SHELL_H.length * SHELL_L.length
+    const SHELL_COLS = SHELL_H.length * SHELL_L.length * LIFT_STEPS
     const shellCols = new Array(SHELL_COLS).fill('')
     let shellColsVer = -1
     const buckets = []
     const used = []
+    // The tick rings and the scratches are batched the same way: segments of one look share a path and
+    // one stroke(). The look is a width class and an opacity step (the scratches also a flicker level).
+    const TICK_STEPS = 12
+    const tickB = []
+    const tickUsed = []
+    const SC_STEPS = 10
+    const SC_LV = [0.45, 0.62, 0.8] // how much white the scratch colour has at each flicker level
+    const SC_WK = [1.05, 1.3, 1.6] // and how much thicker it is
+    const scB = []
+    const scUsed = []
+    // The circuit arcs: polylines, in a flat list per look (a point count, then x and y for each point)
+    const ARC_STEPS = 12
+    const ARC_W_KEYS = 16 // widths in quarter pixels, up to 4 px
+    const arcB = []
+    const arcUsed = []
+    const arcPts = [] // one piece's points while it is being built
+    const arcCols = new Array(3).fill('')
+    let arcColsVer = -1
+    // and so are the rim loops' segments, by rim and brightness level
+    const RIM_STEPS = 8
+    const rimB = []
+    const rimUsed = []
+    const flush = (bk, usedKeys, draw) => {
+      for (const key of usedKeys) {
+        const seg = bk[key]
+        draw(key)
+        ctx.beginPath()
+        for (let i = 0; i < seg.length; i += 4) {
+          ctx.moveTo(seg[i], seg[i + 1])
+          ctx.lineTo(seg[i + 2], seg[i + 3])
+        }
+        ctx.stroke()
+        seg.length = 0
+      }
+      usedKeys.length = 0
+    }
+    const addSeg = (bk, usedKeys, key, x0, y0, x1, y1) => {
+      let seg = bk[key]
+      if (!seg) seg = bk[key] = []
+      if (!seg.length) usedKeys.push(key)
+      seg.push(x0, y0, x1, y1)
+    }
     for (const s of shell) s.cb = (s.h < -2.33 ? 0 : s.h < 2.33 ? 1 : 2) * 2 + (s.l < 65.5 ? 0 : 1)
 
     // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
@@ -267,6 +310,8 @@ export default function KairoOrb({
         al: rnd(0.35, 0.95),
       }
     })
+    // an arc's colour class: the nearest of the shell's three hues (-4.7, 0, 4.7)
+    for (const c of arcs) c.hc = c.h < -2.33 ? 0 : c.h < 2.33 ? 1 : 2
 
     const rings = ticks
       ? Array.from({ length: 4 }, (_, i) => {
@@ -459,7 +504,7 @@ export default function KairoOrb({
           lastMove = nowMs
         }
         scrolling = nowMs - lastMove < SCROLL_RES_HOLD
-        setRes(scrolling ? Math.min(quality, SCROLL_RES) : quality)
+        setRes(scrolling ? Math.min(gov.quality, SCROLL_RES) : gov.quality)
         const away = clamp01(window.scrollY / Math.max((layout.heroH || window.innerHeight) * 0.7, 1))
         sa += (away - sa) * Math.min(1, dt * 6)
         if (sa < 0.001) sa = 0
@@ -607,30 +652,27 @@ export default function KairoOrb({
         const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
         if (al < 0.004) continue
         const lw = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
-        if (aw > 0) {
-          // peeling off as the page scrolls: each piece on its own, its colour lifting as it falls
-          ctx.globalAlpha = shellA * al
-          ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
-          ctx.lineWidth = lw
-          ctx.beginPath()
-          ctx.moveTo(a[0], a[1])
-          ctx.lineTo(b[0], b[1])
-          ctx.stroke()
-        } else {
-          // the rest of the time streaks of one colour, opacity step and width share a single path
-          const lv = Math.round(al * (AL_STEPS - 1))
-          if (lv > 0) {
-            const key = (s.cb * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, Math.round(lw * 4))
-            let bk = buckets[key]
-            if (!bk) bk = buckets[key] = []
-            if (!bk.length) used.push(key)
-            bk.push(a[0], a[1], b[0], b[1])
-          }
+        // Streaks of one colour, lift step, opacity step and width share a single path. While the page
+        // scrolls, a falling piece's colour lifts toward white as it goes (LIFT_STEPS levels of it).
+        const lv = Math.round(al * (AL_STEPS - 1))
+        if (lv > 0) {
+          const lf = aw > 0 ? Math.round(aw * (LIFT_STEPS - 1)) : 0
+          // falling pieces use half-pixel widths (every other key), so they share more paths
+          const wk = aw > 0 ? Math.round(lw * 2) * 2 : Math.round(lw * 4)
+          const key = ((s.cb * LIFT_STEPS + lf) * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, wk)
+          let bk = buckets[key]
+          if (!bk) bk = buckets[key] = []
+          if (!bk.length) used.push(key)
+          bk.push(a[0], a[1], b[0], b[1])
         }
       }
       if (used.length) {
         if (shellColsVer !== palVer) {
-          for (let i = 0; i < SHELL_COLS; i++) shellCols[i] = tintSolid(SHELL_H[(i / 2) | 0], SHELL_L[i % 2])
+          for (let i = 0; i < SHELL_COLS; i++) {
+            const cb = (i / LIFT_STEPS) | 0
+            const lift = (DRIFT.lift * (i % LIFT_STEPS)) / (LIFT_STEPS - 1)
+            shellCols[i] = tintSolid(SHELL_H[(cb / 2) | 0], Math.min(92, SHELL_L[cb % 2] + lift))
+          }
           shellColsVer = palVer
         }
         for (const key of used) {
@@ -657,30 +699,72 @@ export default function KairoOrb({
       if (!scrollApart || wS * outerFade > 0.01) {
         ctx.save()
         ctx.translate(0, sa * sa * R * 0.9)
+        // Each arc piece is a polyline. Pieces of one colour class, opacity step and width share a
+        // single path. The rotation and projection are inlined (the same maths as rot and pr), so
+        // no point allocates.
+        const arcF = sc * shellM
         for (const c of arcs) {
+          const wk = Math.min(ARC_W_KEYS - 1, Math.round(c.w * k * 4))
           for (const [s0, sp] of c.segs) {
             const st = s0 + t * c.spin
             const n = Math.max(6, Math.round(sp * 14))
-            ctx.lineWidth = c.w * k
-            ctx.beginPath()
             let zs = 0
+            const at = arcPts.length
+            arcPts.length = at + (n + 1) * 2
             for (let i = 0; i <= n; i++) {
               const th = st + (sp * i) / n
               const cs = Math.cos(th)
               const sn = Math.sin(th)
-              const p = rot([
-                (c.a[0] * cs + c.b[0] * sn) * c.r,
-                (c.a[1] * cs + c.b[1] * sn) * c.r,
-                (c.a[2] * cs + c.b[2] * sn) * c.r,
-              ])
-              const q = pr(p, shellM)
-              zs += p[2]
-              if (i) ctx.lineTo(q[0], q[1])
-              else ctx.moveTo(q[0], q[1])
+              const vx = (c.a[0] * cs + c.b[0] * sn) * c.r
+              const vy = (c.a[1] * cs + c.b[1] * sn) * c.r
+              const vz = (c.a[2] * cs + c.b[2] * sn) * c.r
+              const zr = -vx * sy_ + vz * cy_
+              const z = vy * sp_ + zr * cp_
+              const f = arcF / (1 - z * 0.12)
+              arcPts[at + i * 2] = c0 + (vx * cy_ + vz * sy_) * R * f
+              arcPts[at + i * 2 + 1] = c0 + (vy * cp_ - zr * sp_) * R * f
+              zs += z
             }
-            ctx.strokeStyle = tint(c.h, 62, c.al * dA(zs / (n + 1)) * (0.8 + 0.2 * env))
-            ctx.stroke()
+            const lv = Math.round(Math.min(1, c.al * dA(zs / (n + 1)) * (0.8 + 0.2 * env)) * (ARC_STEPS - 1))
+            if (lv < 1) {
+              arcPts.length = at
+              continue
+            }
+            const key = (c.hc * ARC_STEPS + lv) * ARC_W_KEYS + wk
+            let bk = arcB[key]
+            if (!bk) bk = arcB[key] = []
+            if (!bk.length) arcUsed.push(key)
+            bk.push(n + 1)
+            for (let i = at; i < arcPts.length; i++) bk.push(arcPts[i])
+            arcPts.length = at
           }
+        }
+        if (arcUsed.length) {
+          if (arcColsVer !== palVer) {
+            for (let i = 0; i < SHELL_H.length; i++) arcCols[i] = tintSolid(SHELL_H[i], 62)
+            arcColsVer = palVer
+          }
+          const arcBase = wS * outerFade
+          for (const key of arcUsed) {
+            const bk = arcB[key]
+            const wk = key % ARC_W_KEYS
+            const rest = (key - wk) / ARC_W_KEYS
+            const lv = rest % ARC_STEPS
+            ctx.globalAlpha = (arcBase * lv) / (ARC_STEPS - 1)
+            ctx.strokeStyle = arcCols[(rest - lv) / ARC_STEPS]
+            ctx.lineWidth = wk / 4
+            ctx.beginPath()
+            for (let i = 0; i < bk.length; ) {
+              const cnt = bk[i++]
+              ctx.moveTo(bk[i], bk[i + 1])
+              for (let j = 1; j < cnt; j++) ctx.lineTo(bk[i + j * 2], bk[i + j * 2 + 1])
+              i += cnt * 2
+            }
+            ctx.stroke()
+            bk.length = 0
+          }
+          arcUsed.length = 0
+          ctx.globalAlpha = arcBase
         }
 
         // gold shell: tick rings
@@ -695,14 +779,18 @@ export default function KairoOrb({
             const p1 = rot([d[0] * (rg.r + L), d[1] * (rg.r + L), d[2] * (rg.r + L)])
             const a = pr(p0, shellM)
             const b = pr(p1, shellM)
-            ctx.strokeStyle = tint(0, 66, 0.75 * dA(p0[2]))
-            ctx.lineWidth = (i % 5 === 0 ? 1.4 : 0.7) * k
-            ctx.beginPath()
-            ctx.moveTo(a[0], a[1])
-            ctx.lineTo(b[0], b[1])
-            ctx.stroke()
+            const lv = Math.round(dA(p0[2]) * TICK_STEPS)
+            addSeg(tickB, tickUsed, lv * 2 + (i % 5 === 0 ? 1 : 0), a[0], a[1], b[0], b[1])
           }
         }
+        const tickBase = wS * outerFade
+        const tickCol = tintSolid(0, 66)
+        flush(tickB, tickUsed, (key) => {
+          ctx.globalAlpha = (tickBase * 0.75 * (key >> 1)) / TICK_STEPS
+          ctx.strokeStyle = tickCol
+          ctx.lineWidth = (key & 1 ? 1.4 : 0.7) * k
+        })
+        ctx.globalAlpha = tickBase
 
         ctx.restore()
       }
@@ -877,16 +965,26 @@ export default function KairoOrb({
           const a = pi(p0)
           const b = pi(p1)
           const al = (sc2.al * (0.3 + 0.5 * act) + fl * 0.4) * dA((p0[2] + p1[2]) / 2)
-          ctx.strokeStyle = iw(0.4 + fl * 0.45, Math.min(1, al))
-          ctx.lineWidth = sc2.w * ki * (1 + fl * 0.8)
-          ctx.beginPath()
-          ctx.moveTo(a[0], a[1])
-          ctx.lineTo(b[0], b[1])
-          ctx.stroke()
+          const lv = Math.round(Math.min(1, al) * (SC_STEPS - 1))
+          if (lv < 1) continue
+          const fq = fl > 0.65 ? 2 : fl > 0.25 ? 1 : 0
+          addSeg(scB, scUsed, ((fq * SC_STEPS + lv) * 2) + (sc2.w > 0.65 ? 1 : 0), a[0], a[1], b[0], b[1])
         }
+        const scBase = innerA
+        flush(scB, scUsed, (key) => {
+          const wc = key & 1
+          const rest = key >> 1
+          const lv = rest % SC_STEPS
+          const fq = (rest - lv) / SC_STEPS
+          ctx.globalAlpha = (scBase * lv) / (SC_STEPS - 1)
+          ctx.strokeStyle = iw(SC_LV[fq], 1)
+          ctx.lineWidth = (wc ? 0.8 : 0.5) * ki * SC_WK[fq]
+        })
+        ctx.globalAlpha = scBase
 
         // two thin wobbling rim loops, bright where the membrane folds (hero only)
-        for (const rm of rims) {
+        for (let ri = 0; ri < rims.length; ri++) {
+          const rm = rims[ri]
           let prev = null
           for (let i = 0; i <= 96; i++) {
             const ph = (i / 96) * TAU
@@ -901,17 +999,18 @@ export default function KairoOrb({
                 0.04 * env)
             const pt = [c0 + rm.off[0] * R + Math.cos(ph) * rr, c0 + rm.off[1] * R + Math.sin(ph) * rr * 0.96]
             if (prev) {
+              // brightness of this stretch of the loop, in RIM_STEPS levels (stretches of one level share a path)
               const b0 = Math.pow(0.5 + 0.5 * Math.sin(3 * ph + rm.ph * 2 + C.mt * 0.7), 2)
-              ctx.strokeStyle = iw(0.15 + 0.4 * b0, 0.14 + 0.55 * b0 * (0.7 + 0.3 * act))
-              ctx.lineWidth = rm.w * k * (0.35 + 0.5 * b0)
-              ctx.beginPath()
-              ctx.moveTo(prev[0], prev[1])
-              ctx.lineTo(pt[0], pt[1])
-              ctx.stroke()
+              addSeg(rimB, rimUsed, ri * RIM_STEPS + Math.round(b0 * (RIM_STEPS - 1)), prev[0], prev[1], pt[0], pt[1])
             }
             prev = pt
           }
         }
+        flush(rimB, rimUsed, (key) => {
+          const b0 = (key % RIM_STEPS) / (RIM_STEPS - 1)
+          ctx.strokeStyle = iw(0.15 + 0.4 * b0, 0.14 + 0.55 * b0 * (0.7 + 0.3 * act))
+          ctx.lineWidth = rims[(key / RIM_STEPS) | 0].w * k * (0.35 + 0.5 * b0)
+        })
 
         // the heart: streaks, a halo and the white-hot centre. It is dim but already there on wake-up.
         ctx.globalAlpha = heartA
@@ -1072,7 +1171,7 @@ export default function KairoOrb({
             slowT += raw
             slowN++
             if (slowT >= 1500) {
-              if (slowT / slowN > 30 && quality > minQuality) quality = Math.max(minQuality, quality - 0.15)
+              gov.update(slowT / slowN, now)
               slowT = 0
               slowN = 0
             }

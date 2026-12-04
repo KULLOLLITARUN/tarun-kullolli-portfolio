@@ -253,6 +253,10 @@ export default function KairoOrb({
     const SC_WK = [1.05, 1.3, 1.6] // and how much thicker it is
     const scB = []
     const scUsed = []
+    // and so are the rim loops' segments, by rim and brightness level
+    const RIM_STEPS = 8
+    const rimB = []
+    const rimUsed = []
     const flush = (bk, usedKeys, draw) => {
       for (const key of usedKeys) {
         const seg = bk[key]
@@ -927,7 +931,8 @@ export default function KairoOrb({
         ctx.globalAlpha = scBase
 
         // two thin wobbling rim loops, bright where the membrane folds (hero only)
-        for (const rm of rims) {
+        for (let ri = 0; ri < rims.length; ri++) {
+          const rm = rims[ri]
           let prev = null
           for (let i = 0; i <= 96; i++) {
             const ph = (i / 96) * TAU
@@ -942,17 +947,18 @@ export default function KairoOrb({
                 0.04 * env)
             const pt = [c0 + rm.off[0] * R + Math.cos(ph) * rr, c0 + rm.off[1] * R + Math.sin(ph) * rr * 0.96]
             if (prev) {
+              // brightness of this stretch of the loop, in RIM_STEPS levels (stretches of one level share a path)
               const b0 = Math.pow(0.5 + 0.5 * Math.sin(3 * ph + rm.ph * 2 + C.mt * 0.7), 2)
-              ctx.strokeStyle = iw(0.15 + 0.4 * b0, 0.14 + 0.55 * b0 * (0.7 + 0.3 * act))
-              ctx.lineWidth = rm.w * k * (0.35 + 0.5 * b0)
-              ctx.beginPath()
-              ctx.moveTo(prev[0], prev[1])
-              ctx.lineTo(pt[0], pt[1])
-              ctx.stroke()
+              addSeg(rimB, rimUsed, ri * RIM_STEPS + Math.round(b0 * (RIM_STEPS - 1)), prev[0], prev[1], pt[0], pt[1])
             }
             prev = pt
           }
         }
+        flush(rimB, rimUsed, (key) => {
+          const b0 = (key % RIM_STEPS) / (RIM_STEPS - 1)
+          ctx.strokeStyle = iw(0.15 + 0.4 * b0, 0.14 + 0.55 * b0 * (0.7 + 0.3 * act))
+          ctx.lineWidth = rims[(key / RIM_STEPS) | 0].w * k * (0.35 + 0.5 * b0)
+        })
 
         // the heart: streaks, a halo and the white-hot centre. It is dim but already there on wake-up.
         ctx.globalAlpha = heartA

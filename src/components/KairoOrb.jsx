@@ -242,6 +242,36 @@ export default function KairoOrb({
     let shellColsVer = -1
     const buckets = []
     const used = []
+    // The tick rings and the scratches are batched the same way: segments of one look share a path and
+    // one stroke(). The look is a width class and an opacity step (the scratches also a flicker level).
+    const TICK_STEPS = 12
+    const tickB = []
+    const tickUsed = []
+    const SC_STEPS = 10
+    const SC_LV = [0.45, 0.62, 0.8] // how much white the scratch colour has at each flicker level
+    const SC_WK = [1.05, 1.3, 1.6] // and how much thicker it is
+    const scB = []
+    const scUsed = []
+    const flush = (bk, usedKeys, draw) => {
+      for (const key of usedKeys) {
+        const seg = bk[key]
+        draw(key)
+        ctx.beginPath()
+        for (let i = 0; i < seg.length; i += 4) {
+          ctx.moveTo(seg[i], seg[i + 1])
+          ctx.lineTo(seg[i + 2], seg[i + 3])
+        }
+        ctx.stroke()
+        seg.length = 0
+      }
+      usedKeys.length = 0
+    }
+    const addSeg = (bk, usedKeys, key, x0, y0, x1, y1) => {
+      let seg = bk[key]
+      if (!seg) seg = bk[key] = []
+      if (!seg.length) usedKeys.push(key)
+      seg.push(x0, y0, x1, y1)
+    }
     for (const s of shell) s.cb = (s.h < -2.33 ? 0 : s.h < 2.33 ? 1 : 2) * 2 + (s.l < 65.5 ? 0 : 1)
 
     // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
@@ -695,14 +725,18 @@ export default function KairoOrb({
             const p1 = rot([d[0] * (rg.r + L), d[1] * (rg.r + L), d[2] * (rg.r + L)])
             const a = pr(p0, shellM)
             const b = pr(p1, shellM)
-            ctx.strokeStyle = tint(0, 66, 0.75 * dA(p0[2]))
-            ctx.lineWidth = (i % 5 === 0 ? 1.4 : 0.7) * k
-            ctx.beginPath()
-            ctx.moveTo(a[0], a[1])
-            ctx.lineTo(b[0], b[1])
-            ctx.stroke()
+            const lv = Math.round(dA(p0[2]) * TICK_STEPS)
+            addSeg(tickB, tickUsed, lv * 2 + (i % 5 === 0 ? 1 : 0), a[0], a[1], b[0], b[1])
           }
         }
+        const tickBase = wS * outerFade
+        const tickCol = tintSolid(0, 66)
+        flush(tickB, tickUsed, (key) => {
+          ctx.globalAlpha = (tickBase * 0.75 * (key >> 1)) / TICK_STEPS
+          ctx.strokeStyle = tickCol
+          ctx.lineWidth = (key & 1 ? 1.4 : 0.7) * k
+        })
+        ctx.globalAlpha = tickBase
 
         ctx.restore()
       }
@@ -877,13 +911,22 @@ export default function KairoOrb({
           const a = pi(p0)
           const b = pi(p1)
           const al = (sc2.al * (0.3 + 0.5 * act) + fl * 0.4) * dA((p0[2] + p1[2]) / 2)
-          ctx.strokeStyle = iw(0.4 + fl * 0.45, Math.min(1, al))
-          ctx.lineWidth = sc2.w * ki * (1 + fl * 0.8)
-          ctx.beginPath()
-          ctx.moveTo(a[0], a[1])
-          ctx.lineTo(b[0], b[1])
-          ctx.stroke()
+          const lv = Math.round(Math.min(1, al) * (SC_STEPS - 1))
+          if (lv < 1) continue
+          const fq = fl > 0.65 ? 2 : fl > 0.25 ? 1 : 0
+          addSeg(scB, scUsed, ((fq * SC_STEPS + lv) * 2) + (sc2.w > 0.65 ? 1 : 0), a[0], a[1], b[0], b[1])
         }
+        const scBase = innerA
+        flush(scB, scUsed, (key) => {
+          const wc = key & 1
+          const rest = key >> 1
+          const lv = rest % SC_STEPS
+          const fq = (rest - lv) / SC_STEPS
+          ctx.globalAlpha = (scBase * lv) / (SC_STEPS - 1)
+          ctx.strokeStyle = iw(SC_LV[fq], 1)
+          ctx.lineWidth = (wc ? 0.8 : 0.5) * ki * SC_WK[fq]
+        })
+        ctx.globalAlpha = scBase
 
         // two thin wobbling rim loops, bright where the membrane folds (hero only)
         for (const rm of rims) {

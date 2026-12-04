@@ -234,10 +234,11 @@ export default function KairoOrb({
     // one width (quarter pixels) share a single path and one stroke(), so about 100 strokes a frame
     // replace about 1,700. The steps are finer than the eye can tell on thin additive lines.
     const AL_STEPS = 12
-    const W_KEYS = 16
+    const W_KEYS = 24 // up to 6 px: falling pieces are thicker and burn brighter than the resting shell
+    const LIFT_STEPS = 4 // how far a falling piece's colour has lifted toward white (0 = not at all)
     const SHELL_H = [-4.7, 0, 4.7]
     const SHELL_L = [60, 71]
-    const SHELL_COLS = SHELL_H.length * SHELL_L.length
+    const SHELL_COLS = SHELL_H.length * SHELL_L.length * LIFT_STEPS
     const shellCols = new Array(SHELL_COLS).fill('')
     let shellColsVer = -1
     const buckets = []
@@ -637,30 +638,27 @@ export default function KairoOrb({
         const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
         if (al < 0.004) continue
         const lw = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
-        if (aw > 0) {
-          // peeling off as the page scrolls: each piece on its own, its colour lifting as it falls
-          ctx.globalAlpha = shellA * al
-          ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
-          ctx.lineWidth = lw
-          ctx.beginPath()
-          ctx.moveTo(a[0], a[1])
-          ctx.lineTo(b[0], b[1])
-          ctx.stroke()
-        } else {
-          // the rest of the time streaks of one colour, opacity step and width share a single path
-          const lv = Math.round(al * (AL_STEPS - 1))
-          if (lv > 0) {
-            const key = (s.cb * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, Math.round(lw * 4))
-            let bk = buckets[key]
-            if (!bk) bk = buckets[key] = []
-            if (!bk.length) used.push(key)
-            bk.push(a[0], a[1], b[0], b[1])
-          }
+        // Streaks of one colour, lift step, opacity step and width share a single path. While the page
+        // scrolls, a falling piece's colour lifts toward white as it goes (LIFT_STEPS levels of it).
+        const lv = Math.round(al * (AL_STEPS - 1))
+        if (lv > 0) {
+          const lf = aw > 0 ? Math.round(aw * (LIFT_STEPS - 1)) : 0
+          // falling pieces use half-pixel widths (every other key), so they share more paths
+          const wk = aw > 0 ? Math.round(lw * 2) * 2 : Math.round(lw * 4)
+          const key = ((s.cb * LIFT_STEPS + lf) * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, wk)
+          let bk = buckets[key]
+          if (!bk) bk = buckets[key] = []
+          if (!bk.length) used.push(key)
+          bk.push(a[0], a[1], b[0], b[1])
         }
       }
       if (used.length) {
         if (shellColsVer !== palVer) {
-          for (let i = 0; i < SHELL_COLS; i++) shellCols[i] = tintSolid(SHELL_H[(i / 2) | 0], SHELL_L[i % 2])
+          for (let i = 0; i < SHELL_COLS; i++) {
+            const cb = (i / LIFT_STEPS) | 0
+            const lift = (DRIFT.lift * (i % LIFT_STEPS)) / (LIFT_STEPS - 1)
+            shellCols[i] = tintSolid(SHELL_H[(cb / 2) | 0], Math.min(92, SHELL_L[cb % 2] + lift))
+          }
           shellColsVer = palVer
         }
         for (const key of used) {

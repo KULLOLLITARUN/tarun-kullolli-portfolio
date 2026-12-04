@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createQualityGovernor } from '../orb/adaptiveQuality.js'
 import { orbController } from '../orb/orbController.js'
 import {
   ASSEMBLE,
@@ -174,10 +175,9 @@ export default function KairoOrb({
       ctx.setTransform(DPR * q, 0, 0, DPR * q, 0, 0)
     }
     // Adaptive resolution (the hero orb): if frames stay slow, the canvas steps down in resolution
-    // until they are back to about 30 fps. It never goes below 1.2 device pixels per CSS pixel, and a
-    // machine that keeps up never leaves 1.
-    let quality = 1
-    const minQuality = Math.min(1, Math.max(0.6, 1.2 / DPR))
+    // until they are back to about 30 fps, and back up again once they have run fast for a while. It never
+    // goes below 1.2 device pixels per CSS pixel, and a machine that keeps up never leaves 1.
+    const gov = createQualityGovernor(Math.min(1, Math.max(0.6, 1.2 / DPR))) // orb/adaptiveQuality.js
     let lastNow = 0
     let slowT = 0
     let slowN = 0
@@ -504,7 +504,7 @@ export default function KairoOrb({
           lastMove = nowMs
         }
         scrolling = nowMs - lastMove < SCROLL_RES_HOLD
-        setRes(scrolling ? Math.min(quality, SCROLL_RES) : quality)
+        setRes(scrolling ? Math.min(gov.quality, SCROLL_RES) : gov.quality)
         const away = clamp01(window.scrollY / Math.max((layout.heroH || window.innerHeight) * 0.7, 1))
         sa += (away - sa) * Math.min(1, dt * 6)
         if (sa < 0.001) sa = 0
@@ -1171,7 +1171,7 @@ export default function KairoOrb({
             slowT += raw
             slowN++
             if (slowT >= 1500) {
-              if (slowT / slowN > 30 && quality > minQuality) quality = Math.max(minQuality, quality - 0.15)
+              gov.update(slowT / slowN, now)
               slowT = 0
               slowN = 0
             }

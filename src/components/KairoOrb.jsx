@@ -86,6 +86,25 @@ const NONE = [] // an empty list to loop over when a layer is skipped
 
 const SCROLL_RES = 0.5 // canvas resolution while the page is scrolling (1 = full)
 const SCROLL_RES_HOLD = 150 // ms after the last scroll before it goes back to full
+// The orb is redrawn at about 30 fps, however fast the screen refreshes. Its motion is driven by the
+// shared clock (time, not frames), so it keeps its speed; only the steps get coarser.
+const DRAW_EVERY = 28 // ms between redraws (a little under 1000/30, so a 60 Hz screen draws every second frame)
+
+// Soft discs (the drifting clouds, the skin of each glass sheet) are painted once into a small canvas
+// per inner colour and stamped with drawImage, instead of building a radial gradient for each of them
+// every frame. The stamp is painted at full strength; globalAlpha brings it to the strength wanted.
+const SPRITE = 128
+function makeSprite(paint) {
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = SPRITE
+  const g = cv.getContext('2d')
+  const r = SPRITE / 2
+  const gr = g.createRadialGradient(r, r, 0, r, r, r)
+  paint(gr)
+  g.fillStyle = gr
+  g.fillRect(0, 0, SPRITE, SPRITE)
+  return cv
+}
 
 // How the shell's streaks drift when the page scrolls (all in radii of the orb): down, a little right,
 // a small spread, barely stretched (they read as sparks, not sticks); overChat is how much of their
@@ -165,7 +184,7 @@ export default function KairoOrb({
     let lastY = 0
     let lastMove = -1e9
     let scrolling = false
-    let skipFrame = false
+    let lastDrawAt = -1e9
     let owedDt = 0
 
     const c0 = size / 2
@@ -339,6 +358,11 @@ export default function KairoOrb({
         })
 
     const sparks = []
+    // the stamps for the clouds and sheet skins, rebuilt only when the inner colour changes
+    let spriteKey = ''
+    let cloudSprite = null
+    let skinSprite = null
+    const SKIN_GAIN = 3 // the skin is painted 3x stronger and stamped at a third, to keep fine alpha steps
 
     // ---- projection --------------------------------------------------
     let cy_ = 1
@@ -408,8 +432,10 @@ export default function KairoOrb({
       const { cur, inner, t, mode, env, act } = C
       const ic = (a) => mix(inner, 0, a)
       const iw = (w, a) => mix(inner, w, a)
-      tilt[0] += (my * 0.7 - tilt[0]) * 0.05
-      tilt[1] += (mx * 0.9 - tilt[1]) * 0.05
+      // 0.05 per frame at 60 fps, written per second so it follows the mouse the same at any rate
+      const tk = 1 - Math.pow(0.95, Math.min(dt, 0.1) * 60)
+      tilt[0] += (my * 0.7 - tilt[0]) * tk
+      tilt[1] += (mx * 0.9 - tilt[1]) * tk
       cy_ = Math.cos(C.yaw + tilt[1])
       sy_ = Math.sin(C.yaw + tilt[1])
       const pit = -0.28 + tilt[0]
@@ -707,6 +733,19 @@ export default function KairoOrb({
         ctx.fill()
 
         // soft drifting clouds
+        const key = inner[0] + ',' + inner[1] + ',' + inner[2]
+        if (key !== spriteKey) {
+          spriteKey = key
+          cloudSprite = makeSprite((gr) => {
+            gr.addColorStop(0, deep(inner, 0.7, 1))
+            gr.addColorStop(1, deep(inner, 0.5, 0))
+          })
+          skinSprite = makeSprite((gr) => {
+            gr.addColorStop(0, ic(0.035 * SKIN_GAIN))
+            gr.addColorStop(0.6, ic(0.1 * SKIN_GAIN))
+            gr.addColorStop(1, iw(0.3, 0.3 * SKIN_GAIN))
+          })
+        }
         for (const c of lite ? NONE : clouds) {
           const an = c.ph + t * c.sp
           const q = pi(
@@ -717,14 +756,10 @@ export default function KairoOrb({
             ]),
           )
           const rr = c.r * R * 1.25 * sc * innerM
-          const cg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr)
-          cg.addColorStop(0, deep(inner, 0.7, 0.16 + 0.06 * act))
-          cg.addColorStop(1, deep(inner, 0.5, 0))
-          ctx.fillStyle = cg
-          ctx.beginPath()
-          ctx.arc(q[0], q[1], rr, 0, TAU)
-          ctx.fill()
+          ctx.globalAlpha = innerA * (0.16 + 0.06 * act)
+          ctx.drawImage(cloudSprite, q[0] - rr, q[1] - rr, rr * 2, rr * 2)
         }
+        ctx.globalAlpha = innerA
 
         // translucent glass sheets: shaded skin (brighter toward the rim), fine ribbing, a soft glow,
         // a thin bright edge and, on the hero, dashes flowing along the edge. On wake-up they grow in
@@ -790,12 +825,9 @@ export default function KairoOrb({
           ctx.save()
           path()
           ctx.clip()
-          const sg = ctx.createRadialGradient(cxs, cys, 0, cxs, cys, ext)
-          sg.addColorStop(0, ic(0.035 * sh.al * dz))
-          sg.addColorStop(0.6, ic(0.1 * sh.al * dz))
-          sg.addColorStop(1, iw(0.3, 0.3 * sh.al * dz))
-          ctx.fillStyle = sg
-          ctx.fillRect(cxs - ext, cys - ext, ext * 2, ext * 2)
+          ctx.globalAlpha = (innerA * gro * sh.al * dz) / SKIN_GAIN
+          ctx.drawImage(skinSprite, cxs - ext, cys - ext, ext * 2, ext * 2)
+          ctx.globalAlpha = innerA * gro
           if (!small) {
             ctx.beginPath()
             for (let j = -3; j <= 3; j++) {
@@ -1048,10 +1080,10 @@ export default function KairoOrb({
         }
         lastNow = now
         if (visible && !document.hidden && !pausedRef.current) {
-          // while scrolling, every other frame is skipped (the time it owes is added to the next one)
+          // redrawn at about 30 fps (the time it owes is added to the next draw)
           owedDt += dt
-          skipFrame = scrolling && !skipFrame
-          if (!skipFrame) {
+          if (now - lastDrawAt >= DRAW_EVERY) {
+            lastDrawAt = now
             draw(owedDt)
             owedDt = 0
           }

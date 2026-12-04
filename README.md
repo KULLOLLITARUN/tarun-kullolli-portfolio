@@ -17,10 +17,10 @@ Measured on the live site on 2026-11-01 (median of three runs) with Lighthouse 1
 
 | Check | Result |
 | --- | --- |
-| Tests | 139 Vitest tests pass on every push |
+| Tests | 156 Vitest tests pass on every push |
 | Accessibility | Automated axe checks pass on the main view, a case study, recruiter mode, the Day theme and the colour picker; `eslint-plugin-jsx-a11y` runs in lint |
-| Quality gates | Lighthouse CI fails the build if accessibility or SEO drop below 95, or best practices below 90 |
-| Initial load | About 121 kB of JavaScript and 11 kB of CSS (gzipped); the 3D scene loads separately and is skipped on phones |
+| Quality gates | Lighthouse CI checks that accessibility and SEO stay at 95 or above and best practices at 90 or above. It reports in CI but does not block a merge yet; it will once it has been seen passing on GitHub |
+| Initial load | About 136 kB of JavaScript and 12 kB of CSS (gzipped); the 3D scene loads separately and is skipped on phones |
 | Layout stability | Cumulative Layout Shift 0 on mobile, 0.001 on desktop |
 | Dependencies | `npm audit` reports 0 known vulnerabilities; Dependabot and a gitleaks secret scan run on GitHub |
 | Security headers | Strict Content-Security-Policy (no inline scripts), `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies |
@@ -38,13 +38,13 @@ Measured on the live site on 2026-11-01 (median of three runs) with Lighthouse 1
 - **Recruiter mode.** A plain one-page version of the resume with no animations. Open it with the switch in the top bar or with `?recruiter` in the URL.
 - **Printable resume.** Printing (Ctrl+P) produces a conventional one-page resume, whichever view is open.
 - **Command menu.** Ctrl+K (Cmd+K on a Mac) to jump to sections, copy the email, download the resume, start the tour or change colours.
-- **Time-of-day themes.** Click Kairo to pick Night, Dawn, Aurora or Solar. On phones there is also a light Day theme.
+- **Time-of-day themes.** Click Kairo to pick Night, Dawn, Aurora, Solar, Dusk or Mocha. On phones there is also a light Day theme.
 - **Guided tour.** "Take the 60-second tour" scrolls through every section.
 - **Optional question log.** Visitors' questions to Kairo can be logged (question and time only, no IP, with email addresses, phone numbers and links removed) to see what people ask. The chat shows a notice only when logging is switched on.
 
 ## Running locally
 
-Requires Node.js 20.19+ or 22.12+ (what Vite 8 needs).
+Requires Node.js 22.12+ or 24+ (the `engines` range in `package.json`).
 
 ```bash
 npm install
@@ -61,6 +61,9 @@ The dev server also serves `/api/chat`, mirroring the Vercel function, so the as
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run the test suite (Vitest) |
 | `npm run test:watch` | Re-run tests on every change |
+| `npm run lint` | Lint with ESLint (includes the accessibility rules) |
+| `npm run format` | Format the code with Prettier (`format:check` only checks) |
+| `npm run smoke` | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome) |
 | `npm run questions` | Print the latest questions visitors asked Kairo (needs the Upstash variables) |
 
 ## Environment variables
@@ -85,7 +88,7 @@ Locally they go in `.env` (git-ignored). On Vercel, set them under Project Setti
 - **Printed resume:** section order, oldest-first entries, and no placeholder links.
 - **Content checks:** every project is complete, share links are unique, and screenshots and the resume PDF exist.
 
-GitHub Actions runs the tests and a production build on every push to `main` (see the badge above).
+GitHub Actions runs lint, the tests and a production build on every push to `main` and on every pull request (see the badge above).
 
 ## Editing the content
 
@@ -104,14 +107,20 @@ server/rateLimit.js    Per-visitor and daily limits (Upstash, in-memory fallback
 server/questionLog.js  Optional anonymous question log (Upstash Redis)
 scripts/questions.mjs  Reads the question log (npm run questions)
 tests/                 Vitest tests: offline engine, prompt, chat server, printed resume, data checks
-.github/workflows/     CI: tests and build on every push
+.github/workflows/     CI (lint, tests, build, smoke test, Lighthouse) and a secret scan; dependabot.yml sits beside it
 src/data.js            All site content
 src/chat/              Chat UI, system prompt, offline engine, site guide
-src/components/        Hero, particle scene, mascot, sections, recruiter view, printable resume
+src/components/        Hero, particle scene, orb, mascot, sections, recruiter view, printable resume
+src/orb/               The orb's shared clock and events, its look, and its adaptive resolution
 src/theme.js           Time-of-day colour themes
+PERF.md                Ledger of performance experiments, kept and reverted
 public/                Resume PDF, project screenshots, icons, link-preview image
 ```
 
 ## Deployment
 
-Pushing to `main` deploys to Vercel automatically. CI (`.github/workflows/ci.yml`) runs the tests and build on the same push.
+Pushing to `main` deploys to Vercel automatically. CI (`.github/workflows/ci.yml`) and the secret scan (`.github/workflows/gitleaks.yml`) run on the same push.
+
+## Performance
+
+[`PERF.md`](PERF.md) logs every performance experiment on the site, kept and reverted, with how it was measured and what is still open, so a dead end is not tried twice.

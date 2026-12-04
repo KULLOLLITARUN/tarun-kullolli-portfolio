@@ -355,61 +355,69 @@ void main() {
   pos.xy += vec2(sin(uTime * 0.9 + aRand * 60.0), cos(uTime * 0.7 + aRand * 45.0)) * mix(0.03, 0.005, p);
 
   // ── Journey: a river of particles flowing from the name to each card ──
-  float ci = min(floor(aCardSel * uCount), uCount - 1.0);
-  vec4 r = uRects[0];
+  // Only runs once the journey is on (uCount > 0). During the intro every particle skips it, so
+  // the forming animation costs just the name's own flight.
   float T = 0.0;
   float late = 0.0;
-  for (int i = 0; i < ${MAX_CARDS}; i++) {
-    if (float(i) == ci) {
-      r = uRects[i];
-      T = uTravel[i];
-      late = uLate[i];
-    }
-  }
-  // Each particle lags a little behind its card's progress, so the stream stretches like a comet tail.
-  float tp = clamp((T - aRand * 0.25) / 0.75, 0.0, 1.0);
-  float e = tp * tp * (3.0 - 2.0 * tp);
-  vec3 nameW = pos * uGroupScale + uGroupPos;
-  vec3 cardW = vec3(r.x + (aUV.x - 0.5) * r.z, r.y - (aUV.y - 0.5) * r.w, 0.0);
-  // Leg 1, name → card: a wide, lively river.
-  vec3 pathW = flowPath(nameW, cardW, e, 0.3, 0.28);
-
-  // Leg 2, card → timeline: ~70% of the particles continue.
-  // The line is drawn left to right (particles further along the line leave a little later).
+  float e = 0.0;
+  float e2 = 0.0;
+  float e3 = 0.0;
+  float e4 = 0.0;
+  float bi = 0.0;
   float h = fract(aRand * 91.7 + aOff.z * 3.1);
   float cont = step(aOff.y, 0.7);
-  float t2 = clamp((uTl - h * 0.3 - aRand * 0.1) / 0.55, 0.0, 1.0) * cont;
-  float e2 = t2 * t2 * (3.0 - 2.0 * t2);
-  // Particles resting in a card leave from its bottom edge (not across its face, over the text).
-  vec3 from2 = e >= 0.999 ? vec3(cardW.x, r.y - r.w * 0.5, 0.0) : pathW;
-  vec3 tlW = timelineTarget(h);
-  if (e2 > 0.0) pathW = flowPath(from2, tlW, e2, 0.2, 0.2);
-
-  // Leg 3, timeline → skill panels: ~55% of all particles (a subset of the timeline ones)
-  // leave the line and trace the panels' outlines, one panel after another.
-  float bi;
-  vec3 skW = skillTarget(bi);
   float cont3 = step(aOff.y, 0.55) * step(0.5, uSkCount);
-  float t3 = clamp((uSkT - bi / max(uSkCount, 1.0) * 0.4 - aRand * 0.1) / 0.4, 0.0, 1.0) * cont3;
-  float e3 = t3 * t3 * (3.0 - 2.0 * t3);
-  vec3 from3 = e2 >= 0.999 ? tlW : pathW;
-  if (e3 > 0.0) pathW = flowPath(from3, skW, e3, 0.18, 0.18);
-
-  // Leg 4, skill panels → Contact finale: ~50% of all particles (a subset of the skills ones).
-  // 70% form the highlighted word ("intelligent"), 30% trace the two buttons, word first.
-  float kind = step(0.7, fract(aRand * 41.3 + aOff.z * 2.9)) * step(0.5, uBtnCount); // 1 = button
-  vec3 ctW = vec3(uWord.x + aWord.x * uWord.z, uWord.y - aWord.y * uWord.w, 0.0);
-  if (kind > 0.5) {
-    vec4 bb = (fract(aRand * 7.1) > 0.5 && uBtnCount > 1.5) ? uBtn[1] : uBtn[0];
-    ctW = vec3(pillPoint(bb, fract(aRand * 13.3 + aOff.x * 3.3)), 0.0);
-  }
   float cont4 = step(aOff.y, 0.5) * step(0.001, uWord.z);
-  float t4 = clamp((uCt - kind * 0.2 - aRand * 0.1) / 0.5, 0.0, 1.0) * cont4;
-  float e4 = t4 * t4 * (3.0 - 2.0 * t4);
-  vec3 from4 = e3 >= 0.999 ? skW : pathW;
-  if (e4 > 0.0) pathW = flowPath(from4, ctW, e4, 0.18, 0.18);
+  float kind = step(0.7, fract(aRand * 41.3 + aOff.z * 2.9)) * step(0.5, uBtnCount); // 1 = button
+  if (uCount > 0.5) {
+    float ci = min(floor(aCardSel * uCount), uCount - 1.0);
+    vec4 r = uRects[0];
+    for (int i = 0; i < ${MAX_CARDS}; i++) {
+      if (float(i) == ci) {
+        r = uRects[i];
+        T = uTravel[i];
+        late = uLate[i];
+      }
+    }
+    // Each particle lags a little behind its card's progress, so the stream stretches like a comet tail.
+    float tp = clamp((T - aRand * 0.25) / 0.75, 0.0, 1.0);
+    e = tp * tp * (3.0 - 2.0 * tp);
+    vec3 nameW = pos * uGroupScale + uGroupPos;
+    vec3 cardW = vec3(r.x + (aUV.x - 0.5) * r.z, r.y - (aUV.y - 0.5) * r.w, 0.0);
+    // Leg 1, name → card: a wide, lively river.
+    vec3 pathW = flowPath(nameW, cardW, e, 0.3, 0.28);
 
-  if (uCount > 0.5) pos = toLocal(pathW);
+    // Leg 2, card → timeline: ~70% of the particles continue.
+    // The line is drawn left to right (particles further along the line leave a little later).
+    float t2 = clamp((uTl - h * 0.3 - aRand * 0.1) / 0.55, 0.0, 1.0) * cont;
+    e2 = t2 * t2 * (3.0 - 2.0 * t2);
+    // Particles resting in a card leave from its bottom edge (not across its face, over the text).
+    vec3 from2 = e >= 0.999 ? vec3(cardW.x, r.y - r.w * 0.5, 0.0) : pathW;
+    vec3 tlW = timelineTarget(h);
+    if (e2 > 0.0) pathW = flowPath(from2, tlW, e2, 0.2, 0.2);
+
+    // Leg 3, timeline → skill panels: ~55% of all particles (a subset of the timeline ones)
+    // leave the line and trace the panels' outlines, one panel after another.
+    vec3 skW = skillTarget(bi);
+    float t3 = clamp((uSkT - bi / max(uSkCount, 1.0) * 0.4 - aRand * 0.1) / 0.4, 0.0, 1.0) * cont3;
+    e3 = t3 * t3 * (3.0 - 2.0 * t3);
+    vec3 from3 = e2 >= 0.999 ? tlW : pathW;
+    if (e3 > 0.0) pathW = flowPath(from3, skW, e3, 0.18, 0.18);
+
+    // Leg 4, skill panels → Contact finale: ~50% of all particles (a subset of the skills ones).
+    // 70% form the highlighted word ("intelligent"), 30% trace the two buttons, word first.
+    vec3 ctW = vec3(uWord.x + aWord.x * uWord.z, uWord.y - aWord.y * uWord.w, 0.0);
+    if (kind > 0.5) {
+      vec4 bb = (fract(aRand * 7.1) > 0.5 && uBtnCount > 1.5) ? uBtn[1] : uBtn[0];
+      ctW = vec3(pillPoint(bb, fract(aRand * 13.3 + aOff.x * 3.3)), 0.0);
+    }
+    float t4 = clamp((uCt - kind * 0.2 - aRand * 0.1) / 0.5, 0.0, 1.0) * cont4;
+    e4 = t4 * t4 * (3.0 - 2.0 * t4);
+    vec3 from4 = e3 >= 0.999 ? skW : pathW;
+    if (e4 > 0.0) pathW = flowPath(from4, ctW, e4, 0.18, 0.18);
+
+    pos = toLocal(pathW);
+  }
   float dd = e;
   // Mid-flight the river is brighter and a little larger than the stars, so it reads clearly
   // against the white star field (it also turns cyan, see vColor below).
@@ -625,7 +633,7 @@ function NameField({ split, resolved, anchor, reduce, ndc, wide, onFormed, onSwe
   const hoverable = useMemo(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, [])
 
   const geometry = useMemo(() => {
-    const { a, b, delay, count } = buildName(profile.name.toUpperCase().split(' '), wide ? 18000 : 8000)
+    const { a, b, delay, count } = buildName(profile.name.toUpperCase().split(' '), wide ? 10000 : 6000)
     const start = new Float32Array(count * 3)
     const rand = new Float32Array(count)
     const cardSel = new Float32Array(count)

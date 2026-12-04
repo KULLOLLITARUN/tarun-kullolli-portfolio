@@ -253,6 +253,14 @@ export default function KairoOrb({
     const SC_WK = [1.05, 1.3, 1.6] // and how much thicker it is
     const scB = []
     const scUsed = []
+    // The circuit arcs: polylines, in a flat list per look (a point count, then x and y for each point)
+    const ARC_STEPS = 12
+    const ARC_W_KEYS = 16 // widths in quarter pixels, up to 4 px
+    const arcB = []
+    const arcUsed = []
+    const arcPts = [] // one piece's points while it is being built
+    const arcCols = new Array(3).fill('')
+    let arcColsVer = -1
     // and so are the rim loops' segments, by rim and brightness level
     const RIM_STEPS = 8
     const rimB = []
@@ -302,6 +310,8 @@ export default function KairoOrb({
         al: rnd(0.35, 0.95),
       }
     })
+    // an arc's colour class: the nearest of the shell's three hues (-4.7, 0, 4.7)
+    for (const c of arcs) c.hc = c.h < -2.33 ? 0 : c.h < 2.33 ? 1 : 2
 
     const rings = ticks
       ? Array.from({ length: 4 }, (_, i) => {
@@ -689,30 +699,72 @@ export default function KairoOrb({
       if (!scrollApart || wS * outerFade > 0.01) {
         ctx.save()
         ctx.translate(0, sa * sa * R * 0.9)
+        // Each arc piece is a polyline. Pieces of one colour class, opacity step and width share a
+        // single path. The rotation and projection are inlined (the same maths as rot and pr), so
+        // no point allocates.
+        const arcF = sc * shellM
         for (const c of arcs) {
+          const wk = Math.min(ARC_W_KEYS - 1, Math.round(c.w * k * 4))
           for (const [s0, sp] of c.segs) {
             const st = s0 + t * c.spin
             const n = Math.max(6, Math.round(sp * 14))
-            ctx.lineWidth = c.w * k
-            ctx.beginPath()
             let zs = 0
+            const at = arcPts.length
+            arcPts.length = at + (n + 1) * 2
             for (let i = 0; i <= n; i++) {
               const th = st + (sp * i) / n
               const cs = Math.cos(th)
               const sn = Math.sin(th)
-              const p = rot([
-                (c.a[0] * cs + c.b[0] * sn) * c.r,
-                (c.a[1] * cs + c.b[1] * sn) * c.r,
-                (c.a[2] * cs + c.b[2] * sn) * c.r,
-              ])
-              const q = pr(p, shellM)
-              zs += p[2]
-              if (i) ctx.lineTo(q[0], q[1])
-              else ctx.moveTo(q[0], q[1])
+              const vx = (c.a[0] * cs + c.b[0] * sn) * c.r
+              const vy = (c.a[1] * cs + c.b[1] * sn) * c.r
+              const vz = (c.a[2] * cs + c.b[2] * sn) * c.r
+              const zr = -vx * sy_ + vz * cy_
+              const z = vy * sp_ + zr * cp_
+              const f = arcF / (1 - z * 0.12)
+              arcPts[at + i * 2] = c0 + (vx * cy_ + vz * sy_) * R * f
+              arcPts[at + i * 2 + 1] = c0 + (vy * cp_ - zr * sp_) * R * f
+              zs += z
             }
-            ctx.strokeStyle = tint(c.h, 62, c.al * dA(zs / (n + 1)) * (0.8 + 0.2 * env))
-            ctx.stroke()
+            const lv = Math.round(Math.min(1, c.al * dA(zs / (n + 1)) * (0.8 + 0.2 * env)) * (ARC_STEPS - 1))
+            if (lv < 1) {
+              arcPts.length = at
+              continue
+            }
+            const key = (c.hc * ARC_STEPS + lv) * ARC_W_KEYS + wk
+            let bk = arcB[key]
+            if (!bk) bk = arcB[key] = []
+            if (!bk.length) arcUsed.push(key)
+            bk.push(n + 1)
+            for (let i = at; i < arcPts.length; i++) bk.push(arcPts[i])
+            arcPts.length = at
           }
+        }
+        if (arcUsed.length) {
+          if (arcColsVer !== palVer) {
+            for (let i = 0; i < SHELL_H.length; i++) arcCols[i] = tintSolid(SHELL_H[i], 62)
+            arcColsVer = palVer
+          }
+          const arcBase = wS * outerFade
+          for (const key of arcUsed) {
+            const bk = arcB[key]
+            const wk = key % ARC_W_KEYS
+            const rest = (key - wk) / ARC_W_KEYS
+            const lv = rest % ARC_STEPS
+            ctx.globalAlpha = (arcBase * lv) / (ARC_STEPS - 1)
+            ctx.strokeStyle = arcCols[(rest - lv) / ARC_STEPS]
+            ctx.lineWidth = wk / 4
+            ctx.beginPath()
+            for (let i = 0; i < bk.length; ) {
+              const cnt = bk[i++]
+              ctx.moveTo(bk[i], bk[i + 1])
+              for (let j = 1; j < cnt; j++) ctx.lineTo(bk[i + j * 2], bk[i + j * 2 + 1])
+              i += cnt * 2
+            }
+            ctx.stroke()
+            bk.length = 0
+          }
+          arcUsed.length = 0
+          ctx.globalAlpha = arcBase
         }
 
         // gold shell: tick rings

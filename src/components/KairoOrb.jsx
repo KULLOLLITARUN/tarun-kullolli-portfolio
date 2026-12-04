@@ -86,6 +86,25 @@ const NONE = [] // an empty list to loop over when a layer is skipped
 
 const SCROLL_RES = 0.5 // canvas resolution while the page is scrolling (1 = full)
 const SCROLL_RES_HOLD = 150 // ms after the last scroll before it goes back to full
+// The orb is redrawn at about 30 fps, however fast the screen refreshes. Its motion is driven by the
+// shared clock (time, not frames), so it keeps its speed; only the steps get coarser.
+const DRAW_EVERY = 28 // ms between redraws (a little under 1000/30, so a 60 Hz screen draws every second frame)
+
+// Soft discs (the drifting clouds, the skin of each glass sheet) are painted once into a small canvas
+// per inner colour and stamped with drawImage, instead of building a radial gradient for each of them
+// every frame. The stamp is painted at full strength; globalAlpha brings it to the strength wanted.
+const SPRITE = 128
+function makeSprite(paint) {
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = SPRITE
+  const g = cv.getContext('2d')
+  const r = SPRITE / 2
+  const gr = g.createRadialGradient(r, r, 0, r, r, r)
+  paint(gr)
+  g.fillStyle = gr
+  g.fillRect(0, 0, SPRITE, SPRITE)
+  return cv
+}
 
 // How the shell's streaks drift when the page scrolls (all in radii of the orb): down, a little right,
 // a small spread, barely stretched (they read as sparks, not sticks); overChat is how much of their
@@ -114,10 +133,17 @@ export default function KairoOrb({
   tail = 0,
   onFail,
   onLight,
+  paused = false,
   className,
   style,
 }) {
   const canvasRef = useRef(null)
+  // While paused (the header orb with the chat still closed) nothing is drawn; the clock keeps
+  // running through the other orb, so it picks up in step when it wakes.
+  const pausedRef = useRef(paused)
+  useEffect(() => {
+    pausedRef.current = paused
+  })
   // The hero orb calls onLight(strength, innerRgb) every frame, so the page can be lit by it.
   const lightRef = useRef(onLight)
   useEffect(() => {
@@ -147,10 +173,18 @@ export default function KairoOrb({
       canvas.height = Math.round((size + tail) * DPR * q)
       ctx.setTransform(DPR * q, 0, 0, DPR * q, 0, 0)
     }
+    // Adaptive resolution (the hero orb): if frames stay slow, the canvas steps down in resolution
+    // until they are back to about 30 fps. It never goes below 1.2 device pixels per CSS pixel, and a
+    // machine that keeps up never leaves 1.
+    let quality = 1
+    const minQuality = Math.min(1, Math.max(0.6, 1.2 / DPR))
+    let lastNow = 0
+    let slowT = 0
+    let slowN = 0
     let lastY = 0
     let lastMove = -1e9
     let scrolling = false
-    let skipFrame = false
+    let lastDrawAt = -1e9
     let owedDt = 0
 
     const c0 = size / 2
@@ -161,14 +195,17 @@ export default function KairoOrb({
 
     // ---- colour: re-read when the theme changes -------------------------
     let pal = readAccent()
+    let palVer = 0 // bumps when the accent changes, so cached streak colours are rebuilt
     const onTheme = () => {
       pal = readAccent()
+      palVer++
     }
     window.addEventListener('theme-change', onTheme)
     const mo = new MutationObserver(onTheme)
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-theme', 'class'] })
     // dh is the hue offset from the accent (the gold spread is about +-7 degrees)
     const tint = (dh, l, a) => `hsla(${pal.h + dh},${pal.s}%,${l}%,${a})`
+    const tintSolid = (dh, l) => `hsl(${pal.h + dh},${pal.s}%,${l}%)`
 
     // ---- outer geometry: the gold shell ------------------------------------
     const shell = Array.from({ length: Math.round(1700 * density) }, () => {
@@ -190,6 +227,22 @@ export default function KairoOrb({
         ph: rnd(0, TAU),
       }
     })
+    // the two ends of a streak, reused every frame instead of allocating new arrays
+    const A = [0, 0]
+    const B = [0, 0]
+    // Streaks are drawn in groups: one colour of six (hue x lightness), one of AL_STEPS opacity steps and
+    // one width (quarter pixels) share a single path and one stroke(), so about 100 strokes a frame
+    // replace about 1,700. The steps are finer than the eye can tell on thin additive lines.
+    const AL_STEPS = 12
+    const W_KEYS = 16
+    const SHELL_H = [-4.7, 0, 4.7]
+    const SHELL_L = [60, 71]
+    const SHELL_COLS = SHELL_H.length * SHELL_L.length
+    const shellCols = new Array(SHELL_COLS).fill('')
+    let shellColsVer = -1
+    const buckets = []
+    const used = []
+    for (const s of shell) s.cb = (s.h < -2.33 ? 0 : s.h < 2.33 ? 1 : 2) * 2 + (s.l < 65.5 ? 0 : 1)
 
     // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
     const arcs = Array.from({ length: Math.max(10, Math.round(80 * density)) }, () => {
@@ -305,6 +358,11 @@ export default function KairoOrb({
         })
 
     const sparks = []
+    // the stamps for the clouds and sheet skins, rebuilt only when the inner colour changes
+    let spriteKey = ''
+    let cloudSprite = null
+    let skinSprite = null
+    const SKIN_GAIN = 3 // the skin is painted 3x stronger and stamped at a third, to keep fine alpha steps
 
     // ---- projection --------------------------------------------------
     let cy_ = 1
@@ -374,8 +432,10 @@ export default function KairoOrb({
       const { cur, inner, t, mode, env, act } = C
       const ic = (a) => mix(inner, 0, a)
       const iw = (w, a) => mix(inner, w, a)
-      tilt[0] += (my * 0.7 - tilt[0]) * 0.05
-      tilt[1] += (mx * 0.9 - tilt[1]) * 0.05
+      // 0.05 per frame at 60 fps, written per second so it follows the mouse the same at any rate
+      const tk = 1 - Math.pow(0.95, Math.min(dt, 0.1) * 60)
+      tilt[0] += (my * 0.7 - tilt[0]) * tk
+      tilt[1] += (mx * 0.9 - tilt[1]) * tk
       cy_ = Math.cos(C.yaw + tilt[1])
       sy_ = Math.sin(C.yaw + tilt[1])
       const pit = -0.28 + tilt[0]
@@ -399,7 +459,7 @@ export default function KairoOrb({
           lastMove = nowMs
         }
         scrolling = nowMs - lastMove < SCROLL_RES_HOLD
-        setRes(scrolling ? SCROLL_RES : 1)
+        setRes(scrolling ? Math.min(quality, SCROLL_RES) : quality)
         const away = clamp01(window.scrollY / Math.max((layout.heroH || window.innerHeight) * 0.7, 1))
         sa += (away - sa) * Math.min(1, dt * 6)
         if (sa < 0.001) sa = 0
@@ -468,14 +528,39 @@ export default function KairoOrb({
       // where the chat panel is, in this canvas (only while the page is scrolling apart)
       const chatBox = sa > 0 ? layout.chatBox : null
       const asm = !small && C.wakeT < 1
+      const shellA = wS * outerFade
       for (const s of shell) {
         const sh = 0.6 + 0.4 * Math.sin(t * 2 + s.ph)
         const len = s.len * (1 + cur.stream * 1.8 * sh) * (1 + 0.5 * env)
         const rr = s.rad + (mode === 'thinking' ? 0.015 * Math.sin(t * 5 + s.ph) : 0)
-        const p0 = rot(s.p)
-        const p1 = rot(norm([s.p[0] + s.t[0] * len, s.p[1] + s.t[1] * len, s.p[2] + s.t[2] * len]))
-        const a = pr([p0[0] * rr, p0[1] * rr, p0[2] * rr], shellM)
-        const b = pr([p1[0] * rr, p1[1] * rr, p1[2] * rr], shellM)
+        // Both ends of the streak, rotated and projected inline (the same maths as rot, norm and pr):
+        // this runs about 1,700 times a frame, so it allocates nothing.
+        const px = s.p[0]
+        const py = s.p[1]
+        const pz = s.p[2]
+        const z0r = -px * sy_ + pz * cy_
+        const x0 = px * cy_ + pz * sy_
+        const y0 = py * cp_ - z0r * sp_
+        const z0 = py * sp_ + z0r * cp_
+        let qx = px + s.t[0] * len
+        let qy = py + s.t[1] * len
+        let qz = pz + s.t[2] * len
+        const ql = Math.hypot(qx, qy, qz) || 1
+        qx /= ql
+        qy /= ql
+        qz /= ql
+        const z1r = -qx * sy_ + qz * cy_
+        const x1 = qx * cy_ + qz * sy_
+        const y1 = qy * cp_ - z1r * sp_
+        const z1 = qy * sp_ + z1r * cp_
+        const f0 = (sc * shellM) / (1 - z0 * rr * 0.12)
+        const f1 = (sc * shellM) / (1 - z1 * rr * 0.12)
+        const a = A
+        const b = B
+        a[0] = c0 + x0 * rr * R * f0
+        a[1] = c0 + y0 * rr * R * f0
+        b[0] = c0 + x1 * rr * R * f1
+        b[1] = c0 + y1 * rr * R * f1
         // wake-up: the streak flies in from its scattered spot and settles (hero only)
         let fly = 1
         if (asm) {
@@ -505,7 +590,7 @@ export default function KairoOrb({
           }
         }
         const fade =
-          (p0[2] > 0 && Math.hypot(a[0] - c0, a[1] - c0) < fadeR ? SHELL_FADE.alpha : 1) *
+          (z0 > 0 && Math.hypot(a[0] - c0, a[1] - c0) < fadeR ? SHELL_FADE.alpha : 1) *
           fly *
           (1 - sm(0.55, 1, aw)) *
           (chatBox && a[0] > chatBox[0] && a[0] < chatBox[2] && a[1] > chatBox[1] && a[1] < chatBox[3]
@@ -517,16 +602,54 @@ export default function KairoOrb({
           const d = Math.hypot(a[0] - c0, a[1] - c0) / (R * sc)
           for (const w of C.waves) boost += w.a * Math.exp(-(((d - w.r) / w.w) ** 2))
         }
-        ctx.strokeStyle = tint(
-          s.h,
-          Math.min(92, s.l + DRIFT.lift * aw),
-          Math.min(1, s.a * dA(p0[2]) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost)),
-        )
-        ctx.lineWidth = (0.7 + dA(p0[2]) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
-        ctx.beginPath()
-        ctx.moveTo(a[0], a[1])
-        ctx.lineTo(b[0], b[1])
-        ctx.stroke()
+        // The colour is solid and the alpha goes in globalAlpha: the same result as an hsla() string,
+        // without building a string for every streak every frame.
+        const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
+        if (al < 0.004) continue
+        const lw = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
+        if (aw > 0) {
+          // peeling off as the page scrolls: each piece on its own, its colour lifting as it falls
+          ctx.globalAlpha = shellA * al
+          ctx.strokeStyle = tintSolid(s.h, Math.min(92, s.l + DRIFT.lift * aw))
+          ctx.lineWidth = lw
+          ctx.beginPath()
+          ctx.moveTo(a[0], a[1])
+          ctx.lineTo(b[0], b[1])
+          ctx.stroke()
+        } else {
+          // the rest of the time streaks of one colour, opacity step and width share a single path
+          const lv = Math.round(al * (AL_STEPS - 1))
+          if (lv > 0) {
+            const key = (s.cb * AL_STEPS + lv) * W_KEYS + Math.min(W_KEYS - 1, Math.round(lw * 4))
+            let bk = buckets[key]
+            if (!bk) bk = buckets[key] = []
+            if (!bk.length) used.push(key)
+            bk.push(a[0], a[1], b[0], b[1])
+          }
+        }
+      }
+      if (used.length) {
+        if (shellColsVer !== palVer) {
+          for (let i = 0; i < SHELL_COLS; i++) shellCols[i] = tintSolid(SHELL_H[(i / 2) | 0], SHELL_L[i % 2])
+          shellColsVer = palVer
+        }
+        for (const key of used) {
+          const bk = buckets[key]
+          const wi = key % W_KEYS
+          const rest = (key - wi) / W_KEYS
+          const lv = rest % AL_STEPS
+          ctx.globalAlpha = (shellA * lv) / (AL_STEPS - 1)
+          ctx.strokeStyle = shellCols[(rest - lv) / AL_STEPS]
+          ctx.lineWidth = wi / 4
+          ctx.beginPath()
+          for (let i = 0; i < bk.length; i += 4) {
+            ctx.moveTo(bk[i], bk[i + 1])
+            ctx.lineTo(bk[i + 2], bk[i + 3])
+          }
+          ctx.stroke()
+          bk.length = 0
+        }
+        used.length = 0
       }
 
       // gold shell: circuit arcs (and the tick rings below) sink and fade as the page scrolls
@@ -610,6 +733,19 @@ export default function KairoOrb({
         ctx.fill()
 
         // soft drifting clouds
+        const key = inner[0] + ',' + inner[1] + ',' + inner[2]
+        if (key !== spriteKey) {
+          spriteKey = key
+          cloudSprite = makeSprite((gr) => {
+            gr.addColorStop(0, deep(inner, 0.7, 1))
+            gr.addColorStop(1, deep(inner, 0.5, 0))
+          })
+          skinSprite = makeSprite((gr) => {
+            gr.addColorStop(0, ic(0.035 * SKIN_GAIN))
+            gr.addColorStop(0.6, ic(0.1 * SKIN_GAIN))
+            gr.addColorStop(1, iw(0.3, 0.3 * SKIN_GAIN))
+          })
+        }
         for (const c of lite ? NONE : clouds) {
           const an = c.ph + t * c.sp
           const q = pi(
@@ -620,14 +756,10 @@ export default function KairoOrb({
             ]),
           )
           const rr = c.r * R * 1.25 * sc * innerM
-          const cg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr)
-          cg.addColorStop(0, deep(inner, 0.7, 0.16 + 0.06 * act))
-          cg.addColorStop(1, deep(inner, 0.5, 0))
-          ctx.fillStyle = cg
-          ctx.beginPath()
-          ctx.arc(q[0], q[1], rr, 0, TAU)
-          ctx.fill()
+          ctx.globalAlpha = innerA * (0.16 + 0.06 * act)
+          ctx.drawImage(cloudSprite, q[0] - rr, q[1] - rr, rr * 2, rr * 2)
         }
+        ctx.globalAlpha = innerA
 
         // translucent glass sheets: shaded skin (brighter toward the rim), fine ribbing, a soft glow,
         // a thin bright edge and, on the hero, dashes flowing along the edge. On wake-up they grow in
@@ -693,12 +825,9 @@ export default function KairoOrb({
           ctx.save()
           path()
           ctx.clip()
-          const sg = ctx.createRadialGradient(cxs, cys, 0, cxs, cys, ext)
-          sg.addColorStop(0, ic(0.035 * sh.al * dz))
-          sg.addColorStop(0.6, ic(0.1 * sh.al * dz))
-          sg.addColorStop(1, iw(0.3, 0.3 * sh.al * dz))
-          ctx.fillStyle = sg
-          ctx.fillRect(cxs - ext, cys - ext, ext * 2, ext * 2)
+          ctx.globalAlpha = (innerA * gro * sh.al * dz) / SKIN_GAIN
+          ctx.drawImage(skinSprite, cxs - ext, cys - ext, ext * 2, ext * 2)
+          ctx.globalAlpha = innerA * gro
           if (!small) {
             ctx.beginPath()
             for (let j = -3; j <= 3; j++) {
@@ -937,11 +1066,24 @@ export default function KairoOrb({
     } else {
       const loop = (now) => {
         const dt = C.tick(now) // the first orb to call this frame advances the shared clock
-        if (visible && !document.hidden) {
-          // while scrolling, every other frame is skipped (the time it owes is added to the next one)
+        if (scrollApart && visible && !document.hidden && !scrolling && lastNow) {
+          const raw = now - lastNow
+          if (raw < 250) {
+            slowT += raw
+            slowN++
+            if (slowT >= 1500) {
+              if (slowT / slowN > 30 && quality > minQuality) quality = Math.max(minQuality, quality - 0.15)
+              slowT = 0
+              slowN = 0
+            }
+          }
+        }
+        lastNow = now
+        if (visible && !document.hidden && !pausedRef.current) {
+          // redrawn at about 30 fps (the time it owes is added to the next draw)
           owedDt += dt
-          skipFrame = scrolling && !skipFrame
-          if (!skipFrame) {
+          if (now - lastDrawAt >= DRAW_EVERY) {
+            lastDrawAt = now
             draw(owedDt)
             owedDt = 0
           }

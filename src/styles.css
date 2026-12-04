@@ -1063,6 +1063,11 @@ html.has-cursor textarea {
   gap: 4px;
   padding: var(--s-2) 0;
 }
+.typing-label {
+  margin-left: var(--s-2);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
 .dots i {
   width: 6px;
   height: 6px;

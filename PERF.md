@@ -26,8 +26,32 @@ JavaScript time per orb animation callback, original build against the build aft
 batching commits (three interleaved runs): medians 5.4 / 6.1 / 5.5 ms before and 5.0 / 4.5 / 4.9 ms
 after, about 10-20% less. The stroke batching paid off; allocation churn did not.
 
+## Load stalls in the first ~1.4 s (December 2026)
+
+Reported in dev mode: short stalls of 66-100 ms at ~0.4 s (React work), ~0.9 s (a React render burst)
+and ~1.3 s (the three.js first frame). They reproduce in the production build (headless Chrome,
+software rendering: long tasks at ~0.1 s, ~0.65-0.8 s when the particle-scene chunk arrives, and
+~1.0-1.4 s), so they are not only dev-mode overhead.
+
+| Idea                                                                                                                    | Commit        | Before                                                                                         | After                                                            | Verdict  | Why                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache `window.scrollY` in one shared `pageScroll.y` (passive scroll listener) instead of reading it in every frame loop | not committed | `scrollY` getter 66-208 ms in the first 2.6 s; layouts 90-98 (187-210 ms); task 1,804-1,884 ms | `scrollY` ~0 ms; layouts 92-95 (196-215 ms); task 1,803-1,903 ms | reverted | The cost moved, it did not go away: `getBoundingClientRect` rose from 7-19 ms to 97-248 ms because it now pays the same forced layout. Layout count, layout time and total task time were unchanged (five interleaved runs), and the long-task sum before 2 s overlapped (798-1,102 vs 925-1,049 ms over six loads). Frames over 25 ms before 1.5 s dropped slightly (mean 5.3 to 4.2), inside noise. |
+
+What the attempt showed: about 92 layouts in 2.6 s is roughly one per frame, so the page is not
+flushing layout repeatedly within a frame. The ~200 ms of layout comes from something changing the DOM
+or styles on every frame during the intro, and reading `scrollY` was only where that bill was paid.
+
+Where the load time goes (CPU profile of the dev build, first 2.6 s, self time): the starfield's
+`useFrame` 195 ms (which is where the `scrollY` reads sit), three's first use of its programs 65 ms,
+the mascot's frame loop 48 ms, the main particle scene's `useFrame` 36 ms, `Hero.jsx` `measure`
+34 ms, the orb's `readAccent` (`getComputedStyle`) 17 ms. Shader compilation is already done
+off-thread with `compileAsync`.
+
 ## Still open
 
+- Find what dirties layout on every frame during the intro (the hero's intro animations, or the
+  per-frame DOM style writes in the mascot and particle scene). Trace it with a Performance
+  recording in a real browser before changing code; headless Chrome cannot show real GPU timings.
 - Dashed edge strokes run on all 18 glass sheets (36 dashed strokes a redraw at full detail). Dashing
   is expensive in the rasteriser. Limiting it to the 6 big sheets would change the look, so it is
   the owner's call.

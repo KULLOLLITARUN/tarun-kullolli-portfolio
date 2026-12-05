@@ -13,7 +13,7 @@ export const profile = {
     'AI Engineer at Quintesys with a full-stack foundation in Django, React and Node. ' +
     'Builds LLM-powered systems (agentic RAG, self-healing extraction pipelines, developer tooling) ' +
     'and ships them inside real products.',
-  email: 'Kullollitarun@gmail.com',
+  email: 'kullollitarun@gmail.com',
   phone: '+91 8897083343',
   links: {
     linkedin: 'https://www.linkedin.com/in/tarun-kullolli-b31615282/',
@@ -130,15 +130,15 @@ export const experiments = [
       'SARIF v2.1.0 and JUnit XML output, so it works as a quality gate in GitHub Code Scanning, Azure DevOps and Jenkins',
       'MCP server that lets AI agents (Claude Desktop, Cursor, Claude Code) query quality scores and measure lineage and propose fixes',
     ],
-    result: '94/94 true positives across 11 real models',
-    tourLine: 'PBIP Sentinel audits Power BI projects: 94 of 94 findings were true positives across 11 real models.',
+    result: 'All 94 flagged issues confirmed correct across 11 real models',
+    tourLine: 'PBIP Sentinel audits Power BI projects: all 94 flagged issues were confirmed correct across 11 real models.',
     results: [
       '94 of 94 classified findings were true positives across 11 real models (0 false positives)',
       '0% crash rate across the corpus',
       '384 automated tests passing in about 8 seconds',
       'Live in-browser studio that runs fully client-side, kept honest by 34 parity tests against the Python engine',
     ],
-    metric: { value: '94/94', label: 'True positives · 11 real models' },
+    metric: { value: '94/94', label: 'Flagged issues confirmed correct · 11 real models' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -156,7 +156,7 @@ export const experiments = [
         },
         { stage: 'Fix', line: 'pbiscan fix applies safe, reversible fixes, with timestamped backups.' },
       ],
-      notes: ['94 of 94 findings were true positives across 11 real models', '384 tests in about 8 seconds'],
+      notes: ['All 94 flagged issues confirmed correct across 11 real models', '384 tests in about 8 seconds'],
     },
     architecture: ['PBIP', 'Extract', 'Canonical', 'Rules', 'Scoring', 'Reports'],
     shots: [
@@ -194,10 +194,10 @@ export const experiments = [
       'An LLM on Groq (gpt-oss-120b, with smaller backups) extracts the records as JSON; the Validator repairs it and sends the exact problems back to the model, up to 3 attempts',
       'Locate matches each record to a repeated block on the page, so every record is marked and numbered on a screenshot with an "open ↗" link taken from the page, not guessed by the model',
     ],
-    result: '30 of 30 Hacker News stories, each marked on the page',
-    tourLine: 'Markpull turns a web page into structured data from a plain-English request, with every record marked on the page.',
+    result: '30 of 30 Hacker News stories, every link matches',
+    tourLine: 'Markpull turns a web page into structured data from a plain-English request.',
     results: [
-      'Books to Scrape: 20 of 20 books, each marked on the page with its own book link',
+      'Books to Scrape: 20 of 20 books, each with its own book link',
       'Hacker News: 30 of 30 stories, and every "open ↗" matches the story’s link',
       'A "Load more" page (scrapingcourse.com): 48 products after 3 presses, against 12 without',
       'Naukri job search, a JavaScript app with cookie banners: a full page of jobs, with a mark on each job card',
@@ -296,7 +296,7 @@ export const acts = [
     period: '2020 – 2024',
     title: 'B.E. Computer Science',
     org: 'Don Bosco Institute of Technology',
-    points: ['Core computer science: data structures, databases, software engineering.', 'Graduated with 7 CGPA.'],
+    points: ['Core computer science: data structures, databases, software engineering.'],
   },
   {
     act: 'II',
@@ -347,8 +347,10 @@ export const skills = [
 export const education = [
   { school: 'Don Bosco Institute of Technology', detail: 'B.E. Computer Science · 7 CGPA', period: '2020 – 2024' },
   { school: 'Sri Chaitanya Jr College', detail: 'Pre-University · 8.25 CGPA', period: '2018 – 2020' },
-  { school: 'Sri Chaitanya High School', detail: 'High School · 8.7 CGPA', period: '2018' },
+  // printOnly: kept on the printed résumé (it follows resume.pdf), left off the site and Recruiter mode.
+  { school: 'Sri Chaitanya High School', detail: 'High School · 8.7 CGPA', period: '2018', printOnly: true },
 ]
+export const siteEducation = education.filter((e) => !e.printOnly)
 
 // TODO: replace '#' with certificate URLs.
 export const certifications = [

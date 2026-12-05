@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { acts, currentJob, experiments, profile } from '../data.js'
-import { scrollToId, scrollToStation, useNarrow } from '../hooks.js'
+import { scrollToCard, scrollToId, scrollToStation, useNarrow } from '../hooks.js'
 
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
 const first = acts[0]
@@ -20,7 +20,7 @@ const STEPS = [
     return {
       id: 'experiments',
       target: `#exp-${n}`,
-      card: `exp-${n}`, // phones stack the cards, so scroll to this one
+      card: `exp-${n}`, // each project stop scrolls to its own card (two rows on desktop, a stack on phones)
       label: e.title,
       note: e.subtitle,
       line: e.tourLine,
@@ -59,6 +59,7 @@ export default function Tour({ onEnd }) {
   useEffect(() => {
     const { card } = STEPS[step]
     if (card && narrow) scrollToId(card)
+    else if (card) scrollToCard(card)
     else scrollToStation(STEPS[step].id)
     const { line, target } = STEPS[step]
     window.dispatchEvent(new CustomEvent('kairo-tour', { detail: { line, target } }))

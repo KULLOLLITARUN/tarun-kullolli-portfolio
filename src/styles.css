@@ -9,7 +9,8 @@
   --line-strong: rgba(255, 255, 255, 0.24);
   --text: #f4f4f5;
   --text-2: #a1a1aa;
-  --text-3: #8b8b94; /* ≥ 5:1 on black */
+  --lede: #babac2; /* section subtitles: a step brighter than --text-2 over the particles */
+  --text-3: #9d9da6; /* ≥ 7:1 on black */
   /* Colours that flip with the light Day theme (see "Day" at the end of this file). */
   --on-text: #000; /* text on a --text-coloured fill */
   --on-amber: #000; /* text on an amber fill */
@@ -65,7 +66,7 @@
   --c-74-222-128-06: rgba(74, 222, 128, 0.6);
   --c-8-12-24-096: rgba(8, 12, 24, 0.96);
   --c-8-14-28-095: rgba(8, 14, 28, 0.95);
-  --c-8b8b94: #8b8b94;
+  --c-9d9da6: #9d9da6;
   --c-96-165-250: rgb(96, 165, 250);
   --c-a1a1aa: #a1a1aa;
   --c-d4d4d8: #d4d4d8;
@@ -667,23 +668,34 @@ html.has-cursor textarea {
 .hero-role {
   font-family: var(--mono);
   font-size: var(--fs-lg);
-  letter-spacing: 0.5em;
+  letter-spacing: 0.35em;
   color: var(--amber);
 }
 .hero-quote {
-  max-width: 60ch;
+  max-width: 44ch;
   text-wrap: balance;
-  font-size: var(--fs-xs);
-  line-height: 2;
+  font-size: 1.125rem;
+  line-height: 1.6;
   color: var(--nav-text);
 }
 .word {
   display: inline-block;
   white-space: nowrap;
-  margin-right: 0.6em;
 }
-.word:last-child {
-  margin-right: 0;
+/* The gap between the animated words is a real space, so copied text reads "AI ENGINEER", not
+   "AIENGINEER". Its box is the 0.6em gap the words used to keep with a margin. */
+.word-gap {
+  display: inline-block;
+  width: 0.6em;
+  white-space: pre;
+}
+/* The tagline is in Geist, not mono: a normal word space. */
+.hero-quote .word-gap {
+  width: 0.28em;
+}
+/* The screen-reader copy of split text stays out of a copy-paste (the visible words carry it). */
+.split-sr {
+  user-select: none;
 }
 .char {
   display: inline-block;
@@ -702,12 +714,6 @@ html.has-cursor textarea {
   font-size: var(--fs-xs);
   color: var(--text);
   text-decoration: none;
-}
-.scroll-cue .glyph {
-  font-size: var(--fs-lg);
-  color: var(--amber);
-  letter-spacing: 0;
-  text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.6);
 }
 .scroll-cue:hover {
   color: var(--amber);
@@ -742,10 +748,6 @@ html.has-cursor textarea {
     background: var(--amber);
     color: var(--on-amber);
     font-weight: 600;
-  }
-  .scroll-cue .glyph {
-    color: var(--on-amber);
-    text-shadow: none;
   }
   .scroll-cue:hover {
     color: var(--on-amber);
@@ -1112,6 +1114,30 @@ html.has-cursor textarea {
 .chat-chips::-webkit-scrollbar {
   display: none;
 }
+/* Laptops and up: a mouse user must be able to reach every chip, so no hidden scrollbar. Tall
+   screens wrap them onto a second row; on short ones that row would squeeze Kairo's greeting, so the
+   row stays and shows a thin scrollbar instead. Phones keep the swipeable row. */
+@media (min-width: 900px) {
+  .chat-chips {
+    scrollbar-width: thin;
+    scrollbar-color: var(--white-032) transparent;
+  }
+  .chat-chips::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+  .chat-chips::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--white-032);
+  }
+}
+@media (min-width: 900px) and (min-height: 760px) {
+  .chat-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    mask-image: none;
+  }
+}
 .chat-chips li {
   flex: 0 0 auto;
 }
@@ -1182,7 +1208,7 @@ html.has-cursor textarea {
   flex-shrink: 0;
   margin-top: calc(-1 * var(--s-1));
   padding: 0 var(--s-3) var(--s-2);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   color: var(--text-3);
 }
 
@@ -1218,12 +1244,13 @@ html.has-cursor textarea {
   }
   .hero-role {
     font-size: var(--fs-md);
-    letter-spacing: 0.4em;
-    margin-right: -0.4em; /* the last letter's trailing space would push the centred text off-centre */
+    letter-spacing: 0.3em;
+    margin-right: -0.3em; /* the last letter's trailing space would push the centred text off-centre */
   }
   .hero-quote {
     max-width: 34ch;
-    line-height: 1.8;
+    font-size: var(--fs-md);
+    line-height: 1.6;
   }
   /* Kairo and the chat sit lower than on desktop to make room for the role and pitch above. */
   .mascot,
@@ -1300,8 +1327,25 @@ html.has-cursor textarea {
   scroll-margin-top: 72px;
 }
 .section-head {
+  position: relative;
+  isolation: isolate;
   margin-bottom: var(--s-7);
   max-width: 720px;
+}
+/* A soft pool of the page colour behind the heading, so it stays readable while the particles
+   pass behind it (they form the cards right under the heading). */
+.section-head::before {
+  content: '';
+  position: absolute;
+  inset: -72px -140px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bg) 94%, transparent),
+    color-mix(in srgb, var(--bg) 78%, transparent) 55%,
+    transparent
+  );
 }
 .kicker {
   font-size: var(--fs-xs);
@@ -1320,7 +1364,7 @@ html.has-cursor textarea {
 }
 .section-lede {
   margin-top: var(--s-4);
-  color: var(--text-2);
+  color: var(--lede);
   max-width: 60ch;
   text-shadow:
     0 0 10px var(--bg),
@@ -1349,9 +1393,15 @@ html.has-cursor textarea {
 }
 .holo-grid-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: 1fr;
   gap: 64px var(--s-6);
   padding-bottom: var(--s-8);
+}
+/* Four projects: two by two, so none is left alone on a row. */
+@media (min-width: 760px) {
+  .holo-grid-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .holo-card {
   --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
@@ -1399,8 +1449,11 @@ html.has-cursor textarea {
   padding: var(--s-5);
   border: 1px solid rgba(var(--ice), var(--edge));
   border-radius: 6px;
-  /* Clear glass: a faint white-cyan tint, brighter at the top, with the stars blurred behind. */
-  background: linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06));
+  /* Clear glass: a faint white-cyan tint, brighter at the top, over a dark wash so the stars blurred
+     behind stay behind the text. */
+  background:
+    linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06)),
+    color-mix(in srgb, var(--bg) 55%, transparent);
   backdrop-filter: blur(5px) saturate(160%);
   -webkit-backdrop-filter: blur(5px) saturate(160%);
   box-shadow:
@@ -1509,7 +1562,7 @@ html.has-cursor textarea {
 }
 .holo-stack {
   font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.65);
+  color: rgba(var(--ice), 0.85);
   transition: opacity 150ms var(--ease) 150ms;
 }
 .holo-sub {
@@ -2716,6 +2769,7 @@ html.has-cursor textarea {
   --line-strong: rgba(15, 23, 42, 0.3);
   --text: #0f172a;
   --text-2: #475569; /* ≥ 7:1 on --bg */
+  --lede: var(--text-2);
   --text-3: #5b6577; /* ≥ 5:1 on --bg */
   --on-text: #f5f6fa;
   --on-amber: #fffdf8; /* Day's amber is dark enough for white text, not for black */
@@ -2739,7 +2793,7 @@ html.has-cursor textarea {
   --line-strong: var(--white-024);
   --text: var(--c-f4f4f5);
   --text-2: var(--c-a1a1aa);
-  --text-3: var(--c-8b8b94);
+  --text-3: var(--c-9d9da6);
   --on-text: var(--black);
   --on-amber: var(--black);
   --chip-bg: var(--black-05);

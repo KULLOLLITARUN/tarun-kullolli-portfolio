@@ -1,4 +1,4 @@
-import { acts, certifications, currentJob, education, experiments, profile, skills } from '../data.js'
+import { acts, certifications, currentJob, experiments, profile, siteEducation, skills } from '../data.js'
 import { ContactLinks } from './Contact.jsx'
 
 // Plain one-page summary: everything a recruiter needs, no effects.
@@ -80,7 +80,7 @@ export default function RecruiterView({ onCopyEmail }) {
       <section aria-labelledby="rv-edu">
         <h2 id="rv-edu">Education & certifications</h2>
         <ul className="plain-list">
-          {education.map((e) => (
+          {siteEducation.map((e) => (
             <li key={e.school}>
               <span>{e.school}</span>
               <span className="dim">

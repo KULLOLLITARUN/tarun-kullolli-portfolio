@@ -483,7 +483,10 @@ void main() {
   float handover = mix(1.0, onward, atCard);
   // Gentle per-particle shimmer, so the dotted name feels alive.
   float shimmer = 0.82 + 0.18 * sin(uTime * (1.5 + aRand * 2.0) + aRand * 80.0);
-  vAlpha = ((0.6 + 0.4 * aRand) * shimmer + scan * 0.6 + edge * cc * 0.3) * max(uFade, spot) * handover * (1.0 + 0.35 * flight) * lateVis;
+  // Particles that land on a card's face (not its outline) dim to 30% as they arrive, so the text
+  // stays calm while the card is still fading in. The glowing outline and the onward legs are unchanged.
+  float face = (1.0 - edge) * smoothstep(0.85, 1.0, e) * (1.0 - e2);
+  vAlpha = ((0.6 + 0.4 * aRand) * shimmer + scan * 0.6 + edge * cc * 0.3) * max(uFade, spot) * handover * (1.0 + 0.35 * flight) * lateVis * mix(1.0, 0.3, face);
   vForce = scan * 0.5 * uScanGold;
 }
 `
@@ -841,11 +844,13 @@ function NameField({ split, resolved, anchor, reduce, ndc, wide, onFormed, onSwe
       const r = (card.querySelector('.holo') || card).getBoundingClientRect()
       // Cards below the first row (the float animation moves cards a few px, hence the tolerance).
       u.uLate.value[i] = first && r.top > first.top + first.height / 2 ? 1 : 0
-      // Travel: 0 at the top of the page, 1 when the card's centre reaches 55% of the screen.
-      const remaining = r.top + r.height / 2 - c.height * 0.55
+      // Travel: 0 at the top of the page, 1 when the card's centre reaches 75% of the screen, so a
+      // card a visitor stops on (even in a short window) has already formed and its text is readable.
+      const remaining = r.top + r.height / 2 - c.height * 0.75
       cardsAt = Math.max(cardsAt, scrollPx + remaining)
       // The tour stops where the first card has formed (on phones the others form as they scroll in).
       if (i === 0) stationDone.experiments = scrollPx + remaining
+      if (card.id) stationDone[card.id] = scrollPx + remaining // each card's own tour stop
       cardsOff = Math.max(cardsOff, scrollPx + r.bottom - c.height * LEAVE_AT)
       const goal = journey ? Math.min(1, scrollPx / Math.max(1, scrollPx + Math.max(0, remaining))) : 0
       // Momentum: the particles ease toward the scroll position instead of tracking it rigidly.

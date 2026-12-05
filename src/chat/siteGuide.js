@@ -20,7 +20,7 @@ export const SITE_GUIDE = [
   'On a phone, the menu button (top right) holds the section links, the tour and Recruiter mode.',
   'Journey: his career timeline. A mini Kairo walks along it as you scroll; hover an entry to send it there.',
   'Skills: skills and tools, education and certifications.',
-  'Contact: email (with a copy button), phone, LinkedIn, GitHub and the resume PDF.',
+  'Contact: email (with a copy button), LinkedIn, GitHub and the resume PDF; his phone number is on the resume, or ask Kairo.',
   'Recruiter mode (switch in the top bar): a plain one-page version of his resume, without animations.',
   'Command menu: press Ctrl+K (Cmd+K on a Mac) or the ⌘ button to jump to a section, copy his email, download the resume, start the tour or change colours.',
   `Colours: click Kairo to ring its alarm and pick a time of day (${themeNames}). On a phone there is also a light theme (${phoneThemes.join(', ')}).`,

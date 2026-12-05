@@ -387,10 +387,12 @@ export default function Mascot({ visible, hideArt = false }) {
       cue.el = null
       say(null)
     }
+    // Also on kairo-tour-layout (Tour.jsx), once a resize has re-rendered the bar for the new width.
     const onResize = () => tourOn && setDock(park(tourSide))
     window.addEventListener('kairo-tour', onTour)
     window.addEventListener('kairo-tour-end', onTourEnd)
     window.addEventListener('resize', onResize)
+    window.addEventListener('kairo-tour-layout', onResize)
     document.addEventListener('pointerover', onCue)
     document.addEventListener('focusin', onCue)
     document.addEventListener('pointerout', onCueEnd)
@@ -775,6 +777,7 @@ export default function Mascot({ visible, hideArt = false }) {
       window.removeEventListener('kairo-tour', onTour)
       window.removeEventListener('kairo-tour-end', onTourEnd)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('kairo-tour-layout', onResize)
       clearTimeout(dockTimer)
       window.removeEventListener('keydown', wake)
       window.removeEventListener('touchstart', wake)

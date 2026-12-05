@@ -84,6 +84,9 @@ export default function Tour({ onEnd }) {
     const root = document.documentElement
     root.style.setProperty('--tour-room', `${bar.current.offsetHeight + 48}px`)
     root.classList.add('is-touring')
+    // Crossing the phone breakpoint (rotating a phone) swaps the bar's layout, but the window's resize
+    // event fires before this render, so Kairo parked against the old layout: re-park it now.
+    window.dispatchEvent(new Event('kairo-tour-layout'))
     return () => {
       root.classList.remove('is-touring')
       root.style.removeProperty('--tour-room')

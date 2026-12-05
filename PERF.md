@@ -99,14 +99,25 @@ the mascot write cache and the site review changes), "after" is `main` at `2285e
   the owner's call.
 - The orb canvas is `size + tail` tall (420x735) and the whole 315 px tail is cleared and rasterised
   every redraw, though it is only used while the pieces drift away on scroll.
-- The header avatar redrew 13-21 times a second in the headless runs with the chat never opened.
-  Check that `paused` is meant to stop that.
 - The separate full-screen `tour-particles` canvas (2880x1800 at 2x) did about 325 strokes and 190
-  fills per redraw. Out of scope for the orb audit; worth its own pass.
+  fills per redraw. Out of scope for the orb audit; worth its own pass. In December 2026 it still
+  drew about 450 dots per redraw with no tour running.
 - The adaptive resolution counts a 30 Hz display (or battery-saver capped `requestAnimationFrame`)
   as slow, and always has.
 
 ## Ideas not worth doing
+
+- Pausing the chat avatar (the 30 px orb in the chat header). The open item said it redrew "with the
+  chat never opened", but the chat is not a pop-up: it sits in the hero and is shown once the intro
+  splits (`Chat visible={split}`), so the avatar animating at the orb's 30 fps cap is by design. It
+  already stops when the hero scrolls away or the tab is hidden. Measured (headless, software canvas):
+  about 0.6 ms of canvas calls per redraw against about 4 ms for the hero orb, and hiding it changed
+  total script time by less than run-to-run noise. Nearly all of it is the gold shell's 340 streaks
+  (about 56 batched strokes) and the circuit arcs (about 20 strokes).
+- Fewer points per circuit-arc piece on the avatar (3-5 instead of 6-18, under 0.1 px from the curve
+  at 30 px): line segments per redraw fell from about 735 to 480 but the time stayed at 0.52-0.82 ms
+  against 0.58-0.71 ms before. Reverted as neutral; the cost is in the strokes, not the points.
+  Cutting it further would change the look (fewer streaks, or a 15 fps avatar).
 
 - Replacing the five radial gradients per redraw with sprites: five calls, not the bottleneck.
 - Lowering the 30 fps redraw cap further: already decided in `aa29009`.

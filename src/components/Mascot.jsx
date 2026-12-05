@@ -341,6 +341,14 @@ export default function Mascot({ visible, hideArt = false }) {
     let tourSide = 'right'
     let dockTimer = 0
     const park = (side) => {
+      // Phones: Kairo stands in the tour bar's own slot (Tour.jsx .tour-kairo), always on the right.
+      const slot = isNarrow() && document.querySelector('.tour-kairo')
+      if (slot) {
+        const r = slot.getBoundingClientRect()
+        const h = Math.round(Math.min(r.height, r.width / 0.8))
+        tourSide = 'right'
+        return { side: 'right', h, x: Math.round(r.left + (r.width - h * 0.8) / 2), y: Math.round(r.bottom - h) }
+      }
       tourSide = side
       const bar = document.querySelector('.tour')?.offsetHeight ?? 90
       return { side, ...dockPose(window.innerWidth, window.innerHeight, bar, side) }
@@ -1097,10 +1105,11 @@ export default function Mascot({ visible, hideArt = false }) {
       )}
       {bubble && (visible || dock) && (
         <div
-          className={`mascot-bubble-anchor${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`}
+          className={`mascot-bubble-anchor is-say${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`}
           style={dockStyle}
         >
-          <div className="mascot-bubble" role="status">
+          {/* Not a live region on the tour: the tour bar announces the line (one live region). */}
+          <div className="mascot-bubble" role={dock ? undefined : 'status'}>
             <span>{bubble}</span>
             <button type="button" aria-label="Dismiss" onClick={() => say(null)}>
               ×

@@ -76,8 +76,20 @@ try {
     await page.waitForSelector('.tour')
     await page.waitForSelector('.mascot.is-touring')
     check((await page.locator('.nav-sheet').count()) === 0, 'phone: tour starts and closes the menu')
-    await page.waitForSelector('.mascot-bubble')
-    check(((await page.textContent('.mascot-bubble'))?.length ?? 0) > 10, 'phone: Kairo speaks during the tour')
+    // On phones Kairo stands in the tour bar and says its line there; the bubble stays hidden.
+    await page.waitForSelector('.tour-line:not(.tour-sizer)')
+    check(
+      ((await page.textContent('.tour-line:not(.tour-sizer)'))?.length ?? 0) > 10,
+      'phone: Kairo speaks in the tour bar',
+    )
+    check(!(await page.locator('.mascot-bubble').isVisible()), 'phone: no speech bubble over the page during the tour')
+    const live = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"]')].filter((e) =>
+          e.textContent.trim(),
+        ).length,
+    )
+    check(live === 1, `phone: the tour has one live region (${live})`)
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('.tour') && !document.querySelector('.mascot.is-touring'))
     check(true, 'phone: Escape ends the tour and Kairo returns')

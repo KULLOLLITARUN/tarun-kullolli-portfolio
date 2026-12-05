@@ -2622,6 +2622,49 @@ html.has-cursor textarea {
   flex-wrap: wrap;
   gap: var(--s-2);
 }
+/* Phones: Kairo stands in the bar's right column (.tour-kairo, Mascot.jsx parks it there) and its
+   line is in the bar, not in a bubble over the page. The line box is as tall as the longest line
+   (every line is laid out in the same grid cell, only the current one visible), so the bar keeps
+   one height for the whole tour and no text runs under Kairo. */
+@media (max-width: 640px) {
+  .tour {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    grid-template-areas:
+      'say kairo'
+      'actions actions';
+    gap: var(--s-3);
+  }
+  .tour-say {
+    grid-area: say;
+  }
+  .tour-kairo {
+    grid-area: kairo;
+    align-self: stretch; /* the bar centres its items; the slot must be as tall as the text */
+  }
+  .tour-actions {
+    grid-area: actions;
+    flex-wrap: nowrap;
+  }
+  .tour-lines {
+    display: grid;
+    margin-top: var(--s-1);
+  }
+  .tour-lines > * {
+    grid-area: 1 / 1;
+  }
+  .tour-line {
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .tour-sizer {
+    visibility: hidden;
+  }
+  html.is-touring body {
+    padding-bottom: var(--tour-room, 0px);
+  }
+}
 
 /* ── Toast ──────────────────────────────────────────────── */
 .toast {
@@ -2979,6 +3022,20 @@ html.has-cursor textarea {
 .mascot-bubble-anchor.is-touring .mascot-bubble::after {
   top: auto;
   bottom: 14px;
+}
+/* Phones: Kairo stands in the tour bar (see .tour-kairo), above the bar's glass (z-index 60), and
+   its line is in the bar, so the bubble stays hidden. */
+@media (max-width: 640px) {
+  .mascot.is-visible.is-touring,
+  .mascot.is-touring {
+    z-index: 61;
+  }
+  .mascot-bubble-anchor.is-touring {
+    z-index: 62;
+  }
+  .mascot-bubble-anchor.is-say.is-touring {
+    display: none;
+  }
 }
 .mascot-bubble-anchor.is-left .mascot-bubble {
   right: auto;

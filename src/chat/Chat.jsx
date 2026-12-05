@@ -74,8 +74,12 @@ function Message({ m }) {
                   {a.label} <span aria-hidden="true">→</span>
                 </button>
               ) : (
-                <a key={a.label} href={a.href} {...(a.download ? { download: 'Tarun-Kullolli-Resume.pdf' } : {})}
-                  {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                <a
+                  key={a.label}
+                  href={a.href}
+                  {...(a.download ? { download: 'Tarun-Kullolli-Resume.pdf' } : {})}
+                  {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                >
                   {a.label} <span aria-hidden="true">→</span>
                 </a>
               ),
@@ -176,39 +180,44 @@ export default function Chat({ visible }) {
     const startTyping = () => {
       if (typing) return
       typing = true
-      later(() => {
-        faceState.thinking = false
-        faceState.talking = true
-        orbController.flash() // the first token: one bright flash through the shell
-        // Off-topic: the live model's tag when it answered, otherwise the offline engine's miss.
-        noteAnswer(live ? OFF_TOPIC.test(streamed) : !!offline.miss)
-        setMode(live ? 'live' : 'offline')
-        setMessages((ms) => [...ms, { id, from: 'bot', text: '', shown: '' }])
-        let i = 0
-        let last = ''
-        let sentences = 0
-        const step = () => {
-          const full = target()
-          i = reduce ? full.length : Math.min(full.length, i + 3)
-          const shown = full.slice(0, i)
-          if (shown !== last) {
-            last = shown
-            const done = (shown.match(/[.!?](\s|$)/g) || []).length
-            if (done > sentences) orbController.bump(0.8) // a sentence of the answer landed
-            sentences = done
-            setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, text: full, shown } : m)))
+      later(
+        () => {
+          faceState.thinking = false
+          faceState.talking = true
+          orbController.flash() // the first token: one bright flash through the shell
+          // Off-topic: the live model's tag when it answered, otherwise the offline engine's miss.
+          noteAnswer(live ? OFF_TOPIC.test(streamed) : !!offline.miss)
+          setMode(live ? 'live' : 'offline')
+          setMessages((ms) => [...ms, { id, from: 'bot', text: '', shown: '' }])
+          let i = 0
+          let last = ''
+          let sentences = 0
+          const step = () => {
+            const full = target()
+            i = reduce ? full.length : Math.min(full.length, i + 3)
+            const shown = full.slice(0, i)
+            if (shown !== last) {
+              last = shown
+              const done = (shown.match(/[.!?](\s|$)/g) || []).length
+              if (done > sentences) orbController.bump(0.8) // a sentence of the answer landed
+              sentences = done
+              setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, text: full, shown } : m)))
+            }
+            if (!ended || i < full.length) return later(step, 16)
+            const note = !live && !noted.current ? OFFLINE_NOTE : undefined
+            if (note) noted.current = true
+            setMessages((ms) =>
+              ms.map((m) => (m.id === id ? { ...m, text: full, actions: offline.actions, note, shown: undefined } : m)),
+            )
+            faceState.talking = false
+            setBusy(false)
+            setChips(offline.followUps || [])
+            setAnnounce(full)
           }
-          if (!ended || i < full.length) return later(step, 16)
-          const note = !live && !noted.current ? OFFLINE_NOTE : undefined
-          if (note) noted.current = true
-          setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, text: full, actions: offline.actions, note, shown: undefined } : m)))
-          faceState.talking = false
-          setBusy(false)
-          setChips(offline.followUps || [])
-          setAnnounce(full)
-        }
-        step()
-      }, Math.max(0, 600 - (Date.now() - started)))
+          step()
+        },
+        Math.max(0, 600 - (Date.now() - started)),
+      )
     }
 
     const result = await askLive(history, (text) => {

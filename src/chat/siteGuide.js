@@ -4,8 +4,13 @@
 import { experiments } from '../data.js'
 import { THEMES } from '../theme.js'
 
-const themeNames = THEMES.filter((t) => !t.narrowOnly).map((t) => t.name).join(', ')
-const walkthroughs = experiments.filter((e) => e.demo).map((e) => e.title).join(', ')
+const themeNames = THEMES.filter((t) => !t.narrowOnly)
+  .map((t) => t.name)
+  .join(', ')
+const walkthroughs = experiments
+  .filter((e) => e.demo)
+  .map((e) => e.title)
+  .join(', ')
 const phoneThemes = THEMES.filter((t) => t.narrowOnly).map((t) => t.name)
 
 export const SITE_GUIDE = [

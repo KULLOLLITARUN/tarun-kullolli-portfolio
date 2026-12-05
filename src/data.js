@@ -60,7 +60,8 @@ export const experiments = [
     ],
     result: 'Answers only from your documents, with self-healing retries',
     // What Kairo says about it on the guided tour.
-    tourLine: 'Archiva answers only from your own documents, and retries and repairs its own failures. 523 tests run in CI.',
+    tourLine:
+      'Archiva answers only from your own documents, and retries and repairs its own failures. 523 tests run in CI.',
     results: [
       '523 tests (unit, HTTP integration and Postgres) run in CI on every push, with every LLM call mocked',
       'Offline retrieval-quality evaluation harness with golden queries, plus an end-to-end answer-quality eval against Groq',
@@ -73,7 +74,10 @@ export const experiments = [
       steps: [
         { stage: 'Question', line: 'Ask a question about your documents.' },
         { stage: 'Rewrite', line: 'Multi-hop questions are split into sub-questions.' },
-        { stage: 'Retrieve', line: 'Keyword (BM25) and meaning-based (dense) results are merged with reciprocal rank fusion.' },
+        {
+          stage: 'Retrieve',
+          line: 'Keyword (BM25) and meaning-based (dense) results are merged with reciprocal rank fusion.',
+        },
         { stage: 'Rerank', line: 'A cross-encoder re-ranks the merged passages.' },
         {
           stage: 'Gate',
@@ -131,7 +135,8 @@ export const experiments = [
       'MCP server that lets AI agents (Claude Desktop, Cursor, Claude Code) query quality scores and measure lineage and propose fixes',
     ],
     result: 'All 94 flagged issues confirmed correct across 11 real models',
-    tourLine: 'PBIP Sentinel audits Power BI projects: all 94 flagged issues were confirmed correct across 11 real models.',
+    tourLine:
+      'PBIP Sentinel audits Power BI projects: all 94 flagged issues were confirmed correct across 11 real models.',
     results: [
       '94 of 94 classified findings were true positives across 11 real models (0 false positives)',
       '0% crash rate across the corpus',
@@ -142,13 +147,19 @@ export const experiments = [
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
-        { stage: 'PBIP', line: 'Drop in a Power BI Project (.pbip). Nothing is uploaded: the studio runs fully in your browser.' },
+        {
+          stage: 'PBIP',
+          line: 'Drop in a Power BI Project (.pbip). Nothing is uploaded: the studio runs fully in your browser.',
+        },
         { stage: 'Extract', line: 'It reads the semantic model (TMDL/TMSL), the DAX and the report layout (PBIR).' },
         {
           stage: 'Canonical',
           line: 'Everything becomes one canonical model with a cycle-safe, transitive DAX dependency graph, so truly unused measures are told apart from internal building blocks.',
         },
-        { stage: 'Rules', line: '13 rules across model architecture, DAX and report layout, each with a severity and a confidence level.' },
+        {
+          stage: 'Rules',
+          line: '13 rules across model architecture, DAX and report layout, each with a severity and a confidence level.',
+        },
         { stage: 'Scoring', line: 'Findings roll up into an evidence-backed health score.' },
         {
           stage: 'Reports',
@@ -165,7 +176,8 @@ export const experiments = [
         width: 1600,
         height: 726,
         alt: 'PBIP Sentinel web workbench: a drop zone for a .pbip folder, a scan comparison button and two demo reports with health scores',
-        caption: 'The in-browser workbench: drop a .pbip folder and it is scanned locally, with nothing uploaded to a server.',
+        caption:
+          'The in-browser workbench: drop a .pbip folder and it is scanned locally, with nothing uploaded to a server.',
       },
     ],
     stack: ['Python', 'TypeScript', 'MCP', 'SARIF', 'Jinja'],
@@ -262,7 +274,8 @@ export const experiments = [
       'A built-in web dashboard: a 3D floor plan with one tile per file and one pin per finding, a replay timeline, and an evidence inspector',
     ],
     result: '382 automated tests, plus a labelled benchmark suite',
-    tourLine: 'AegisScan scans a codebase with Bandit, Semgrep and GitLeaks plus an LLM review, and shows every finding on a 3D floor plan.',
+    tourLine:
+      'AegisScan scans a codebase with Bandit, Semgrep and GitLeaks plus an LLM review, and shows every finding on a 3D floor plan.',
     results: [
       '382 automated tests, with 4 opt-in live-provider tests skipped without credentials',
       'A benchmark of 41 files and 120 labelled issues: 86.5% precision and 100% recall on the labels the active tools cover (Semgrep off)',

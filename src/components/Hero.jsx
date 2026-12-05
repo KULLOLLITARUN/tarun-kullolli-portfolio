@@ -207,15 +207,37 @@ export default function Hero({ onTour }) {
     if (!split || reduce) return
     const q = (s) => ref.current.querySelectorAll(s)
     const anims = [
-      animate(q('.hero-role .char'), { opacity: [0, 1], translateY: ['0.5em', 0], delay: stagger(35, { start: 900 }), duration: 700, ease: 'outExpo' }),
-      animate(q('.hero-quote .char'), { opacity: [0, 1], delay: stagger(10, { start: 1300 }), duration: 300, ease: 'linear' }),
-      animate(q('.reveal'), { opacity: [0, 1], translateY: [12, 0], delay: stagger(140, { start: 1700 }), duration: 900, ease: 'outExpo' }),
+      animate(q('.hero-role .char'), {
+        opacity: [0, 1],
+        translateY: ['0.5em', 0],
+        delay: stagger(35, { start: 900 }),
+        duration: 700,
+        ease: 'outExpo',
+      }),
+      animate(q('.hero-quote .char'), {
+        opacity: [0, 1],
+        delay: stagger(10, { start: 1300 }),
+        duration: 300,
+        ease: 'linear',
+      }),
+      animate(q('.reveal'), {
+        opacity: [0, 1],
+        translateY: [12, 0],
+        delay: stagger(140, { start: 1700 }),
+        duration: 900,
+        ease: 'outExpo',
+      }),
     ]
     return () => anims.forEach((a) => a.revert())
   }, [split, reduce])
 
   return (
-    <section id="top" ref={ref} className={`hero${reduce ? '' : ' intro'}${split ? ' is-split' : ''}`} aria-labelledby="hero-title">
+    <section
+      id="top"
+      ref={ref}
+      className={`hero${reduce ? '' : ' intro'}${split ? ' is-split' : ''}`}
+      aria-labelledby="hero-title"
+    >
       <div className="hero-canvas" aria-hidden="true">
         {particles && fontsReady ? (
           <Suspense fallback={null}>

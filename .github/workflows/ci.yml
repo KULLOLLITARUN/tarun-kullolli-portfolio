@@ -1,4 +1,5 @@
-# Runs the tests, a production build and a browser smoke test on every push and pull request.
+# Runs lint, a formatting check, the tests, a production build and a browser smoke test on every push
+# and pull request.
 name: CI
 
 on:
@@ -17,6 +18,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Formatting is checked too (Prettier, .prettierrc.json); `npm run format` fixes it.
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
       # Uses the Chrome that ubuntu-latest ships with. Not yet seen passing on GitHub: once it has, drop

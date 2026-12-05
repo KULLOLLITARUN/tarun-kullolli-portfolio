@@ -104,9 +104,7 @@ export const orbController = {
     this.wakeT = wa >= ASSEMBLE.duration ? 1 : clamp01(wa / ASSEMBLE.duration)
     this.wakeShell = wa >= WAKE.duration ? 1 : EASE.outCubic(clamp01(wa / WAKE.duration))
     this.wakeInner =
-      wa >= WAKE.innerDelay + WAKE.innerDuration
-        ? 1
-        : EASE.smooth(clamp01((wa - WAKE.innerDelay) / WAKE.innerDuration))
+      wa >= WAKE.innerDelay + WAKE.innerDuration ? 1 : EASE.smooth(clamp01((wa - WAKE.innerDelay) / WAKE.innerDuration))
 
     // 2. typing: the heart, the squeeze on send, and the rings
     this.heart += ((T < this._typeUntil ? 1 : 0) - this.heart) * Math.min(dt * TYPING.heartEase, 1)

@@ -12,8 +12,12 @@ describe('?recruiter', () => {
     (search) => expect(recruiterFromSearch(search)).toBe(true),
   )
 
-  it.each(['?recruiter=0', '?recruiter=false', '?recruiter=FALSE', '?recruiter=off', '?recruiter=no', '?recruiter=%200%20'])(
-    '%s keeps the normal view',
-    (search) => expect(recruiterFromSearch(search)).toBe(false),
-  )
+  it.each([
+    '?recruiter=0',
+    '?recruiter=false',
+    '?recruiter=FALSE',
+    '?recruiter=off',
+    '?recruiter=no',
+    '?recruiter=%200%20',
+  ])('%s keeps the normal view', (search) => expect(recruiterFromSearch(search)).toBe(false))
 })

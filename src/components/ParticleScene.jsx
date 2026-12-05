@@ -15,8 +15,10 @@ const ORB_COLORS = ['#ff8577', '#7fa8ff', '#f5c56b', '#b394ff', '#fff1e0']
 // colours (white plus the theme's glass, accent and kicker tones), so the sky changes with the theme.
 const hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('')
 const keepsSky = (t) => t.id === 'night' || t.light
-const starPalette = (t) => (keepsSky(t) ? STAR_COLORS : ['#f4f4f5', hex(t.glass), hex(t.glassSoft), hex(t.accent), hex(t.kicker), hex(t.glassHi)])
-const orbPalette = (t) => (keepsSky(t) ? ORB_COLORS : [hex(t.accent), hex(t.glass), hex(t.kicker), hex(t.glassHi), '#fff1e0'])
+const starPalette = (t) =>
+  keepsSky(t) ? STAR_COLORS : ['#f4f4f5', hex(t.glass), hex(t.glassSoft), hex(t.accent), hex(t.kicker), hex(t.glassHi)]
+const orbPalette = (t) =>
+  keepsSky(t) ? ORB_COLORS : [hex(t.accent), hex(t.glass), hex(t.kicker), hex(t.glassHi), '#fff1e0']
 // Each star remembers its random pick (white or which tint), so it can be repainted when the theme changes.
 function paintStars(color, pick, palette) {
   const cols = palette.map((h) => new THREE.Color(h))
@@ -80,7 +82,8 @@ function sampleCanvas(w, h, draw, step, threshold = 140) {
   draw(ctx)
   const data = ctx.getImageData(0, 0, w, h).data
   const pts = []
-  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (data[(y * w + x) * 4 + 3] > threshold) pts.push([x, y])
+  for (let y = 0; y < h; y += step)
+    for (let x = 0; x < w; x += step) if (data[(y * w + x) * 4 + 3] > threshold) pts.push([x, y])
   return pts
 }
 
@@ -103,13 +106,18 @@ function buildName(words, maxPoints) {
   const sampled = words.map((word) => {
     const width = Math.ceil(measure.measureText(word).width)
     const h = Math.ceil(size * 1.3)
-    const pts = sampleCanvas(width + 20, h, (ctx) => {
-      ctx.font = font
-      if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * 0.04}px`
-      ctx.fillStyle = '#fff'
-      ctx.textBaseline = 'middle'
-      ctx.fillText(word, 10, h / 2)
-    }, 2) // 2px grid: enough points for the larger particle counts (trimmed to maxPoints below)
+    const pts = sampleCanvas(
+      width + 20,
+      h,
+      (ctx) => {
+        ctx.font = font
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * 0.04}px`
+        ctx.fillStyle = '#fff'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(word, 10, h / 2)
+      },
+      2,
+    ) // 2px grid: enough points for the larger particle counts (trimmed to maxPoints below)
     return { width, pts: shuffle(pts.map(([x, y]) => [x - 10, y - h / 2])) }
   })
   const total = sampled.reduce((n, w) => n + w.pts.length, 0)
@@ -157,13 +165,18 @@ function sampleWord(text, weight = 300, trackingEm = -0.03) {
   const desc = m.fontBoundingBoxDescent || size * 0.25
   const w = Math.max(1, Math.ceil(m.width))
   const h = Math.ceil(asc + desc)
-  const pts = sampleCanvas(w + 8, h, (ctx) => {
-    ctx.font = font
-    if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * trackingEm}px`
-    ctx.fillStyle = '#fff'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillText(text, 0, asc)
-  }, 2)
+  const pts = sampleCanvas(
+    w + 8,
+    h,
+    (ctx) => {
+      ctx.font = font
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * trackingEm}px`
+      ctx.fillStyle = '#fff'
+      ctx.textBaseline = 'alphabetic'
+      ctx.fillText(text, 0, asc)
+    },
+    2,
+  )
   return shuffle(pts.map(([x, y]) => [x / w, y / h]))
 }
 
@@ -838,7 +851,8 @@ function NameField({ split, resolved, anchor, reduce, ndc, wide, onFormed, onSwe
     let cardsOff = 0 // scroll position (px) at which the cards start leaving (bottom edge at LEAVE_AT)
     // The station a leg leaves from must be complete; the flight lasts at least MIN_FLIGHT screens.
     const legFrom = (doneAt, leaveAt, arriveAt) => Math.max(doneAt, Math.min(leaveAt, arriveAt - c.height * MIN_FLIGHT))
-    const legT = (from, at) => Math.min(1, Math.max(0, at > from + 1 ? (scrollPx - from) / (at - from) : scrollPx >= at ? 1 : 0))
+    const legT = (from, at) =>
+      Math.min(1, Math.max(0, at > from + 1 ? (scrollPx - from) / (at - from) : scrollPx >= at ? 1 : 0))
     for (let i = 0; i < count; i++) {
       const card = cards[i]
       const r = (card.querySelector('.holo') || card).getBoundingClientRect()
@@ -1011,7 +1025,12 @@ function NameField({ split, resolved, anchor, reduce, ndc, wide, onFormed, onSwe
     let ctGoal = 0
     if (wordEl && panels.length && count) {
       const wr = wordEl.getBoundingClientRect()
-      u.uWord.value.set(toWX(wr.left), toWY(wr.top), (wr.width / c.width) * viewport.width, (wr.height / c.height) * viewport.height)
+      u.uWord.value.set(
+        toWX(wr.left),
+        toWY(wr.top),
+        (wr.width / c.width) * viewport.width,
+        (wr.height / c.height) * viewport.height,
+      )
       btns.forEach((b, i) => {
         const br = b.getBoundingClientRect()
         u.uBtn.value[i].set(
@@ -1102,7 +1121,13 @@ function NameField({ split, resolved, anchor, reduce, ndc, wide, onFormed, onSwe
   return (
     <group ref={group}>
       <points geometry={geometry} frustumCulled={false}>
-        <shaderMaterial ref={mat} vertexShader={nameVertex} fragmentShader={fragment} uniforms={uniforms} {...pointsMaterial} />
+        <shaderMaterial
+          ref={mat}
+          vertexShader={nameVertex}
+          fragmentShader={fragment}
+          uniforms={uniforms}
+          {...pointsMaterial}
+        />
       </points>
     </group>
   )
@@ -1196,10 +1221,22 @@ function StarField({ ndc, wide, reduce }) {
   return (
     <group ref={group}>
       <points geometry={geometry} frustumCulled={false}>
-        <shaderMaterial ref={mat} vertexShader={starVertex} fragmentShader={fragment} uniforms={uniforms} {...pointsMaterial} />
+        <shaderMaterial
+          ref={mat}
+          vertexShader={starVertex}
+          fragmentShader={fragment}
+          uniforms={uniforms}
+          {...pointsMaterial}
+        />
       </points>
       <points geometry={orbGeometry} frustumCulled={false}>
-        <shaderMaterial ref={orbMat} vertexShader={orbVertex} fragmentShader={orbFragment} uniforms={orbUniforms} {...pointsMaterial} />
+        <shaderMaterial
+          ref={orbMat}
+          vertexShader={orbVertex}
+          fragmentShader={orbFragment}
+          uniforms={orbUniforms}
+          {...pointsMaterial}
+        />
       </points>
     </group>
   )
@@ -1210,7 +1247,13 @@ function ShootingStars() {
   const mat = useRef()
   const { viewport } = useThree()
   const streaks = useRef(
-    Array.from({ length: STREAKS }, (_, i) => ({ life: 1, wait: 3 + i * 4 + Math.random() * 4, dur: 1, dist: 1, start: new THREE.Vector3() })),
+    Array.from({ length: STREAKS }, (_, i) => ({
+      life: 1,
+      wait: 3 + i * 4 + Math.random() * 4,
+      dur: 1,
+      dist: 1,
+      start: new THREE.Vector3(),
+    })),
   )
   const geometry = useMemo(() => {
     const n = STREAKS * TRAIL
@@ -1262,7 +1305,13 @@ function ShootingStars() {
 
   return (
     <points geometry={geometry} frustumCulled={false}>
-      <shaderMaterial ref={mat} vertexShader={streakVertex} fragmentShader={fragment} uniforms={uniforms} {...pointsMaterial} />
+      <shaderMaterial
+        ref={mat}
+        vertexShader={streakVertex}
+        fragmentShader={fragment}
+        uniforms={uniforms}
+        {...pointsMaterial}
+      />
     </points>
   )
 }

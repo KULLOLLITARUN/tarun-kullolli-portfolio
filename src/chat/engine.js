@@ -43,14 +43,50 @@ const ALIASES = {
 for (const [k, v] of Object.entries(ALIASES)) KNOWN.set(k, v)
 // Common tech that is NOT on the resume — answered honestly.
 const NOT_LISTED = [
-  'pytorch', 'tensorflow', 'keras', 'langchain', 'llamaindex', 'openai', 'huggingface', 'hugging face',
-  'scikit', 'sklearn', 'pandas', 'numpy', 'docker', 'kubernetes', 'aws', 'azure', 'gcp', 'java', 'c++',
-  'c#', 'golang', 'rust', 'typescript', 'next.js', 'nextjs', 'fastapi', 'flask', 'postgres', 'postgresql',
-  'redis', 'graphql', 'spark', 'tableau', 'power bi', 'rag', 'vector database', 'opencv',
+  'pytorch',
+  'tensorflow',
+  'keras',
+  'langchain',
+  'llamaindex',
+  'openai',
+  'huggingface',
+  'hugging face',
+  'scikit',
+  'sklearn',
+  'pandas',
+  'numpy',
+  'docker',
+  'kubernetes',
+  'aws',
+  'azure',
+  'gcp',
+  'java',
+  'c++',
+  'c#',
+  'golang',
+  'rust',
+  'typescript',
+  'next.js',
+  'nextjs',
+  'fastapi',
+  'flask',
+  'postgres',
+  'postgresql',
+  'redis',
+  'graphql',
+  'spark',
+  'tableau',
+  'power bi',
+  'rag',
+  'vector database',
+  'opencv',
 ].filter((t) => !KNOWN.has(t)) // anything a project's stack lists is on the resume after all
 
 function normalize(text) {
-  const t = text.toLowerCase().replace(/[^a-z0-9+#.\s-]/g, ' ').replace(/\.(?=\s|$)/g, ' ')
+  const t = text
+    .toLowerCase()
+    .replace(/[^a-z0-9+#.\s-]/g, ' ')
+    .replace(/\.(?=\s|$)/g, ' ')
   return ` ${t.replace(/\s+/g, ' ')} `
 }
 // Whole-word match (simple plurals/tenses allowed), so "his" never matches "hi".
@@ -127,7 +163,25 @@ const INTENTS = [
   },
   {
     id: 'experience',
-    words: ['experience', 'work', 'job', 'company', 'companies', 'quintesys', 'besant', 'intern', 'internship', 'career', 'role', 'now', 'current', 'currently', 'employer', 'employment', 'years'],
+    words: [
+      'experience',
+      'work',
+      'job',
+      'company',
+      'companies',
+      'quintesys',
+      'besant',
+      'intern',
+      'internship',
+      'career',
+      'role',
+      'now',
+      'current',
+      'currently',
+      'employer',
+      'employment',
+      'years',
+    ],
     answer: () => ({
       text: [
         `${first}'s experience:`,
@@ -138,7 +192,18 @@ const INTENTS = [
   },
   {
     id: 'projects',
-    words: ['project', 'projects', 'built', 'build', 'portfolio', 'made', 'created', 'developed', 'work samples', 'github'],
+    words: [
+      'project',
+      'projects',
+      'built',
+      'build',
+      'portfolio',
+      'made',
+      'created',
+      'developed',
+      'work samples',
+      'github',
+    ],
     answer: () => ({
       text: [
         `${first} has built ${experiments.length} project${experiments.length === 1 ? '' : 's'}:`,
@@ -150,7 +215,19 @@ const INTENTS = [
   },
   {
     id: 'skills',
-    words: ['skill', 'skills', 'stack', 'tech', 'technologies', 'tools', 'languages', 'frameworks', 'know', 'expertise', 'strong'],
+    words: [
+      'skill',
+      'skills',
+      'stack',
+      'tech',
+      'technologies',
+      'tools',
+      'languages',
+      'frameworks',
+      'know',
+      'expertise',
+      'strong',
+    ],
     answer: () => ({
       text: [
         `${first}'s skills:`,
@@ -161,7 +238,19 @@ const INTENTS = [
   },
   {
     id: 'ai',
-    words: ['ai', 'ml', 'machine learning', 'llm', 'genai', 'artificial', 'deep learning', 'model', 'models', 'data science', 'nlp'],
+    words: [
+      'ai',
+      'ml',
+      'machine learning',
+      'llm',
+      'genai',
+      'artificial',
+      'deep learning',
+      'model',
+      'models',
+      'data science',
+      'nlp',
+    ],
     answer: () => {
       const ai = skills.find((g) => /ai|ml/i.test(g.group))?.items || []
       return {
@@ -175,7 +264,22 @@ const INTENTS = [
   },
   {
     id: 'education',
-    words: ['education', 'degree', 'college', 'university', 'study', 'studied', 'cgpa', 'gpa', 'graduate', 'graduation', 'engineering', 'b.e', 'school', 'qualification'],
+    words: [
+      'education',
+      'degree',
+      'college',
+      'university',
+      'study',
+      'studied',
+      'cgpa',
+      'gpa',
+      'graduate',
+      'graduation',
+      'engineering',
+      'b.e',
+      'school',
+      'qualification',
+    ],
     answer: () => ({
       text: [`${first}'s education:`, ...education.map((e) => `• ${e.school}: ${e.detail} (${e.period}).`)].join('\n'),
       followUps: ['Any certifications?', 'Where does he work now?'],
@@ -199,7 +303,25 @@ const INTENTS = [
   },
   {
     id: 'availability',
-    words: ['open to work', 'open', 'available', 'availability', 'looking', 'join', 'notice', 'relocate', 'relocation', 'remote', 'salary', 'ctc', 'start', 'hiring', 'opportunity', 'opportunities', 'free'],
+    words: [
+      'open to work',
+      'open',
+      'available',
+      'availability',
+      'looking',
+      'join',
+      'notice',
+      'relocate',
+      'relocation',
+      'remote',
+      'salary',
+      'ctc',
+      'start',
+      'hiring',
+      'opportunity',
+      'opportunities',
+      'free',
+    ],
     answer: (q) => {
       const unknown = hits(q, ['notice', 'relocate', 'relocation', 'remote', 'salary', 'ctc'])
       return {
@@ -219,7 +341,17 @@ const INTENTS = [
   },
   {
     id: 'tour',
-    words: ['tour', 'start the tour', 'take the tour', 'begin the tour', 'show me around', 'walk me through', 'walkthrough', 'guided', 'guide me'],
+    words: [
+      'tour',
+      'start the tour',
+      'take the tour',
+      'begin the tour',
+      'show me around',
+      'walk me through',
+      'walkthrough',
+      'guided',
+      'guide me',
+    ],
     answer: () => ({
       text: 'I can walk you through the page: his projects, career, skills and how to reach him. It takes about a minute, and Esc stops it any time.',
       actions: [START_TOUR],
@@ -229,7 +361,32 @@ const INTENTS = [
   // Last, so a tie with a question about Tarun goes to Tarun.
   {
     id: 'site',
-    words: ['site', 'website', 'page', 'section', 'navigate', 'feature', 'do here', 'use this', 'how to use', 'help', 'guide', 'recruiter mode', 'command', 'shortcut', 'ctrl', 'colour', 'color', 'theme', 'dark mode', 'tour', 'kairo', 'mascot', 'clock', 'alarm'],
+    words: [
+      'site',
+      'website',
+      'page',
+      'section',
+      'navigate',
+      'feature',
+      'do here',
+      'use this',
+      'how to use',
+      'help',
+      'guide',
+      'recruiter mode',
+      'command',
+      'shortcut',
+      'ctrl',
+      'colour',
+      'color',
+      'theme',
+      'dark mode',
+      'tour',
+      'kairo',
+      'mascot',
+      'clock',
+      'alarm',
+    ],
     answer: () => ({
       text: ['Here’s what you can do on this site:', ...SITE_GUIDE.map((line) => `• ${line}`)].join('\n'),
       actions: [START_TOUR],
@@ -239,7 +396,12 @@ const INTENTS = [
 ]
 
 export const GREETING = `Hi, I'm Kairo, ${first}'s resume assistant. Ask me about his experience, projects or skills.`
-export const STARTER_CHIPS = ['What does he do now?', 'What can I do here?', 'What projects has he built?', 'What are his skills?']
+export const STARTER_CHIPS = [
+  'What does he do now?',
+  'What can I do here?',
+  'What projects has he built?',
+  'What are his skills?',
+]
 
 export function answer(question) {
   const q = normalize(question)
@@ -259,8 +421,15 @@ export function answer(question) {
       ]
         .filter(Boolean)
         .join('\n'),
-      actions: [caseStudy(e), ...(e.links?.code && e.links.code !== '#' ? [{ label: 'View code', href: e.links.code, external: true }] : [])],
-      followUps: experiments.filter((x) => x !== e).slice(0, 2).map((x) => `Tell me about ${x.title}`).concat('What are his skills?'),
+      actions: [
+        caseStudy(e),
+        ...(e.links?.code && e.links.code !== '#' ? [{ label: 'View code', href: e.links.code, external: true }] : []),
+      ],
+      followUps: experiments
+        .filter((x) => x !== e)
+        .slice(0, 2)
+        .map((x) => `Tell me about ${x.title}`)
+        .concat('What are his skills?'),
     }
   }
 

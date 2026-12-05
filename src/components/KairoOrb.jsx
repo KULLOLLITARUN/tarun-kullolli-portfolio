@@ -754,7 +754,7 @@ export default function KairoOrb({
             ctx.strokeStyle = arcCols[(rest - lv) / ARC_STEPS]
             ctx.lineWidth = wk / 4
             ctx.beginPath()
-            for (let i = 0; i < bk.length; ) {
+            for (let i = 0; i < bk.length;) {
               const cnt = bk[i++]
               ctx.moveTo(bk[i], bk[i + 1])
               for (let j = 1; j < cnt; j++) ctx.lineTo(bk[i + j * 2], bk[i + j * 2 + 1])
@@ -968,7 +968,7 @@ export default function KairoOrb({
           const lv = Math.round(Math.min(1, al) * (SC_STEPS - 1))
           if (lv < 1) continue
           const fq = fl > 0.65 ? 2 : fl > 0.25 ? 1 : 0
-          addSeg(scB, scUsed, ((fq * SC_STEPS + lv) * 2) + (sc2.w > 0.65 ? 1 : 0), a[0], a[1], b[0], b[1])
+          addSeg(scB, scUsed, (fq * SC_STEPS + lv) * 2 + (sc2.w > 0.65 ? 1 : 0), a[0], a[1], b[0], b[1])
         }
         const scBase = innerA
         flush(scB, scUsed, (key) => {

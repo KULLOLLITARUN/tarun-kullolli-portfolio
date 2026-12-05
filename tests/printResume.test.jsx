@@ -14,12 +14,19 @@ const inOrder = (labels, within = html) => {
 
 describe('printed résumé', () => {
   it('follows the order of resume.pdf', () => {
-    const headings = ['Summary', 'Education', 'Skills', 'Experience', 'Projects', 'Certifications'].map((h) => `<h2>${h}</h2>`)
+    const headings = ['Summary', 'Education', 'Skills', 'Experience', 'Projects', 'Certifications'].map(
+      (h) => `<h2>${h}</h2>`,
+    )
     expect(inOrder(headings)).toBe(true)
   })
 
   it('lists education oldest first', () => {
-    expect(inOrder([...education].reverse().map((e) => e.school), section('Education'))).toBe(true)
+    expect(
+      inOrder(
+        [...education].reverse().map((e) => e.school),
+        section('Education'),
+      ),
+    ).toBe(true)
   })
 
   it('lists experience oldest first', () => {

@@ -43,7 +43,9 @@ export default function Core({ visible, onFail }) {
           if (!dead) onFail?.()
         })
     }
-    const idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(start, { timeout: 1500 })
+      : setTimeout(start, 300)
 
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting

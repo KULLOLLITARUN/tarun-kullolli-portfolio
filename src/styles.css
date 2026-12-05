@@ -264,12 +264,38 @@ html.has-cursor textarea {
   width: 8px;
   height: 8px;
   border: 0 solid var(--white-085);
-  transition: transform var(--t-fast), border-color var(--t-fast);
+  transition:
+    transform var(--t-fast),
+    border-color var(--t-fast);
 }
-.cursor-box .tl { transform-origin: 0 0; left: 0; top: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
-.cursor-box .tr { transform-origin: 100% 0; right: 0; top: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
-.cursor-box .bl { transform-origin: 0 100%; left: 0; bottom: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.cursor-box .br { transform-origin: 100% 100%; right: 0; bottom: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.cursor-box .tl {
+  transform-origin: 0 0;
+  left: 0;
+  top: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.cursor-box .tr {
+  transform-origin: 100% 0;
+  right: 0;
+  top: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.cursor-box .bl {
+  transform-origin: 0 100%;
+  left: 0;
+  bottom: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.cursor-box .br {
+  transform-origin: 100% 100%;
+  right: 0;
+  bottom: 0;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
 .cursor-box.is-locked i {
   transform: scale(1.5);
   border-color: var(--amber);
@@ -285,7 +311,9 @@ html.has-cursor textarea {
   font-family: var(--font);
   font-size: var(--fs-xs);
   white-space: nowrap;
-  transition: opacity var(--t-fast), transform var(--t-fast);
+  transition:
+    opacity var(--t-fast),
+    transform var(--t-fast);
 }
 .js .cursor-label {
   opacity: 0;
@@ -427,7 +455,9 @@ html.has-cursor textarea {
   font-weight: 500;
   color: var(--nav-text);
   text-decoration: none;
-  transition: color var(--t-fast), background var(--t-fast);
+  transition:
+    color var(--t-fast),
+    background var(--t-fast);
 }
 .nav-links a:hover,
 .nav-links a[aria-current] {
@@ -455,7 +485,9 @@ html.has-cursor textarea {
   height: 8px;
   border-radius: 50%;
   background: var(--text-2);
-  transition: transform var(--t-med) var(--ease), background var(--t-fast);
+  transition:
+    transform var(--t-med) var(--ease),
+    background var(--t-fast);
 }
 .switch[aria-checked='true'] .switch-track {
   background: var(--amber);
@@ -643,7 +675,8 @@ html.has-cursor textarea {
 }
 .hero-name.is-resolved {
   opacity: 1;
-  background: linear-gradient(100deg, var(--name-ink) 42%, rgb(var(--accent-pale-rgb)) 50%, var(--name-ink) 58%) 0 0 / 260% 100%;
+  background: linear-gradient(100deg, var(--name-ink) 42%, rgb(var(--accent-pale-rgb)) 50%, var(--name-ink) 58%) 0 0 /
+    260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -742,7 +775,10 @@ html.has-cursor textarea {
     border: 1px solid var(--amber);
     border-radius: var(--r-pill);
     font-size: var(--fs-sm, var(--fs-xs));
-    transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    transition:
+      background var(--t-fast),
+      color var(--t-fast),
+      box-shadow var(--t-fast);
   }
   .scroll-cue {
     background: var(--amber);
@@ -813,7 +849,9 @@ html.has-cursor textarea {
 }
 .mascot.is-visible {
   opacity: 1;
-  animation: project-in 900ms var(--ease) both, flicker 7s 2s infinite;
+  animation:
+    project-in 900ms var(--ease) both,
+    flicker 7s 2s infinite;
 }
 /* "Projected" arrival: grows from a line with a hologram flicker. */
 @keyframes project-in {
@@ -959,7 +997,10 @@ html.has-cursor textarea {
   background: var(--c-6-6-8-072);
   backdrop-filter: blur(10px);
   box-shadow: 0 20px 60px var(--black-06);
-  transition: opacity 700ms var(--ease) 1500ms, transform 700ms var(--ease) 1500ms, visibility 0s 1500ms;
+  transition:
+    opacity 700ms var(--ease) 1500ms,
+    transform 700ms var(--ease) 1500ms,
+    visibility 0s 1500ms;
 }
 .js .chat {
   opacity: 0;
@@ -1150,7 +1191,11 @@ html.has-cursor textarea {
   font-size: var(--fs-xs);
   color: var(--c-d4d4d8);
   cursor: pointer;
-  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast),
+    background var(--t-fast),
+    box-shadow var(--t-fast);
 }
 .chat-chips button:hover:not(:disabled) {
   border-color: var(--amber);
@@ -1460,15 +1505,14 @@ html.has-cursor textarea {
     /* top highlight + soft glow just inside the edges */
     inset 0 1px 0 var(--white-055),
     inset 0 0 24px rgba(var(--sky), 0.2),
-    /* slab thickness: stacked offsets extrude a visible side edge to the right and bottom */
-    1px 1px 0 rgba(var(--ice), 0.34),
+    /* slab thickness: stacked offsets extrude a visible side edge to the right and bottom */ 1px 1px 0
+      rgba(var(--ice), 0.34),
     2px 2px 0 rgba(var(--ice), 0.26),
     3px 3px 0 rgba(var(--ice), 0.2),
     4px 4px 0 rgba(var(--ice), 0.15),
     5px 5px 0 rgba(var(--ice), 0.11),
     6px 6px 0 rgba(var(--ice), 0.08),
-    /* outer glow */
-    0 0 22px rgba(var(--sky), 0.24);
+    /* outer glow */ 0 0 22px rgba(var(--sky), 0.24);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   /* Only the tilt is eased: the hover glow and the focus ring appear instantly. */
   transition: transform 450ms var(--ease);
@@ -1511,7 +1555,9 @@ html.has-cursor textarea {
   font-size: var(--fs-xs);
   color: rgb(var(--glass-hi-rgb));
   /* Sequential swap (never both visible): out quickly, in after the stack line has gone. */
-  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
 }
 .js .holo-cta {
   opacity: 0;
@@ -1759,7 +1805,9 @@ html.has-cursor textarea {
   background: rgba(var(--ice), 0.06);
   color: rgb(var(--glass-pale-rgb));
   cursor: pointer;
-  transition: border-color var(--t-fast), background var(--t-fast);
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
 }
 .pd-close:hover {
   border-color: rgba(var(--ice), 0.75);
@@ -2562,8 +2610,7 @@ html.has-cursor textarea {
   *,
   *::before,
   *::after {
-    transition-property:
-      opacity, color, background-color, border-color, box-shadow, visibility !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow, visibility !important;
     transition-duration: 150ms !important;
   }
 }
@@ -2697,7 +2744,9 @@ html.has-cursor textarea {
   border-radius: var(--r-md);
   background: var(--c-6-6-8-086);
   backdrop-filter: blur(10px);
-  box-shadow: 0 12px 40px var(--black-06), 0 0 24px rgba(var(--glass-rgb), 0.15);
+  box-shadow:
+    0 12px 40px var(--black-06),
+    0 0 24px rgba(var(--glass-rgb), 0.15);
   animation: picker-in 260ms var(--ease) both;
 }
 @keyframes picker-in {
@@ -2732,7 +2781,9 @@ html.has-cursor textarea {
   border-radius: 50%;
   background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
   box-shadow: 0 0 0 2px var(--white-012);
-  transition: box-shadow var(--t-fast), transform var(--t-fast);
+  transition:
+    box-shadow var(--t-fast),
+    transform var(--t-fast);
 }
 @media (hover: hover) and (pointer: fine) {
   .theme-swatch:hover .theme-swatch-dot {
@@ -2743,13 +2794,17 @@ html.has-cursor textarea {
   color: var(--text);
 }
 .theme-swatch[aria-pressed='true'] .theme-swatch-dot {
-  box-shadow: 0 0 0 2px var(--black), 0 0 0 4px var(--text);
+  box-shadow:
+    0 0 0 2px var(--black),
+    0 0 0 4px var(--text);
 }
 .theme-swatch:focus-visible {
   outline: none;
 }
 .theme-swatch:focus-visible .theme-swatch-dot {
-  box-shadow: 0 0 0 2px var(--black), 0 0 0 4px var(--focus);
+  box-shadow:
+    0 0 0 2px var(--black),
+    0 0 0 4px var(--focus);
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-picker {
@@ -2785,7 +2840,8 @@ html.has-cursor textarea {
   --ice: 186, 230, 253;
   --sky: 125, 211, 252;
 }
-:root[data-theme='day'] :is(.holo, .act-panel, .glass-panel, .chat, .tour, .palette, .toast span, .theme-picker, .mascot-bubble) {
+:root[data-theme='day']
+  :is(.holo, .act-panel, .glass-panel, .chat, .tour, .palette, .toast span, .theme-picker, .mascot-bubble) {
   --bg: var(--black);
   --surface: var(--c-050506);
   --surface-2: var(--c-0c0c0e);
@@ -2847,7 +2903,9 @@ html.has-cursor textarea {
   position: fixed;
   right: auto;
   aspect-ratio: 320 / 400;
-  transition: transform 800ms var(--ease), height 800ms var(--ease);
+  transition:
+    transform 800ms var(--ease),
+    height 800ms var(--ease);
 }
 .mascot.is-visible.is-touring,
 .mascot.is-touring {
@@ -2895,7 +2953,9 @@ html.has-cursor textarea {
   height: 2px;
   border-radius: 1px;
   background: currentColor;
-  transition: transform var(--t-med) var(--ease), background var(--t-fast);
+  transition:
+    transform var(--t-med) var(--ease),
+    background var(--t-fast);
 }
 .burger-bars {
   position: relative;
@@ -3013,7 +3073,11 @@ html.has-cursor textarea {
   border-radius: var(--r-pill);
   font-size: var(--fs-xs);
   color: var(--text-3);
-  transition: color var(--t-med), border-color var(--t-med), background var(--t-med), transform var(--t-med) var(--ease);
+  transition:
+    color var(--t-med),
+    border-color var(--t-med),
+    background var(--t-med),
+    transform var(--t-med) var(--ease);
 }
 .demo-nodes li .mono {
   opacity: 0.6;
@@ -3231,7 +3295,10 @@ body::before {
   opacity: 0;
   visibility: hidden;
   transform: translateY(16px);
-  transition: opacity 300ms var(--ease), transform 300ms var(--ease), visibility 0s linear 300ms;
+  transition:
+    opacity 300ms var(--ease),
+    transform 300ms var(--ease),
+    visibility 0s linear 300ms;
 }
 .js .rocket-top.is-on {
   opacity: 1;
@@ -3242,7 +3309,9 @@ body::before {
 .rocket-top:hover,
 .rocket-top:focus-visible {
   border-color: var(--amber);
-  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.5), var(--rocket-shadow);
+  box-shadow:
+    0 0 24px rgba(var(--accent-rgb), 0.5),
+    var(--rocket-shadow);
 }
 .rocket-icon {
   overflow: visible;

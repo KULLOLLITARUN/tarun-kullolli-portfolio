@@ -5,7 +5,7 @@ import { useReducedMotion } from '../hooks.js'
 import { cueText, HELLO_KEY, HELLO_TEXT, helloWanted } from '../kairoBubble.js'
 import { IDLE, moodForHour } from '../kairoMoods.js'
 import { dockPose, dockSide, jumpPose, springStep, tickWobble } from '../kairoMotion.js'
-import { availableThemes, setTheme, themeState } from '../theme.js'
+import { availableThemes, isNarrow, setTheme, themeState } from '../theme.js'
 
 // "Kairo" — an original rubber-hose alarm-clock character drawn in SVG.
 // Eyes follow the cursor, it blinks, waves, talks with the chat, and its
@@ -236,7 +236,7 @@ export default function Mascot({ visible, hideArt = false }) {
     } catch {
       /* private mode etc. */
     }
-    if (!helloWanted(window.location.search, seen)) return
+    if (!helloWanted(window.location.search, seen, isNarrow())) return
     const show = setTimeout(() => {
       say(HELLO_TEXT, 9000)
       try {

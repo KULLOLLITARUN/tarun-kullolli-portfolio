@@ -69,6 +69,27 @@ the mascot's frame loop 48 ms, the main particle scene's `useFrame` 36 ms, `Hero
 34 ms, the orb's `readAccent` (`getComputedStyle`) 17 ms. Shader compilation is already done
 off-thread with `compileAsync`.
 
+## Lighthouse after the load work (December 2026)
+
+Lighthouse 12.8 (simulated throttling, headless Chrome, software WebGL), median of three runs, both
+builds served locally with `vite preview`. "Before" is `main` at `76bf3eb` (before the font preload,
+the mascot write cache and the site review changes), "after" is `main` at `2285ea2`.
+
+| Form    | Build  | Performance | FCP    | LCP         | TBT    | CLS   |
+| ------- | ------ | ----------- | ------ | ----------- | ------ | ----- |
+| Mobile  | before | 93          | 2.11 s | 2.45 s      | 177 ms | 0.001 |
+| Mobile  | after  | 95          | 1.81 s | 2.43 s      | 151 ms | 0     |
+| Desktop | before | 92          | 0.50 s | 0.62 s      | 230 ms | 0     |
+| Desktop | after  | 91          | 0.48 s | 0.74-0.80 s | 231 ms | 0     |
+
+- Mobile got faster: first paint about 0.3 s earlier and the small layout shift is gone.
+- Desktop LCP (the nav wordmark, which is text) rose by about 0.15 s, still well under 2.5 s. Keeping
+  only the Geist preload (dropping the two Geist Mono ones) did not bring it back: median 0.74 s
+  against 0.74-0.80 s with all three, inside noise, so all three preloads stay.
+- Desktop TBT (about 230 ms) is the same before and after: it is the 3D scene's start-up under
+  software WebGL, not something this work added. It is why desktop scores 90-93 while mobile, which
+  skips the scene, scores 95-97. The live site measured 97 (mobile) and 90 (desktop) on 2026-12-05.
+
 ## Still open
 
 - The mascot loop now writes ~9 SVG attributes a frame (see the table). If it still shows up, the options left change the motion: run it at 30 fps like the orb, or start it after the intro.

@@ -8,20 +8,20 @@ Personal portfolio of **Tarun Kullolli, AI Engineer**: projects, career and skil
 
 ## Quality at a glance
 
-Measured on the live site on 2026-11-01 (median of three runs) with Lighthouse 12 (headless Chrome, software WebGL, so real devices will differ):
+Measured on the live site on 2026-12-05 (median of three runs) with Lighthouse 12.8 (headless Chrome, software WebGL, so real devices will differ):
 
 | Lighthouse | Performance | Accessibility | Best practices | SEO |
 | --- | :---: | :---: | :---: | :---: |
-| Desktop | 94 | 100 | 100 | 100 |
-| Mobile | 99 | 100 | 100 | 100 |
+| Desktop | 90 | 100 | 100 | 100 |
+| Mobile | 97 | 100 | 100 | 100 |
 
 | Check | Result |
 | --- | --- |
 | Tests | 156 Vitest tests pass on every push |
 | Accessibility | Automated axe checks pass on the main view, a case study, recruiter mode, the Day theme and the colour picker; `eslint-plugin-jsx-a11y` runs in lint |
 | Quality gates | Lighthouse CI checks that accessibility and SEO stay at 95 or above and best practices at 90 or above. It reports in CI but does not block a merge yet; it will once it has been seen passing on GitHub |
-| Initial load | About 136 kB of JavaScript and 12 kB of CSS (gzipped); the 3D scene loads separately and is skipped on phones |
-| Layout stability | Cumulative Layout Shift 0 on mobile, 0.001 on desktop |
+| Initial load | About 134 kB of JavaScript and 12 kB of CSS (gzipped), plus 48 kB of web fonts preloaded with the HTML; the 3D scene loads separately and is skipped on phones |
+| Layout stability | Cumulative Layout Shift 0 on mobile and desktop |
 | Dependencies | `npm audit` reports 0 known vulnerabilities; Dependabot and a gitleaks secret scan run on GitHub |
 | Security headers | Strict Content-Security-Policy (no inline scripts), `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies |
 | Chat protection | Per-visitor and daily limits shared across serverless instances; the visitor's IP is only kept as an expiring hash |

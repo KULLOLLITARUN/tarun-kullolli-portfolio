@@ -22,12 +22,9 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
-      # Uses the Chrome that ubuntu-latest ships with. Not yet seen passing on GitHub: once it has, drop
-      # continue-on-error so a failure turns the run red.
+      # Browser smoke test with the Chrome that ubuntu-latest ships with. Blocking since December 2026,
+      # after passing on every run, Dependabot pull requests included.
       - run: npm run smoke
-        continue-on-error: true
       # Lighthouse on the built site (see lighthouserc.json): accessibility, SEO and best practices
-      # must stay high, speed only warns. Not yet seen passing on GitHub, so it can't turn the run red
-      # for now; drop continue-on-error once it has.
+      # must stay high and fail the run; speed only warns, because it varies on shared runners.
       - run: npx --yes @lhci/cli@0.15.1 autorun
-        continue-on-error: true

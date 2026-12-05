@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
 import { currentJob, profile } from '../data.js'
 import { useReducedMotion } from '../hooks.js'
@@ -64,15 +64,22 @@ function SplitText({ text }) {
     <span>
       {/* The letters below are split into spans for the animation, so a screen reader gets the
           whole text from here instead. */}
-      <span className="sr-only">{text}</span>
+      <span className="sr-only split-sr">{text}</span>
       {text.split(' ').map((word, w) => (
-        <span className="word" aria-hidden="true" key={w}>
-          {[...word].map((ch, i) => (
-            <span className="char" key={i}>
-              {ch}
+        <Fragment key={w}>
+          {w > 0 && (
+            <span className="word-gap" aria-hidden="true">
+              {' '}
             </span>
-          ))}
-        </span>
+          )}
+          <span className="word" aria-hidden="true">
+            {[...word].map((ch, i) => (
+              <span className="char" key={i}>
+                {ch}
+              </span>
+            ))}
+          </span>
+        </Fragment>
       ))}
     </span>
   )
@@ -256,7 +263,7 @@ export default function Hero({ onTour }) {
         <p className="hero-role">
           <SplitText text={profile.role.toUpperCase()} />
         </p>
-        <p className="hero-quote mono">
+        <p className="hero-quote">
           <SplitText text={`“${profile.tagline}”`} />
         </p>
         <div className="hero-links reveal">

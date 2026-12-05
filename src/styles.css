@@ -9,7 +9,7 @@
   --line-strong: rgba(255, 255, 255, 0.24);
   --text: #f4f4f5;
   --text-2: #a1a1aa;
-  --text-3: #8b8b94; /* ≥ 5:1 on black */
+  --text-3: #9d9da6; /* ≥ 7:1 on black */
   /* Colours that flip with the light Day theme (see "Day" at the end of this file). */
   --on-text: #000; /* text on a --text-coloured fill */
   --on-amber: #000; /* text on an amber fill */
@@ -65,7 +65,7 @@
   --c-74-222-128-06: rgba(74, 222, 128, 0.6);
   --c-8-12-24-096: rgba(8, 12, 24, 0.96);
   --c-8-14-28-095: rgba(8, 14, 28, 0.95);
-  --c-8b8b94: #8b8b94;
+  --c-9d9da6: #9d9da6;
   --c-96-165-250: rgb(96, 165, 250);
   --c-a1a1aa: #a1a1aa;
   --c-d4d4d8: #d4d4d8;
@@ -671,19 +671,30 @@ html.has-cursor textarea {
   color: var(--amber);
 }
 .hero-quote {
-  max-width: 60ch;
+  max-width: 44ch;
   text-wrap: balance;
-  font-size: var(--fs-xs);
-  line-height: 2;
+  font-size: 1.125rem;
+  line-height: 1.6;
   color: var(--nav-text);
 }
 .word {
   display: inline-block;
   white-space: nowrap;
-  margin-right: 0.6em;
 }
-.word:last-child {
-  margin-right: 0;
+/* The gap between the animated words is a real space, so copied text reads "AI ENGINEER", not
+   "AIENGINEER". Its box is the 0.6em gap the words used to keep with a margin. */
+.word-gap {
+  display: inline-block;
+  width: 0.6em;
+  white-space: pre;
+}
+/* The tagline is in Geist, not mono: a normal word space. */
+.hero-quote .word-gap {
+  width: 0.28em;
+}
+/* The screen-reader copy of split text stays out of a copy-paste (the visible words carry it). */
+.split-sr {
+  user-select: none;
 }
 .char {
   display: inline-block;
@@ -1223,7 +1234,8 @@ html.has-cursor textarea {
   }
   .hero-quote {
     max-width: 34ch;
-    line-height: 1.8;
+    font-size: var(--fs-md);
+    line-height: 1.6;
   }
   /* Kairo and the chat sit lower than on desktop to make room for the role and pitch above. */
   .mascot,
@@ -1300,8 +1312,25 @@ html.has-cursor textarea {
   scroll-margin-top: 72px;
 }
 .section-head {
+  position: relative;
+  isolation: isolate;
   margin-bottom: var(--s-7);
   max-width: 720px;
+}
+/* A soft pool of the page colour behind the heading, so it stays readable while the particles
+   pass behind it (they form the cards right under the heading). */
+.section-head::before {
+  content: '';
+  position: absolute;
+  inset: -48px -96px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bg) 82%, transparent),
+    color-mix(in srgb, var(--bg) 55%, transparent) 60%,
+    transparent
+  );
 }
 .kicker {
   font-size: var(--fs-xs);
@@ -1349,9 +1378,15 @@ html.has-cursor textarea {
 }
 .holo-grid-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: 1fr;
   gap: 64px var(--s-6);
   padding-bottom: var(--s-8);
+}
+/* Four projects: two by two, so none is left alone on a row. */
+@media (min-width: 760px) {
+  .holo-grid-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .holo-card {
   --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
@@ -2739,7 +2774,7 @@ html.has-cursor textarea {
   --line-strong: var(--white-024);
   --text: var(--c-f4f4f5);
   --text-2: var(--c-a1a1aa);
-  --text-3: var(--c-8b8b94);
+  --text-3: var(--c-9d9da6);
   --on-text: var(--black);
   --on-amber: var(--black);
   --chip-bg: var(--black-05);

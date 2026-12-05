@@ -14,7 +14,7 @@ const walkthroughs = experiments
 const phoneThemes = THEMES.filter((t) => t.narrowOnly).map((t) => t.name)
 
 export const SITE_GUIDE = [
-  'Top of the page: Tarun’s name, Kairo (the alarm-clock mascot) and this chat. “Take the 60-second tour” has Kairo shrink into the corner and walk you through the whole page, pointing at each project (Back, Pause, Next; Esc ends it).',
+  'Top of the page: Tarun’s name, Kairo (the alarm-clock mascot) and this chat. “Take the 60-second tour” has Kairo walk you through the whole page, pointing at each project: from the corner on a computer, from the tour bar on a phone (Back, Pause, Next; Esc ends it).',
   'Work: his projects as case studies. Click a card for the problem, approach, results and architecture; each has its own shareable link and an “Ask Kairo about this” button.',
   `A “How it works” walk-through (play, pause, step through) opens each case study for ${walkthroughs}.`,
   'On a phone, the menu button (top right) holds the section links, the tour and Recruiter mode.',

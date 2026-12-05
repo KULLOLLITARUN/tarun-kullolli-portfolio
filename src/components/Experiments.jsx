@@ -105,12 +105,7 @@ export default function Experiments() {
                 </p>
                 <h3>
                   {/* Stretched over the whole card, so clicking anywhere opens the project. */}
-                  <button
-                    type="button"
-                    className="holo-open"
-                    onClick={() => openProject(i)}
-                    data-cursor="open"
-                  >
+                  <button type="button" className="holo-open" onClick={() => openProject(i)} data-cursor="open">
                     {e.title}
                   </button>
                 </h3>
@@ -136,7 +131,6 @@ export default function Experiments() {
       </ol>
 
       {open !== null && <ProjectDetail key={open} project={experiments[open]} index={open} onClose={closeProject} />}
-
     </section>
   )
 }

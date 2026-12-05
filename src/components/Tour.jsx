@@ -31,7 +31,10 @@ const STEPS = [
     target: '#acts',
     label: 'Acts',
     note: 'Career so far',
-    line: `${COUNT[acts.length] || acts.length} acts, from ${first.title} to ${currentJob.title} at ${currentJob.org.replace(/ Pvt\. Ltd$/, '')}.`.replace(/^./, (c) => c.toUpperCase()),
+    line: `${COUNT[acts.length] || acts.length} acts, from ${first.title} to ${currentJob.title} at ${currentJob.org.replace(/ Pvt\. Ltd$/, '')}.`.replace(
+      /^./,
+      (c) => c.toUpperCase(),
+    ),
   },
   {
     id: 'system',

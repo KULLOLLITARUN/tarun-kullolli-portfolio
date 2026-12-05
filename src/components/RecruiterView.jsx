@@ -9,9 +9,7 @@ export default function RecruiterView({ onCopyEmail }) {
       <header className="rv-head">
         <div>
           <h1 id="rv-name">{profile.name}</h1>
-          <p className="rv-role">
-            {currentJob ? `${currentJob.title} · ${currentJob.org}` : profile.role}
-          </p>
+          <p className="rv-role">{currentJob ? `${currentJob.title} · ${currentJob.org}` : profile.role}</p>
         </div>
         <div className="rv-actions">
           <button type="button" className="btn" onClick={() => window.print()}>

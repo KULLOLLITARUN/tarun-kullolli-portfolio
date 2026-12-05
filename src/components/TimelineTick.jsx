@@ -265,57 +265,101 @@ export default function TimelineTick() {
 
   return (
     <>
-    <span ref={burst} className="tl-burst" aria-hidden="true" />
-    <div ref={host} className="tl-tick" aria-hidden="true">
-      <svg viewBox={`0 0 ${VB.w} ${VB.h}`}>
-        <defs>
-          <linearGradient id="mtick-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} />
-            <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} />
-          </linearGradient>
-          <radialGradient id="mtick-dial" cx="0.45" cy="0.4" r="0.7">
-            <stop offset="0" stopColor="#fffaf0" />
-            <stop offset="1" stopColor="#f3e6cc" />
-          </radialGradient>
-        </defs>
-        <Leg legRef={r.legs[0]} hipX={43} footX={41} />
-        <Leg legRef={r.legs[1]} hipX={57} footX={59} />
-        <g ref={r.body}>
-          {/* bells + hammer */}
-          <path d="M14,26 A12,12 0 0 1 38,22 Z" fill="url(#mtick-body)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M62,22 A12,12 0 0 1 86,26 Z" fill="url(#mtick-body)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-          <line x1="50" y1="24" x2="50" y2="14" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="50" cy="12" r="3.5" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="2" />
-          {/* left arm on the hip */}
-          <path d="M18,66 C6,70 6,82 14,88" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-          <path d="M18,66 C6,70 6,82 14,88" fill="none" style={{ stroke: 'rgb(var(--tick-a-rgb))' }} strokeWidth="3.5" strokeLinecap="round" />
-          <Hand x={18} y={91} rot={127} />
-          {/* body + dial */}
-          <circle cx={C.x} cy={C.y} r="34" fill="url(#mtick-body)" stroke={INK} strokeWidth="3" />
-          <circle cx={C.x} cy={C.y} r="28" fill="url(#mtick-dial)" stroke={INK} strokeWidth="2" />
-          {ticks}
-          <line ref={r.hour} x1={C.x} y1={C.y} x2={C.x} y2={C.y - 13} style={{ stroke: 'rgb(var(--tick-b-rgb))' }} strokeWidth="3" strokeLinecap="round" opacity="0.6" />
-          <line ref={r.minute} x1={C.x} y1={C.y} x2={C.x} y2={C.y - 20} style={{ stroke: 'rgb(var(--tick-b-rgb))' }} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-          {/* face */}
-          <ellipse cx="34" cy="66" rx="4" ry="2.4" fill="#fb7185" opacity="0.5" />
-          <ellipse cx="66" cy="66" rx="4" ry="2.4" fill="#fb7185" opacity="0.5" />
-          <ellipse cx="41" cy="51" rx="6.5" ry="8.5" fill="#fff" stroke={INK} strokeWidth="2" />
-          <ellipse cx="59" cy="51" rx="6.5" ry="8.5" fill="#fff" stroke={INK} strokeWidth="2" />
-          <g ref={r.pupils}>
-            <ellipse cx="41" cy="52" rx="3.2" ry="4.2" fill={INK} />
-            <ellipse cx="59" cy="52" rx="3.2" ry="4.2" fill={INK} />
+      <span ref={burst} className="tl-burst" aria-hidden="true" />
+      <div ref={host} className="tl-tick" aria-hidden="true">
+        <svg viewBox={`0 0 ${VB.w} ${VB.h}`}>
+          <defs>
+            <linearGradient id="mtick-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} />
+              <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} />
+            </linearGradient>
+            <radialGradient id="mtick-dial" cx="0.45" cy="0.4" r="0.7">
+              <stop offset="0" stopColor="#fffaf0" />
+              <stop offset="1" stopColor="#f3e6cc" />
+            </radialGradient>
+          </defs>
+          <Leg legRef={r.legs[0]} hipX={43} footX={41} />
+          <Leg legRef={r.legs[1]} hipX={57} footX={59} />
+          <g ref={r.body}>
+            {/* bells + hammer */}
+            <path
+              d="M14,26 A12,12 0 0 1 38,22 Z"
+              fill="url(#mtick-body)"
+              stroke={INK}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M62,22 A12,12 0 0 1 86,26 Z"
+              fill="url(#mtick-body)"
+              stroke={INK}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            <line x1="50" y1="24" x2="50" y2="14" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="50" cy="12" r="3.5" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="2" />
+            {/* left arm on the hip */}
+            <path d="M18,66 C6,70 6,82 14,88" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+            <path
+              d="M18,66 C6,70 6,82 14,88"
+              fill="none"
+              style={{ stroke: 'rgb(var(--tick-a-rgb))' }}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <Hand x={18} y={91} rot={127} />
+            {/* body + dial */}
+            <circle cx={C.x} cy={C.y} r="34" fill="url(#mtick-body)" stroke={INK} strokeWidth="3" />
+            <circle cx={C.x} cy={C.y} r="28" fill="url(#mtick-dial)" stroke={INK} strokeWidth="2" />
+            {ticks}
+            <line
+              ref={r.hour}
+              x1={C.x}
+              y1={C.y}
+              x2={C.x}
+              y2={C.y - 13}
+              style={{ stroke: 'rgb(var(--tick-b-rgb))' }}
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+            <line
+              ref={r.minute}
+              x1={C.x}
+              y1={C.y}
+              x2={C.x}
+              y2={C.y - 20}
+              style={{ stroke: 'rgb(var(--tick-b-rgb))' }}
+              strokeWidth="2"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+            {/* face */}
+            <ellipse cx="34" cy="66" rx="4" ry="2.4" fill="#fb7185" opacity="0.5" />
+            <ellipse cx="66" cy="66" rx="4" ry="2.4" fill="#fb7185" opacity="0.5" />
+            <ellipse cx="41" cy="51" rx="6.5" ry="8.5" fill="#fff" stroke={INK} strokeWidth="2" />
+            <ellipse cx="59" cy="51" rx="6.5" ry="8.5" fill="#fff" stroke={INK} strokeWidth="2" />
+            <g ref={r.pupils}>
+              <ellipse cx="41" cy="52" rx="3.2" ry="4.2" fill={INK} />
+              <ellipse cx="59" cy="52" rx="3.2" ry="4.2" fill={INK} />
+            </g>
+            <circle cx={C.x} cy={C.y} r="2.2" fill={INK} />
+            <path d="M42,68 Q50,75 58,68" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+            {/* right arm: waves at the end */}
+            <g ref={r.arm}>
+              <path d="M82,60 C94,56 96,46 93,38" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+              <path
+                d="M82,60 C94,56 96,46 93,38"
+                fill="none"
+                style={{ stroke: 'rgb(var(--tick-a-rgb))' }}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+              <Hand x={92} y={32.5} rot={-12} />
+            </g>
           </g>
-          <circle cx={C.x} cy={C.y} r="2.2" fill={INK} />
-          <path d="M42,68 Q50,75 58,68" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-          {/* right arm: waves at the end */}
-          <g ref={r.arm}>
-            <path d="M82,60 C94,56 96,46 93,38" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-            <path d="M82,60 C94,56 96,46 93,38" fill="none" style={{ stroke: 'rgb(var(--tick-a-rgb))' }} strokeWidth="3.5" strokeLinecap="round" />
-            <Hand x={92} y={32.5} rot={-12} />
-          </g>
-        </g>
-      </svg>
-    </div>
+        </svg>
+      </div>
     </>
   )
 }

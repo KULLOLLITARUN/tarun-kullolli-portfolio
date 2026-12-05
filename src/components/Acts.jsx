@@ -7,7 +7,12 @@ const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
 export default function Acts() {
   return (
     <section id="acts" className="section" aria-labelledby="acts-title">
-      <SectionHead index="02" kicker="The Acts" id="acts-title" title={`Career in ${COUNT[acts.length] || acts.length} acts`}>
+      <SectionHead
+        index="02"
+        kicker="The Acts"
+        id="acts-title"
+        title={`Career in ${COUNT[acts.length] || acts.length} acts`}
+      >
         From computer science fundamentals to full-stack development, and now AI engineering in production.
       </SectionHead>
 

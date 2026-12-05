@@ -15,7 +15,11 @@ const check = (ok, name) => {
   if (!ok) failed++
 }
 
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+const server = spawn(
+  process.execPath,
+  ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'],
+  { stdio: 'ignore' },
+)
 const stop = () => server.kill()
 process.on('exit', stop)
 
@@ -92,7 +96,8 @@ try {
     await page.click('.demo-controls .chip:nth-child(2)') // pause
     const at = async () => (await page.textContent('.demo-line .mono')).trim()
     // Step back to the start, then forward once: the counter must go from 01 to 02.
-    for (let i = 0; i < 12 && !(await at()).startsWith('01/'); i++) await page.click('.demo-controls .chip:nth-child(1)')
+    for (let i = 0; i < 12 && !(await at()).startsWith('01/'); i++)
+      await page.click('.demo-controls .chip:nth-child(1)')
     check((await at()).startsWith('01/'), `${slug}: walk-through renders (step 01)`)
     await page.click('.demo-controls .chip:nth-child(3)')
     check((await at()).startsWith('02/'), `${slug}: Next moves to step 02`)
@@ -114,7 +119,10 @@ try {
     await page.fill('#chat-input', 'Tell me about Archiva')
     await page.press('#chat-input', 'Enter')
     await page.waitForSelector('.msg-actions a:has-text("Open Archiva case study")', { timeout: 20000 })
-    check((await page.getAttribute('.msg-actions a:has-text("Open Archiva case study")', 'href')) === '#project/archiva', 'chat: offline answer offers "Open Archiva case study"')
+    check(
+      (await page.getAttribute('.msg-actions a:has-text("Open Archiva case study")', 'href')) === '#project/archiva',
+      'chat: offline answer offers "Open Archiva case study"',
+    )
     check((await page.locator('.msg-note').count()) === 1, 'chat: says once that the answer is offline')
     await page.fill('#chat-input', 'Start the tour')
     await page.press('#chat-input', 'Enter')
@@ -129,10 +137,16 @@ try {
   for (const theme of THEMES) {
     const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 }, theme)
     await page.waitForTimeout(800)
-    check((await page.evaluate(() => document.documentElement.dataset.theme)) === theme && errors.length === 0, `theme ${theme} loads cleanly ${errors[0] ?? ''}`)
+    check(
+      (await page.evaluate(() => document.documentElement.dataset.theme)) === theme && errors.length === 0,
+      `theme ${theme} loads cleanly ${errors[0] ?? ''}`,
+    )
     const { violations } = await new AxeBuilder({ page }).analyze()
     const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    check(bad.length === 0, `theme ${theme}: no serious accessibility violations ${bad.map((v) => `${v.id} (${v.nodes.length})`).join(', ')}`)
+    check(
+      bad.length === 0,
+      `theme ${theme}: no serious accessibility violations ${bad.map((v) => `${v.id} (${v.nodes.length})`).join(', ')}`,
+    )
     await ctx.close()
   }
 
@@ -141,10 +155,17 @@ try {
   const scan = async (page, name) => {
     // The hero's HUD lines fade in from opacity 0 after the page loads; scanned mid-fade their text
     // is nearly invisible and axe reports a contrast failure that isn't real.
-    await page.waitForFunction(() => [...document.querySelectorAll('.hud')].every((e) => Number(getComputedStyle(e).opacity) >= 0.99), null, { timeout: 10000 })
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('.hud')].every((e) => Number(getComputedStyle(e).opacity) >= 0.99),
+      null,
+      { timeout: 10000 },
+    )
     const { violations } = await new AxeBuilder({ page }).analyze()
     const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    check(bad.length === 0, `${name}: no serious accessibility violations ${bad.map((v) => `${v.id} (${v.nodes.length})`).join(', ')}`)
+    check(
+      bad.length === 0,
+      `${name}: no serious accessibility violations ${bad.map((v) => `${v.id} (${v.nodes.length})`).join(', ')}`,
+    )
   }
   {
     const { ctx, page } = await open(browser, { width: 1280, height: 800 })
@@ -188,18 +209,31 @@ try {
     await page.focus('.mascot-key')
     await page.keyboard.press('Enter')
     await page.waitForSelector('.theme-picker')
-    check((await page.getAttribute('.mascot-key', 'aria-expanded')) === 'true', 'Kairo button: Enter opens the colour picker')
+    check(
+      (await page.getAttribute('.mascot-key', 'aria-expanded')) === 'true',
+      'Kairo button: Enter opens the colour picker',
+    )
     await scan(page, 'Kairo colour picker')
     await page.locator('.theme-swatch[aria-pressed="false"]').first().focus()
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
-    check((await page.locator('.theme-picker').count()) === 0 && (await theme()) !== before, 'Kairo button: choosing a colour changes the theme and closes the picker')
-    check(await page.evaluate(() => document.activeElement?.classList.contains('mascot-key')), 'Kairo button: focus returns to the button')
+    check(
+      (await page.locator('.theme-picker').count()) === 0 && (await theme()) !== before,
+      'Kairo button: choosing a colour changes the theme and closes the picker',
+    )
+    check(
+      await page.evaluate(() => document.activeElement?.classList.contains('mascot-key')),
+      'Kairo button: focus returns to the button',
+    )
     await page.keyboard.press('Enter')
     await page.waitForSelector('.theme-picker')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(200)
-    check((await page.locator('.theme-picker').count()) === 0 && (await page.evaluate(() => document.activeElement?.classList.contains('mascot-key'))), 'Kairo button: Escape closes the picker and keeps focus on the button')
+    check(
+      (await page.locator('.theme-picker').count()) === 0 &&
+        (await page.evaluate(() => document.activeElement?.classList.contains('mascot-key'))),
+      'Kairo button: Escape closes the picker and keeps focus on the button',
+    )
     await ctx.close()
   }
 

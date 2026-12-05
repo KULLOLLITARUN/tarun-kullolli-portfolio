@@ -81,7 +81,14 @@ function Arm({ pose, refs }) {
   return (
     <>
       <path ref={refs.ink} d={d} fill="none" stroke={INK} strokeWidth="19" strokeLinecap="round" />
-      <path ref={refs.core} d={d} fill="none" style={{ stroke: 'rgb(var(--tick-a-rgb))' }} strokeWidth="11" strokeLinecap="round" />
+      <path
+        ref={refs.core}
+        d={d}
+        fill="none"
+        style={{ stroke: 'rgb(var(--tick-a-rgb))' }}
+        strokeWidth="11"
+        strokeLinecap="round"
+      />
       <Glove pose={pose} ref={refs.glove} />
     </>
   )
@@ -124,7 +131,13 @@ function ThemePicker({ at, onClose }) {
     }
   }, [onClose])
   return (
-    <div ref={box} className="theme-picker" role="group" aria-label="Time of day colours" style={{ left: at.x, top: at.y }}>
+    <div
+      ref={box}
+      className="theme-picker"
+      role="group"
+      aria-label="Time of day colours"
+      style={{ left: at.x, top: at.y }}
+    >
       <span className="theme-picker-label mono">Time of day</span>
       <div className="theme-picker-row">
         {availableThemes().map((t) => (
@@ -165,7 +178,9 @@ export default function Mascot({ visible, hideArt = false }) {
   const togglePicker = (el) => {
     window.dispatchEvent(new Event('tick-ring'))
     const b = el.getBoundingClientRect()
-    setPicker((p) => (p ? null : { x: b.left + b.width / 2, y: b.top + 4, left: b.left, head: b.top + b.height * 0.35 }))
+    setPicker((p) =>
+      p ? null : { x: b.left + b.width / 2, y: b.top + 4, left: b.left, head: b.top + b.height * 0.35 },
+    )
   }
   const [bubble, setBubble] = useState(null) // the speech bubble's text, or null
   // Tour mode: Kairo shrinks and parks in the corner above the tour bar ({ side, h, x, y }), or null.
@@ -523,7 +538,9 @@ export default function Mascot({ visible, hideArt = false }) {
 
       // Mouth: the smile flattens into a frown as the mood sours; "hmm" squiggle while thinking;
       // the open mouth while talking.
-      talk = faceState.talking ? Math.max(0.15, 0.55 + 0.45 * Math.sin(t * 15) * Math.sin(t * 4.7)) : smooth(talk, 0, dt, 12)
+      talk = faceState.talking
+        ? Math.max(0.15, 0.55 + 0.45 * Math.sin(t * 15) * Math.sin(t * 4.7))
+        : smooth(talk, 0, dt, 12)
       talk = Math.max(talk, yawn * 0.9, stretch * 0.5) // yawns and stretches open the mouth
       const open = talk > 0.05
       set(r.open.current, 'transform', `translate(160 203) scale(1 ${r3(talk)}) translate(-160 -203)`)
@@ -538,27 +555,33 @@ export default function Mascot({ visible, hideArt = false }) {
       if (r.dots.current) {
         set(r.dots.current, 'opacity', dotsO)
         // Hidden (opacity 0): leave the children alone until it shows again.
-        if (dotsO !== '0.00') [...r.dots.current.children].forEach((c, i) => {
-          const pulse = reduce ? 1 : Math.max(0, Math.sin(t * 4 - i * 0.9))
-          set(c, 'opacity', (0.35 + 0.65 * pulse).toFixed(2))
-        })
+        if (dotsO !== '0.00')
+          [...r.dots.current.children].forEach((c, i) => {
+            const pulse = reduce ? 1 : Math.max(0, Math.sin(t * 4 - i * 0.9))
+            set(c, 'opacity', (0.35 + 0.65 * pulse).toFixed(2))
+          })
       }
       set(r.q.current, 'opacity', w1.toFixed(2))
-      set(r.q.current, 'transform', `translate(254 70) scale(${(w1 * (1 + (reduce ? 0 : 0.08 * Math.sin(t * 4)))).toFixed(3)})`)
+      set(
+        r.q.current,
+        'transform',
+        `translate(254 70) scale(${(w1 * (1 + (reduce ? 0 : 0.08 * Math.sin(t * 4)))).toFixed(3)})`,
+      )
 
       // Steam puffs from the bells when grumpy.
       const steamO = w3.toFixed(2)
       if (r.steam.current) {
         set(r.steam.current, 'opacity', steamO)
         // Hidden (opacity 0): leave the children alone until it shows again.
-        if (steamO !== '0.00') [...r.steam.current.children].forEach((c, i) => {
-          const side = i < 3 ? -1 : 1
-          const k = reduce ? 0.4 : (t * 0.9 + (i % 3) / 3) % 1
-          set(c, 'cx', (160 + side * 74 + side * k * 26).toFixed(1))
-          set(c, 'cy', (62 - k * 44).toFixed(1))
-          set(c, 'r', (4 + k * 8).toFixed(1))
-          set(c, 'opacity', (Math.sin(k * Math.PI) * 0.8).toFixed(2))
-        })
+        if (steamO !== '0.00')
+          [...r.steam.current.children].forEach((c, i) => {
+            const side = i < 3 ? -1 : 1
+            const k = reduce ? 0.4 : (t * 0.9 + (i % 3) / 3) % 1
+            set(c, 'cx', (160 + side * 74 + side * k * 26).toFixed(1))
+            set(c, 'cy', (62 - k * 44).toFixed(1))
+            set(c, 'r', (4 + k * 8).toFixed(1))
+            set(c, 'opacity', (Math.sin(k * Math.PI) * 0.8).toFixed(2))
+          })
       }
 
       // A nod once an answer has been typed out.
@@ -622,7 +645,8 @@ export default function Mascot({ visible, hideArt = false }) {
         if (k >= 1) waveStart = -1
         else wave = Math.sin(k * Math.PI)
       }
-      const armAngle = (wave * Math.sin(t * 11) * 22 + (faceState.talking ? Math.sin(t * 5) * 6 : 0) + 10 * stretch) * (1 - hipR)
+      const armAngle =
+        (wave * Math.sin(t * 11) * 22 + (faceState.talking ? Math.sin(t * 5) * 6 : 0) + 10 * stretch) * (1 - hipR)
       set(r.arm.current, 'transform', `rotate(${r2(armAngle)} 256 168)`)
 
       // Arms: right hand to the hip when annoyed; left hand up to the chin while thinking.
@@ -633,7 +657,12 @@ export default function Mascot({ visible, hideArt = false }) {
       // At rest the left arm is never still: a slow sway at the shoulder, a wrist flick, and a small
       // swing against the waving hand (all off with reduced motion or once the arm is raised).
       const rest = reduce ? 0 : (1 - armUp) * (1 - stretch) * (1 - sleep * 0.7)
-      const sway = rest * (Math.sin(t * 1.7 + 1) * 3.5 + Math.sin(t * 0.9) * 1.5 - wave * Math.sin(t * 11 + 2) * 7 + (faceState.talking ? Math.sin(t * 4.2) * 3 : 0))
+      const sway =
+        rest *
+        (Math.sin(t * 1.7 + 1) * 3.5 +
+          Math.sin(t * 0.9) * 1.5 -
+          wave * Math.sin(t * 11 + 2) * 7 +
+          (faceState.talking ? Math.sin(t * 4.2) * 3 : 0))
       const flick = rest * Math.sin(t * 2.3 + 0.5) * 7
       const leftPose = chin.slice()
       leftPose[10] += flick
@@ -660,7 +689,11 @@ export default function Mascot({ visible, hideArt = false }) {
       set(r.bells[1].current, 'transform', `rotate(${r2(bellS.x)} 224 96) rotate(28 224 82)`)
       const shake = Math.sin(t * 70) * 3 * shakeK
       const tilt = Math.sin(t * 45) * 2.5 * shakeK + 7 * w1 - 4 * think - 4 * yawn
-      set(r.body.current, 'transform', `translate(${r2(shake)} ${r2(bob)}) rotate(${r2(tilt)} 160 175) translate(160 280) scale(${r3(1 / Math.sqrt(squash))} ${r3(squash)}) translate(-160 -280)`)
+      set(
+        r.body.current,
+        'transform',
+        `translate(${r2(shake)} ${r2(bob)}) rotate(${r2(tilt)} 160 175) translate(160 280) scale(${r3(1 / Math.sqrt(squash))} ${r3(squash)}) translate(-160 -280)`,
+      )
       r.legs.forEach((leg, i) => {
         set(leg.current, 'x1', r2((i ? 182 : 138) + shake))
         set(leg.current, 'y1', r2(268 + bob))
@@ -673,11 +706,12 @@ export default function Mascot({ visible, hideArt = false }) {
       if (r.zzz.current) {
         set(r.zzz.current, 'opacity', zzzO)
         // Hidden (opacity 0): leave the children alone until it shows again.
-        if (zzzO !== '0.00') [...r.zzz.current.children].forEach((z, i) => {
-          const k = reduce ? 0.3 + i * 0.25 : (t * 0.45 + i / 3) % 1
-          set(z, 'transform', `translate(${r2(232 + k * 26 + i * 4)} ${r2(84 - k * 60)}) scale(${r3(0.6 + k * 0.7)})`)
-          set(z, 'opacity', Math.sin(k * Math.PI).toFixed(2))
-        })
+        if (zzzO !== '0.00')
+          [...r.zzz.current.children].forEach((z, i) => {
+            const k = reduce ? 0.3 + i * 0.25 : (t * 0.45 + i / 3) % 1
+            set(z, 'transform', `translate(${r2(232 + k * 26 + i * 4)} ${r2(84 - k * 60)}) scale(${r3(0.6 + k * 0.7)})`)
+            set(z, 'opacity', Math.sin(k * Math.PI).toFixed(2))
+          })
       }
 
       // Real local time on the dial. While thinking the hands spin ("processing"), then run on
@@ -767,190 +801,314 @@ export default function Mascot({ visible, hideArt = false }) {
   // With the orb as the avatar (and not touring), the click target, focus ring and speech bubble
   // follow the orb's size instead of Kairo's drawing.
   const orbMode = hideArt && !dock
-  const dockClass = dock ?` is-touring is-${dock.side}${landing ? ' is-landing' : ''}${reduce ? ' is-still' : ''}` : ''
+  const dockClass = dock ? ` is-touring is-${dock.side}${landing ? ' is-landing' : ''}${reduce ? ' is-still' : ''}` : ''
   const dockStyle = dock
     ? { left: 0, top: 0, bottom: 'auto', height: dock.h, transform: `translate(${dock.x}px, ${dock.y}px)` }
     : undefined
 
   return (
     <>
-    <div className={`mascot${visible ? ' is-visible' : ''}${hideArt ? ' is-orb' : ''}${dockClass}`} style={dockStyle} aria-hidden="true">
-      <svg ref={root} viewBox="0 0 320 400" className="mascot-svg">
-        <defs>
-          <linearGradient id="tick-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} />
-            <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} />
-          </linearGradient>
-          <radialGradient id="tick-dial" cx="0.45" cy="0.4" r="0.7">
-            <stop offset="0" stopColor="#fffaf0" />
-            <stop offset="1" stopColor="#f3e6cc" />
-          </radialGradient>
-          <radialGradient id="tick-floor">
-            <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} stopOpacity="0.55" />
-            <stop offset="0.6" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} stopOpacity="0.18" />
-            <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="tick-angry">
-            <stop offset="0" stopColor="#ef4444" stopOpacity="0.3" />
-            <stop offset="1" stopColor="#ef4444" stopOpacity="1" />
-          </radialGradient>
-          <pattern id="tick-scan" width="4" height="4" patternUnits="userSpaceOnUse">
-            <rect width="4" height="1.4" fill="#ffffff" opacity="0.18" />
-          </pattern>
-          <clipPath id="tick-clip">
-            <circle cx={C.x} cy={C.y} r="105" />
-          </clipPath>
-        </defs>
+      <div
+        className={`mascot${visible ? ' is-visible' : ''}${hideArt ? ' is-orb' : ''}${dockClass}`}
+        style={dockStyle}
+        aria-hidden="true"
+      >
+        <svg ref={root} viewBox="0 0 320 400" className="mascot-svg">
+          <defs>
+            <linearGradient id="tick-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} />
+              <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} />
+            </linearGradient>
+            <radialGradient id="tick-dial" cx="0.45" cy="0.4" r="0.7">
+              <stop offset="0" stopColor="#fffaf0" />
+              <stop offset="1" stopColor="#f3e6cc" />
+            </radialGradient>
+            <radialGradient id="tick-floor">
+              <stop offset="0" style={{ stopColor: 'rgb(var(--tick-a-rgb))' }} stopOpacity="0.55" />
+              <stop offset="0.6" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} stopOpacity="0.18" />
+              <stop offset="1" style={{ stopColor: 'rgb(var(--tick-b-rgb))' }} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="tick-angry">
+              <stop offset="0" stopColor="#ef4444" stopOpacity="0.3" />
+              <stop offset="1" stopColor="#ef4444" stopOpacity="1" />
+            </radialGradient>
+            <pattern id="tick-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+              <rect width="4" height="1.4" fill="#ffffff" opacity="0.18" />
+            </pattern>
+            <clipPath id="tick-clip">
+              <circle cx={C.x} cy={C.y} r="105" />
+            </clipPath>
+          </defs>
 
-        {/* Light pool where Kairo stands on the chat box */}
-        <ellipse cx="160" cy="366" rx="86" ry="11" fill="url(#tick-floor)" />
-        {/* Legs + shoes (outside the bobbing body so the feet stay planted) */}
-        <line ref={r.legs[0]} x1="138" y1="268" x2="132" y2="348" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-        <line ref={r.legs[1]} x1="182" y1="268" x2="188" y2="348" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-        <path d="M108,360 Q108,342 130,343 Q148,344 148,360 Z" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-        <path d="M172,360 Q172,344 190,343 Q212,342 212,360 Z" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-
-        <g ref={r.body}>
-          {/* Steam puffs from the bells (grumpy) */}
-          <g ref={r.steam} opacity="0" fill="#e2e8f0">
-            {Array.from({ length: 6 }, (_, i) => (
-              <circle key={i} r="4" />
-            ))}
-          </g>
-          {/* Bells + hammer */}
-          <g ref={r.bells[0]} transform="rotate(-28 96 82)">
-            <path d="M64,96 A32,32 0 0 1 128,96 Z" fill="url(#tick-body)" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-            <circle cx="96" cy="60" r="5" fill={INK} />
-          </g>
-          <g ref={r.bells[1]} transform="rotate(28 224 82)">
-            <path d="M192,96 A32,32 0 0 1 256,96 Z" fill="url(#tick-body)" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-            <circle cx="224" cy="60" r="5" fill={INK} />
-          </g>
-          <g ref={r.hammer}>
-            <line x1="160" y1="70" x2="160" y2="46" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-            <circle cx="160" cy="42" r="7" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="4" />
-          </g>
-          {/* Ring marks beside the bells (shown while the alarm rings) */}
-          <g ref={r.rings} opacity="0" style={{ stroke: 'rgb(var(--shoe-rgb))' }} strokeWidth="4" strokeLinecap="round">
-            <path d="M52,70 L38,62 M50,86 L34,86 M58,54 L48,42" />
-            <path d="M268,70 L282,62 M270,86 L286,86 M262,54 L272,42" />
-          </g>
-
-          {/* Left arm, behind the body: hand on hip */}
-          <g ref={r.leftBack}>
-            <Arm pose={POSE.leftHip} refs={left[0]} />
-          </g>
-
-          {/* Body + dial */}
-          <circle cx={C.x} cy={C.y} r="105" fill="url(#tick-body)" stroke={INK} strokeWidth="6" />
-          <circle cx={C.x} cy={C.y} r="88" fill="url(#tick-dial)" stroke={INK} strokeWidth="4" />
-          {/* Angry red glow over the dial (grumpy) */}
-          <circle ref={r.tint} cx={C.x} cy={C.y} r="86" fill="url(#tick-angry)" opacity="0" />
-          {ticks}
-          {/* Clock hands show the real time; the centre pin doubles as the nose */}
-          <line ref={r.hour} x1={C.x} y1={C.y} x2={C.x} y2={C.y - 40} style={{ stroke: 'rgb(var(--tick-b-rgb))' }} strokeWidth="6" strokeLinecap="round" opacity="0.55" />
-          <line ref={r.minute} x1={C.x} y1={C.y} x2={C.x} y2={C.y - 62} style={{ stroke: 'rgb(var(--tick-b-rgb))' }} strokeWidth="4" strokeLinecap="round" opacity="0.55" />
-
-          {/* Cheeks */}
-          <ellipse ref={r.cheeks[0]} cx="104" cy="196" rx="11" ry="6" fill="#fb7185" opacity="0.45" />
-          <ellipse ref={r.cheeks[1]} cx="216" cy="196" rx="11" ry="6" fill="#fb7185" opacity="0.45" />
-
-          {/* Brows */}
-          <path ref={r.brows[0]} d="M110,121 Q128,111 146,121" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <path ref={r.brows[1]} d="M174,121 Q192,111 210,121" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-
-          {/* Eyes */}
-          {EYES.map((e, i) => (
-            <g key={i} ref={r.eyes[i]}>
-              <ellipse cx={e.x} cy={e.y} rx="21" ry="27" fill="#fff" stroke={INK} strokeWidth="4.5" />
-              <g ref={r.pupils[i]}>
-                <ellipse cx={e.x} cy={e.y + 3} rx="10" ry="13" fill={INK} />
-                <circle cx={e.x - 3} cy={e.y - 3} r="3.5" fill="#fff" />
-              </g>
-            </g>
-          ))}
-          <circle cx={C.x} cy={C.y} r="6" fill={INK} />
-
-          {/* Mouth: smile (turns into a frown with the mood), "hmm" squiggle, open "talking" mouth */}
-          <path ref={r.smile} d="M134,203 Q160,226 186,203" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <path ref={r.hmm} d="M138,212 Q149,203 160,211 Q171,219 182,209" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0" />
-          <g ref={r.open} opacity="0">
-            <path d="M134,203 Q160,246 186,203 Z" fill="#4a0d16" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
-            <ellipse cx="160" cy="221" rx="11" ry="6" fill="#fb7185" />
-          </g>
-
-          {/* Hologram scanlines over the body */}
-          <rect x="40" y="60" width="240" height="240" fill="url(#tick-scan)" clipPath="url(#tick-clip)" />
-
-          {/* Left arm, in front of the body: hand on chin (thinking) */}
-          <g ref={r.leftFront} opacity="0">
-            <Arm pose={POSE.leftHip} refs={left[1]} />
-          </g>
-
-          {/* Right arm: waving, or hand on hip */}
-          <g ref={r.arm}>
-            <Arm pose={POSE.rightWave} refs={right} />
-          </g>
-
-          {/* Thought dots (thinking) and a "?" (confused) */}
-          <g ref={r.dots} opacity="0" style={{ fill: 'rgb(var(--glass-pale-rgb))' }}>
-            <circle cx="206" cy="40" r="5" />
-            <circle cx="224" cy="25" r="6.5" />
-            <circle cx="246" cy="13" r="8" />
-          </g>
-          <g ref={r.q} opacity="0">
-            <text textAnchor="middle" y="14" style={{ fill: 'var(--amber)' }} fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="44">
-              ?
-            </text>
-          </g>
-
-          {/* Click target: ring the alarm and open the time-of-day picker */}
-          <circle
-            ref={hitRef}
-            className="mascot-hit"
-            data-cursor={hideArt ? 'colours' : 'alarm'}
-            cx={C.x}
-            cy={C.y - 20 - (orbMode ? ORB_HIT_DY : 0)}
-            r={orbMode ? ORB_HIT_R : 125}
-            fill="transparent"
-            onClick={(e) => togglePicker(e.currentTarget)}
+          {/* Light pool where Kairo stands on the chat box */}
+          <ellipse cx="160" cy="366" rx="86" ry="11" fill="url(#tick-floor)" />
+          {/* Legs + shoes (outside the bobbing body so the feet stay planted) */}
+          <line
+            ref={r.legs[0]}
+            x1="138"
+            y1="268"
+            x2="132"
+            y2="348"
+            stroke={INK}
+            strokeWidth="7"
+            strokeLinecap="round"
           />
-        </g>
+          <line
+            ref={r.legs[1]}
+            x1="182"
+            y1="268"
+            x2="188"
+            y2="348"
+            stroke={INK}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M108,360 Q108,342 130,343 Q148,344 148,360 Z"
+            style={{ fill: 'rgb(var(--shoe-rgb))' }}
+            stroke={INK}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M172,360 Q172,344 190,343 Q212,342 212,360 Z"
+            style={{ fill: 'rgb(var(--shoe-rgb))' }}
+            stroke={INK}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
 
-        {/* "z"s that float up while Kairo dozes */}
-        <g ref={r.zzz} opacity="0" style={{ fill: 'rgb(var(--glass-pale-rgb))' }} fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="22">
-          <text>z</text>
-          <text>z</text>
-          <text>z</text>
-        </g>
-      </svg>
-    </div>
-    {/* The whole drawing is aria-hidden, so the keyboard route to the picker is a real button over it
+          <g ref={r.body}>
+            {/* Steam puffs from the bells (grumpy) */}
+            <g ref={r.steam} opacity="0" fill="#e2e8f0">
+              {Array.from({ length: 6 }, (_, i) => (
+                <circle key={i} r="4" />
+              ))}
+            </g>
+            {/* Bells + hammer */}
+            <g ref={r.bells[0]} transform="rotate(-28 96 82)">
+              <path
+                d="M64,96 A32,32 0 0 1 128,96 Z"
+                fill="url(#tick-body)"
+                stroke={INK}
+                strokeWidth="5"
+                strokeLinejoin="round"
+              />
+              <circle cx="96" cy="60" r="5" fill={INK} />
+            </g>
+            <g ref={r.bells[1]} transform="rotate(28 224 82)">
+              <path
+                d="M192,96 A32,32 0 0 1 256,96 Z"
+                fill="url(#tick-body)"
+                stroke={INK}
+                strokeWidth="5"
+                strokeLinejoin="round"
+              />
+              <circle cx="224" cy="60" r="5" fill={INK} />
+            </g>
+            <g ref={r.hammer}>
+              <line x1="160" y1="70" x2="160" y2="46" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+              <circle cx="160" cy="42" r="7" style={{ fill: 'rgb(var(--shoe-rgb))' }} stroke={INK} strokeWidth="4" />
+            </g>
+            {/* Ring marks beside the bells (shown while the alarm rings) */}
+            <g
+              ref={r.rings}
+              opacity="0"
+              style={{ stroke: 'rgb(var(--shoe-rgb))' }}
+              strokeWidth="4"
+              strokeLinecap="round"
+            >
+              <path d="M52,70 L38,62 M50,86 L34,86 M58,54 L48,42" />
+              <path d="M268,70 L282,62 M270,86 L286,86 M262,54 L272,42" />
+            </g>
+
+            {/* Left arm, behind the body: hand on hip */}
+            <g ref={r.leftBack}>
+              <Arm pose={POSE.leftHip} refs={left[0]} />
+            </g>
+
+            {/* Body + dial */}
+            <circle cx={C.x} cy={C.y} r="105" fill="url(#tick-body)" stroke={INK} strokeWidth="6" />
+            <circle cx={C.x} cy={C.y} r="88" fill="url(#tick-dial)" stroke={INK} strokeWidth="4" />
+            {/* Angry red glow over the dial (grumpy) */}
+            <circle ref={r.tint} cx={C.x} cy={C.y} r="86" fill="url(#tick-angry)" opacity="0" />
+            {ticks}
+            {/* Clock hands show the real time; the centre pin doubles as the nose */}
+            <line
+              ref={r.hour}
+              x1={C.x}
+              y1={C.y}
+              x2={C.x}
+              y2={C.y - 40}
+              style={{ stroke: 'rgb(var(--tick-b-rgb))' }}
+              strokeWidth="6"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
+            <line
+              ref={r.minute}
+              x1={C.x}
+              y1={C.y}
+              x2={C.x}
+              y2={C.y - 62}
+              style={{ stroke: 'rgb(var(--tick-b-rgb))' }}
+              strokeWidth="4"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
+
+            {/* Cheeks */}
+            <ellipse ref={r.cheeks[0]} cx="104" cy="196" rx="11" ry="6" fill="#fb7185" opacity="0.45" />
+            <ellipse ref={r.cheeks[1]} cx="216" cy="196" rx="11" ry="6" fill="#fb7185" opacity="0.45" />
+
+            {/* Brows */}
+            <path
+              ref={r.brows[0]}
+              d="M110,121 Q128,111 146,121"
+              fill="none"
+              stroke={INK}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              ref={r.brows[1]}
+              d="M174,121 Q192,111 210,121"
+              fill="none"
+              stroke={INK}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+
+            {/* Eyes */}
+            {EYES.map((e, i) => (
+              <g key={i} ref={r.eyes[i]}>
+                <ellipse cx={e.x} cy={e.y} rx="21" ry="27" fill="#fff" stroke={INK} strokeWidth="4.5" />
+                <g ref={r.pupils[i]}>
+                  <ellipse cx={e.x} cy={e.y + 3} rx="10" ry="13" fill={INK} />
+                  <circle cx={e.x - 3} cy={e.y - 3} r="3.5" fill="#fff" />
+                </g>
+              </g>
+            ))}
+            <circle cx={C.x} cy={C.y} r="6" fill={INK} />
+
+            {/* Mouth: smile (turns into a frown with the mood), "hmm" squiggle, open "talking" mouth */}
+            <path
+              ref={r.smile}
+              d="M134,203 Q160,226 186,203"
+              fill="none"
+              stroke={INK}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              ref={r.hmm}
+              d="M138,212 Q149,203 160,211 Q171,219 182,209"
+              fill="none"
+              stroke={INK}
+              strokeWidth="5"
+              strokeLinecap="round"
+              opacity="0"
+            />
+            <g ref={r.open} opacity="0">
+              <path
+                d="M134,203 Q160,246 186,203 Z"
+                fill="#4a0d16"
+                stroke={INK}
+                strokeWidth="4.5"
+                strokeLinejoin="round"
+              />
+              <ellipse cx="160" cy="221" rx="11" ry="6" fill="#fb7185" />
+            </g>
+
+            {/* Hologram scanlines over the body */}
+            <rect x="40" y="60" width="240" height="240" fill="url(#tick-scan)" clipPath="url(#tick-clip)" />
+
+            {/* Left arm, in front of the body: hand on chin (thinking) */}
+            <g ref={r.leftFront} opacity="0">
+              <Arm pose={POSE.leftHip} refs={left[1]} />
+            </g>
+
+            {/* Right arm: waving, or hand on hip */}
+            <g ref={r.arm}>
+              <Arm pose={POSE.rightWave} refs={right} />
+            </g>
+
+            {/* Thought dots (thinking) and a "?" (confused) */}
+            <g ref={r.dots} opacity="0" style={{ fill: 'rgb(var(--glass-pale-rgb))' }}>
+              <circle cx="206" cy="40" r="5" />
+              <circle cx="224" cy="25" r="6.5" />
+              <circle cx="246" cy="13" r="8" />
+            </g>
+            <g ref={r.q} opacity="0">
+              <text
+                textAnchor="middle"
+                y="14"
+                style={{ fill: 'var(--amber)' }}
+                fontFamily="system-ui, sans-serif"
+                fontWeight="800"
+                fontSize="44"
+              >
+                ?
+              </text>
+            </g>
+
+            {/* Click target: ring the alarm and open the time-of-day picker */}
+            <circle
+              ref={hitRef}
+              className="mascot-hit"
+              data-cursor={hideArt ? 'colours' : 'alarm'}
+              cx={C.x}
+              cy={C.y - 20 - (orbMode ? ORB_HIT_DY : 0)}
+              r={orbMode ? ORB_HIT_R : 125}
+              fill="transparent"
+              onClick={(e) => togglePicker(e.currentTarget)}
+            />
+          </g>
+
+          {/* "z"s that float up while Kairo dozes */}
+          <g
+            ref={r.zzz}
+            opacity="0"
+            style={{ fill: 'rgb(var(--glass-pale-rgb))' }}
+            fontFamily="system-ui, sans-serif"
+            fontWeight="800"
+            fontSize="22"
+          >
+            <text>z</text>
+            <text>z</text>
+            <text>z</text>
+          </g>
+        </svg>
+      </div>
+      {/* The whole drawing is aria-hidden, so the keyboard route to the picker is a real button over it
         (same footprint as the speech bubble's wrapper). The mouse still uses the circle. */}
-    {visible && (
-      <div className={`mascot-bubble-anchor${dockClass}`} style={dockStyle}>
-        <button
-          ref={keyBtn}
-          type="button"
-          className={`mascot-key${orbMode ? ' is-orb' : ''}`}
-          aria-label="Change colours (time of day)"
-          aria-haspopup="true"
-          aria-expanded={!!picker}
-          onClick={() => togglePicker(hitRef.current)}
-        />
-      </div>
-    )}
-    {bubble && (visible || dock) && (
-      <div className={`mascot-bubble-anchor${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`} style={dockStyle}>
-        <div className="mascot-bubble" role="status">
-          <span>{bubble}</span>
-          <button type="button" aria-label="Dismiss" onClick={() => say(null)}>
-            ×
-          </button>
+      {visible && (
+        <div className={`mascot-bubble-anchor${dockClass}`} style={dockStyle}>
+          <button
+            ref={keyBtn}
+            type="button"
+            className={`mascot-key${orbMode ? ' is-orb' : ''}`}
+            aria-label="Change colours (time of day)"
+            aria-haspopup="true"
+            aria-expanded={!!picker}
+            onClick={() => togglePicker(hitRef.current)}
+          />
         </div>
-      </div>
-    )}
-    {picker && visible && createPortal(<ThemePicker at={picker} onClose={closePicker} />, document.body)}
+      )}
+      {bubble && (visible || dock) && (
+        <div
+          className={`mascot-bubble-anchor${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`}
+          style={dockStyle}
+        >
+          <div className="mascot-bubble" role="status">
+            <span>{bubble}</span>
+            <button type="button" aria-label="Dismiss" onClick={() => say(null)}>
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+      {picker && visible && createPortal(<ThemePicker at={picker} onClose={closePicker} />, document.body)}
     </>
   )
 }

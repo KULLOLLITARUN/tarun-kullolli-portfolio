@@ -35,10 +35,17 @@ for (const e of entries) {
 
 const tally = new Map()
 for (const e of entries) {
-  const key = e.q.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim()
+  const key = e.q
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
   tally.set(key, (tally.get(key) || 0) + 1)
 }
-const top = [...tally].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 10)
+const top = [...tally]
+  .filter(([, n]) => n > 1)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 10)
 if (top.length) {
   console.log('\nAsked more than once:')
   for (const [q, n] of top) console.log(`  ${String(n).padStart(3)}×  ${q}`)

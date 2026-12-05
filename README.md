@@ -11,20 +11,20 @@ Personal portfolio of **Tarun Kullolli, AI Engineer**: projects, career and skil
 Measured on the live site on 2026-12-05 (median of three runs) with Lighthouse 12.8 (headless Chrome, software WebGL, so real devices will differ):
 
 | Lighthouse | Performance | Accessibility | Best practices | SEO |
-| --- | :---: | :---: | :---: | :---: |
-| Desktop | 90 | 100 | 100 | 100 |
-| Mobile | 97 | 100 | 100 | 100 |
+| ---------- | :---------: | :-----------: | :------------: | :-: |
+| Desktop    |     90      |      100      |      100       | 100 |
+| Mobile     |     97      |      100      |      100       | 100 |
 
-| Check | Result |
-| --- | --- |
-| Tests | 156 Vitest tests pass on every push |
-| Accessibility | Automated axe checks pass on the main view, a case study, recruiter mode, the Day theme and the colour picker; `eslint-plugin-jsx-a11y` runs in lint |
-| Quality gates | Lighthouse CI checks that accessibility and SEO stay at 95 or above and best practices at 90 or above. It reports in CI but does not block a merge yet; it will once it has been seen passing on GitHub |
-| Initial load | About 134 kB of JavaScript and 12 kB of CSS (gzipped), plus 48 kB of web fonts preloaded with the HTML; the 3D scene loads separately and is skipped on phones |
-| Layout stability | Cumulative Layout Shift 0 on mobile and desktop |
-| Dependencies | `npm audit` reports 0 known vulnerabilities; Dependabot and a gitleaks secret scan run on GitHub |
-| Security headers | Strict Content-Security-Policy (no inline scripts), `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies |
-| Chat protection | Per-visitor and daily limits shared across serverless instances; the visitor's IP is only kept as an expiring hash |
+| Check            | Result                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tests            | 156 Vitest tests pass on every push                                                                                                                                                                     |
+| Accessibility    | Automated axe checks pass on the main view, a case study, recruiter mode, the Day theme and the colour picker; `eslint-plugin-jsx-a11y` runs in lint                                                    |
+| Quality gates    | Lighthouse CI checks that accessibility and SEO stay at 95 or above and best practices at 90 or above. It reports in CI but does not block a merge yet; it will once it has been seen passing on GitHub |
+| Initial load     | About 134 kB of JavaScript and 12 kB of CSS (gzipped), plus 48 kB of web fonts preloaded with the HTML; the 3D scene loads separately and is skipped on phones                                          |
+| Layout stability | Cumulative Layout Shift 0 on mobile and desktop                                                                                                                                                         |
+| Dependencies     | `npm audit` reports 0 known vulnerabilities; Dependabot and a gitleaks secret scan run on GitHub                                                                                                        |
+| Security headers | Strict Content-Security-Policy (no inline scripts), `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies                                                                               |
+| Chat protection  | Per-visitor and daily limits shared across serverless instances; the visitor's IP is only kept as an expiring hash                                                                                      |
 
 ## Features
 
@@ -54,27 +54,27 @@ npm run dev            # http://localhost:5173
 
 The dev server also serves `/api/chat`, mirroring the Vercel function, so the assistant works locally. Without a `GROQ_API_KEY` the chat still works with the offline engine.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Run the test suite (Vitest) |
-| `npm run test:watch` | Re-run tests on every change |
-| `npm run lint` | Lint with ESLint (includes the accessibility rules) |
-| `npm run format` | Format the code with Prettier (`format:check` only checks) |
-| `npm run smoke` | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome) |
-| `npm run questions` | Print the latest questions visitors asked Kairo (needs the Upstash variables) |
+| Command              | What it does                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Start the dev server                                                                               |
+| `npm run build`      | Production build into `dist/`                                                                      |
+| `npm run preview`    | Serve the production build locally                                                                 |
+| `npm test`           | Run the test suite (Vitest)                                                                        |
+| `npm run test:watch` | Re-run tests on every change                                                                       |
+| `npm run lint`       | Lint with ESLint (includes the accessibility rules)                                                |
+| `npm run format`     | Format the code with Prettier (`format:check` only checks)                                         |
+| `npm run smoke`      | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome) |
+| `npm run questions`  | Print the latest questions visitors asked Kairo (needs the Upstash variables)                      |
 
 ## Environment variables
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `GROQ_API_KEY` | For the live assistant | Groq API key ([console.groq.com/keys](https://console.groq.com/keys)) |
-| `GROQ_MODEL` | No | Override the model (default `openai/gpt-oss-120b`) |
-| `GROQ_DAILY_CAP` | No | Most questions all visitors together may ask per UTC day (default 1000). Needs the Upstash variables; over the cap Kairo answers from the resume |
-| `UPSTASH_REDIS_REST_URL` | No | Turns on the anonymous question log and the shared rate limits, together with the token |
-| `UPSTASH_REDIS_REST_TOKEN` | No | Upstash Redis REST token |
+| Variable                   | Required               | Purpose                                                                                                                                          |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GROQ_API_KEY`             | For the live assistant | Groq API key ([console.groq.com/keys](https://console.groq.com/keys))                                                                            |
+| `GROQ_MODEL`               | No                     | Override the model (default `openai/gpt-oss-120b`)                                                                                               |
+| `GROQ_DAILY_CAP`           | No                     | Most questions all visitors together may ask per UTC day (default 1000). Needs the Upstash variables; over the cap Kairo answers from the resume |
+| `UPSTASH_REDIS_REST_URL`   | No                     | Turns on the anonymous question log and the shared rate limits, together with the token                                                          |
+| `UPSTASH_REDIS_REST_TOKEN` | No                     | Upstash Redis REST token                                                                                                                         |
 
 Locally they go in `.env` (git-ignored). On Vercel, set them under Project Settings → Environment Variables.
 

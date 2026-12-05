@@ -131,7 +131,21 @@ export const THEMES = [
 
 const KEY = 'tk-theme'
 const byId = (id) => THEMES.find((t) => t.id === id) || THEMES[0]
-const TOKENS = ['accent', 'orb', 'accentHi', 'accentPale', 'glass', 'glassSoft', 'glassHi', 'glassPale', 'glassDeep', 'tickA', 'tickB', 'shoe', 'kicker']
+const TOKENS = [
+  'accent',
+  'orb',
+  'accentHi',
+  'accentPale',
+  'glass',
+  'glassSoft',
+  'glassHi',
+  'glassPale',
+  'glassDeep',
+  'tickA',
+  'tickB',
+  'shoe',
+  'kicker',
+]
 const cssName = (k) => `--${k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}-rgb`
 
 // Phones: where the particle scene is skipped (Hero.jsx uses the same width) and Day is offered.
@@ -171,7 +185,7 @@ export function recruiterTheme() {
 export function applyTheme(id) {
   const t = byId(id)
   const root = document.documentElement
-  for (const k of TOKENS) root.style.setProperty(cssName(k), (k === 'orb' ? t.orb ?? t.accent : t[k]).join(', ')) // only `orb` is optional (the AI-core orb follows the accent unless a theme sets its own)
+  for (const k of TOKENS) root.style.setProperty(cssName(k), (k === 'orb' ? (t.orb ?? t.accent) : t[k]).join(', ')) // only `orb` is optional (the AI-core orb follows the accent unless a theme sets its own)
   root.dataset.theme = t.id
   // Browser chrome (address bar) follows the page colour; styles.css sets --bg for Day.
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.light ? '#f5f6fa' : '#000000')

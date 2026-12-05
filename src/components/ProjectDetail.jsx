@@ -18,7 +18,7 @@ function askKairo(question) {
   window.dispatchEvent(new CustomEvent('ask-kairo', { detail: question }))
 }
 
-const Bullets =({ items }) => (
+const Bullets = ({ items }) => (
   <ul className="pd-list">
     {items.map((t) => (
       <li key={t}>{t}</li>
@@ -128,7 +128,13 @@ export default function ProjectDetail({ project: e, index, onClose }) {
 
       <footer className="pd-foot">
         {links.map(([kind, url]) => (
-          <a key={kind} className={`btn${kind === 'live' ? ' pd-live' : ''}`} href={url} target="_blank" rel="noreferrer">
+          <a
+            key={kind}
+            className={`btn${kind === 'live' ? ' pd-live' : ''}`}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
             {kind === 'code' ? 'View code' : 'Live demo'} <span aria-hidden="true">↗</span>
           </a>
         ))}

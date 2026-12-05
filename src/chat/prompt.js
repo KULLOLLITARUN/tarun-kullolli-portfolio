@@ -5,7 +5,10 @@ import { SITE_GUIDE } from './siteGuide.js'
 // logging: whether visitors' questions are logged (server/questionLog.js); Kairo only says so when true.
 export function buildSystemPrompt({ logging = false } = {}) {
   const guide = logging
-    ? [...SITE_GUIDE, 'Questions asked in this chat are saved (just the question and the time, with email addresses, phone numbers and links removed) so Tarun can improve the answers.']
+    ? [
+        ...SITE_GUIDE,
+        'Questions asked in this chat are saved (just the question and the time, with email addresses, phone numbers and links removed) so Tarun can improve the answers.',
+      ]
     : SITE_GUIDE
   const resume = [
     `NAME: ${profile.name}`,
@@ -18,9 +21,7 @@ export function buildSystemPrompt({ logging = false } = {}) {
         .join(''),
     '',
     'EXPERIENCE & EDUCATION TIMELINE (the entry marked "Present" is his current job):',
-    ...acts
-      .filter((a) => a.name !== 'Next')
-      .map((a) => `- ${a.title}, ${a.org} (${a.period}): ${a.points.join(' ')}`),
+    ...acts.filter((a) => a.name !== 'Next').map((a) => `- ${a.title}, ${a.org} (${a.period}): ${a.points.join(' ')}`),
     ...(acts.some((a) => a.name === 'Next')
       ? [
           '',

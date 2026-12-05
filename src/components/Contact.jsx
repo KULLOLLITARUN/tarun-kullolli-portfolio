@@ -16,7 +16,8 @@ function spray(btn) {
   for (let i = 0; i < 70; i++) {
     const s = document.createElement('span')
     made.push(s)
-    const size = 1.5 + Math.random() * 2, len = 14 + Math.random() * 34
+    const size = 1.5 + Math.random() * 2,
+      len = 14 + Math.random() * 34
     s.setAttribute('aria-hidden', 'true')
     s.style.cssText = `position:fixed;left:${cx - size / 2}px;top:${cy}px;width:${size}px;height:${len}px;border-radius:${size}px;pointer-events:none;z-index:39;background:${SPARKS[i % SPARKS.length]};box-shadow:0 0 8px ${SPARKS[i % SPARKS.length]}`
     document.body.appendChild(s)
@@ -28,7 +29,12 @@ function spray(btn) {
         { transform: `translate(${dx * 0.4}px,${-rise * 0.5}px) scale(1,1.4)`, opacity: 0.9, offset: 0.5 },
         { transform: `translate(${dx}px,${-rise}px) scale(1,2.2)`, opacity: 0 },
       ],
-      { duration: 560 + Math.random() * 420, delay: 220 + i * 10, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'backwards' },
+      {
+        duration: 560 + Math.random() * 420,
+        delay: 220 + i * 10,
+        easing: 'cubic-bezier(0.55, 0, 1, 0.45)',
+        fill: 'backwards',
+      },
     )
     a.onfinish = () => s.remove()
   }
@@ -44,7 +50,11 @@ function spray(btn) {
   if (flame) {
     flame.style.transformBox = 'fill-box'
     flame.style.transformOrigin = '50% 0'
-    flame.animate([{ transform: 'scaleY(1.2)' }, { transform: 'scaleY(2.2)' }], { duration: 90, direction: 'alternate', iterations: Infinity })
+    flame.animate([{ transform: 'scaleY(1.2)' }, { transform: 'scaleY(2.2)' }], {
+      duration: 90,
+      direction: 'alternate',
+      iterations: Infinity,
+    })
   }
   const flight = ship.animate(
     [
@@ -96,7 +106,13 @@ function RocketTop() {
           <path d="M10.6 21.5h2.8L12 27.5z" fill="#fff3b0" />
         </g>
         <path d="M7.6 12.5 3.6 18v3.6l4-1.9z M16.4 12.5l4 5.5v3.6l-4-1.9z" fill="#7c2d12" />
-        <path d="M12 1.5c3 2.6 4.4 6 4.4 10v9.2H7.6V11.5c0-4 1.4-7.4 4.4-10z" fill="#fffdf8" stroke="#7c2d12" strokeWidth="1" strokeLinejoin="round" />
+        <path
+          d="M12 1.5c3 2.6 4.4 6 4.4 10v9.2H7.6V11.5c0-4 1.4-7.4 4.4-10z"
+          fill="#fffdf8"
+          stroke="#7c2d12"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
         <path d="M12 1.5c1.7 1.5 2.8 3.3 3.4 5.3H8.6c.6-2 1.7-3.8 3.4-5.3z" fill="#ea580c" />
         <circle cx="12" cy="11.2" r="2.3" fill="#38bdf8" stroke="#7c2d12" strokeWidth="1" />
         <rect x="7.6" y="18" width="8.8" height="2.7" fill="#ea580c" />

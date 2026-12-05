@@ -109,7 +109,12 @@ export default function App() {
       { id: 'acts', label: 'Go to Acts', hint: 'Experience', run: () => goTo('acts') },
       { id: 'system', label: 'Go to System Index', hint: 'Skills', run: () => goTo('system') },
       { id: 'contact', label: 'Go to Contact', hint: 'Reach out', run: () => goTo('contact') },
-      { id: 'resume', label: 'Download resume', hint: 'PDF', run: () => window.open(profile.resume, '_blank', 'noopener,noreferrer') },
+      {
+        id: 'resume',
+        label: 'Download resume',
+        hint: 'PDF',
+        run: () => window.open(profile.resume, '_blank', 'noopener,noreferrer'),
+      },
       { id: 'print', label: 'Print resume page', hint: 'Save as PDF', run: () => window.print() },
       { id: 'email', label: 'Copy email address', hint: profile.email, run: copyEmail },
       { id: 'tour', label: 'Start auto tour', hint: '60 seconds', run: startTour },

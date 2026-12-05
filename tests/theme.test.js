@@ -47,7 +47,12 @@ function page({ stored = null, narrow = false, reduce = false, transition = fals
   const props = {}
   const saved = {}
   const events = []
-  const meta = { content: '', setAttribute(_, v) { this.content = v } }
+  const meta = {
+    content: '',
+    setAttribute(_, v) {
+      this.content = v
+    },
+  }
   const animate = vi.fn()
   const root = { style: { setProperty: (k, v) => (props[k] = v) }, dataset: {}, animate }
   const startViewTransition = vi.fn((update) => {
@@ -66,14 +71,31 @@ function page({ stored = null, narrow = false, reduce = false, transition = fals
     matchMedia: (q) => ({ matches: q.includes('reduced-motion') ? reduce : narrow }),
     dispatchEvent: (e) => events.push(e),
   })
-  vi.stubGlobal('document', { documentElement: root, querySelector: () => meta, ...(transition && { startViewTransition }) })
+  vi.stubGlobal('document', {
+    documentElement: root,
+    querySelector: () => meta,
+    ...(transition && { startViewTransition }),
+  })
   vi.stubGlobal('innerWidth', 1000)
   vi.stubGlobal('innerHeight', 800)
   applyTheme('night') // every test starts from Night
   return { props, saved, events, meta, root, animate, startViewTransition }
 }
 
-const TOKENS = ['accent', 'accentHi', 'accentPale', 'glass', 'glassSoft', 'glassHi', 'glassPale', 'glassDeep', 'tickA', 'tickB', 'shoe', 'kicker']
+const TOKENS = [
+  'accent',
+  'accentHi',
+  'accentPale',
+  'glass',
+  'glassSoft',
+  'glassHi',
+  'glassPale',
+  'glassDeep',
+  'tickA',
+  'tickB',
+  'shoe',
+  'kicker',
+]
 
 describe('theme data', () => {
   it.each(THEMES.map((t) => [t.id, t]))('%s has every colour as three whole numbers from 0 to 255', (_, t) => {
@@ -127,7 +149,7 @@ describe('applyTheme', () => {
     expect(themeState.colors.id).toBe('dawn')
   })
 
-  it('gives the orb the theme\'s own colour when it has one, and the accent when it has none', () => {
+  it("gives the orb the theme's own colour when it has one, and the accent when it has none", () => {
     const p = page()
     applyTheme('dawn')
     expect(p.props['--orb-rgb']).toBe(p.props['--accent-rgb'])

@@ -93,8 +93,11 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
 
       <div className="nav-actions mono">
         <Switch recruiter={recruiter} onToggle={onToggleRecruiter} className="nav-switch">
-          <span className="nav-label-xs">Recruiter</span>
-          <span className="hide-sm">&nbsp;mode</span>
+          {/* One flex item, so the words get a normal space instead of the chip's flex gap as well. */}
+          <span>
+            <span className="nav-label-xs">Recruiter</span>
+            <span className="hide-sm">&nbsp;mode</span>
+          </span>
         </Switch>
         <a className="chip chip-cta" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Resume <span aria-hidden="true">↓</span>

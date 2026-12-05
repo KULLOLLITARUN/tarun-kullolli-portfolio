@@ -1,4 +1,4 @@
-import { certifications, education, skills } from '../data.js'
+import { certifications, siteEducation, skills } from '../data.js'
 import SectionHead from './SectionHead.jsx'
 
 export default function SystemIndex() {
@@ -28,7 +28,7 @@ export default function SystemIndex() {
         <div className="system-panel glass-panel">
           <h3 className="mono label">EDUCATION</h3>
           <ul className="plain-list">
-            {education.map((e) => (
+            {siteEducation.map((e) => (
               <li key={e.school}>
                 <span>{e.school}</span>
                 <span className="dim">

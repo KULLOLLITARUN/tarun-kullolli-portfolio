@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import { dockPose } from './kairoMotion.js'
 import { isNarrow, NARROW_QUERY } from './theme.js'
 
 // Boolean flag persisted in localStorage (storage failures are ignored). An `initial` value (from
@@ -88,4 +89,21 @@ export function scrollToStation(id) {
   if (!el || done === undefined || !lenis) return scrollToId(id)
   const top = el.getBoundingClientRect().top + window.scrollY + NAV_OFFSET
   lenis.scrollTo(Math.max(top, Math.ceil(done) + 2), { duration: 1.4 })
+}
+
+// A tour stop on one project card (the cards sit two by two, so each row needs its own position):
+// far enough for that card's particles to have formed it, with its bottom above the tour bar and
+// the parked Kairo, but never pushing its top under the nav.
+export function scrollToCard(id) {
+  const el = document.getElementById(id)
+  if (!el || !lenis) return scrollToId(id)
+  const y = window.scrollY
+  const r = el.getBoundingClientRect()
+  const vh = window.innerHeight
+  const bar = document.querySelector('.tour')?.offsetHeight ?? 90
+  const kairoTop = dockPose(window.innerWidth, vh, bar, 'right').y
+  const formed = Math.ceil(stationDone[id] ?? 0) + 2
+  const clearBelow = r.bottom + y - (kairoTop - 16)
+  const clearNav = r.top + y + NAV_OFFSET - 16
+  lenis.scrollTo(Math.min(Math.max(formed, clearBelow), clearNav), { duration: 1.4 })
 }

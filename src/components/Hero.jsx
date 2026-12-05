@@ -268,9 +268,6 @@ export default function Hero({ onTour }) {
         </p>
         <div className="hero-links reveal">
           <a href="#experiments" className="scroll-cue mono" data-kairo="work" data-cursor="work">
-            <span className="glyph" aria-hidden="true">
-              ∇
-            </span>
             See my work <span aria-hidden="true">↓</span>
           </a>
           <button type="button" className="tour-link mono" data-kairo="tour" data-cursor="tour" onClick={onTour}>

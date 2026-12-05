@@ -9,6 +9,7 @@
   --line-strong: rgba(255, 255, 255, 0.24);
   --text: #f4f4f5;
   --text-2: #a1a1aa;
+  --lede: #babac2; /* section subtitles: a step brighter than --text-2 over the particles */
   --text-3: #9d9da6; /* ≥ 7:1 on black */
   /* Colours that flip with the light Day theme (see "Day" at the end of this file). */
   --on-text: #000; /* text on a --text-coloured fill */
@@ -667,7 +668,7 @@ html.has-cursor textarea {
 .hero-role {
   font-family: var(--mono);
   font-size: var(--fs-lg);
-  letter-spacing: 0.5em;
+  letter-spacing: 0.35em;
   color: var(--amber);
 }
 .hero-quote {
@@ -714,12 +715,6 @@ html.has-cursor textarea {
   color: var(--text);
   text-decoration: none;
 }
-.scroll-cue .glyph {
-  font-size: var(--fs-lg);
-  color: var(--amber);
-  letter-spacing: 0;
-  text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.6);
-}
 .scroll-cue:hover {
   color: var(--amber);
 }
@@ -753,10 +748,6 @@ html.has-cursor textarea {
     background: var(--amber);
     color: var(--on-amber);
     font-weight: 600;
-  }
-  .scroll-cue .glyph {
-    color: var(--on-amber);
-    text-shadow: none;
   }
   .scroll-cue:hover {
     color: var(--on-amber);
@@ -1123,6 +1114,30 @@ html.has-cursor textarea {
 .chat-chips::-webkit-scrollbar {
   display: none;
 }
+/* Laptops and up: a mouse user must be able to reach every chip, so no hidden scrollbar. Tall
+   screens wrap them onto a second row; on short ones that row would squeeze Kairo's greeting, so the
+   row stays and shows a thin scrollbar instead. Phones keep the swipeable row. */
+@media (min-width: 900px) {
+  .chat-chips {
+    scrollbar-width: thin;
+    scrollbar-color: var(--white-032) transparent;
+  }
+  .chat-chips::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+  .chat-chips::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--white-032);
+  }
+}
+@media (min-width: 900px) and (min-height: 760px) {
+  .chat-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    mask-image: none;
+  }
+}
 .chat-chips li {
   flex: 0 0 auto;
 }
@@ -1193,7 +1208,7 @@ html.has-cursor textarea {
   flex-shrink: 0;
   margin-top: calc(-1 * var(--s-1));
   padding: 0 var(--s-3) var(--s-2);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   color: var(--text-3);
 }
 
@@ -1229,8 +1244,8 @@ html.has-cursor textarea {
   }
   .hero-role {
     font-size: var(--fs-md);
-    letter-spacing: 0.4em;
-    margin-right: -0.4em; /* the last letter's trailing space would push the centred text off-centre */
+    letter-spacing: 0.3em;
+    margin-right: -0.3em; /* the last letter's trailing space would push the centred text off-centre */
   }
   .hero-quote {
     max-width: 34ch;
@@ -1322,13 +1337,13 @@ html.has-cursor textarea {
 .section-head::before {
   content: '';
   position: absolute;
-  inset: -48px -96px;
+  inset: -72px -140px;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--bg) 82%, transparent),
-    color-mix(in srgb, var(--bg) 55%, transparent) 60%,
+    color-mix(in srgb, var(--bg) 94%, transparent),
+    color-mix(in srgb, var(--bg) 78%, transparent) 55%,
     transparent
   );
 }
@@ -1349,7 +1364,7 @@ html.has-cursor textarea {
 }
 .section-lede {
   margin-top: var(--s-4);
-  color: var(--text-2);
+  color: var(--lede);
   max-width: 60ch;
   text-shadow:
     0 0 10px var(--bg),
@@ -1434,8 +1449,11 @@ html.has-cursor textarea {
   padding: var(--s-5);
   border: 1px solid rgba(var(--ice), var(--edge));
   border-radius: 6px;
-  /* Clear glass: a faint white-cyan tint, brighter at the top, with the stars blurred behind. */
-  background: linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06));
+  /* Clear glass: a faint white-cyan tint, brighter at the top, over a dark wash so the stars blurred
+     behind stay behind the text. */
+  background:
+    linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06)),
+    color-mix(in srgb, var(--bg) 55%, transparent);
   backdrop-filter: blur(5px) saturate(160%);
   -webkit-backdrop-filter: blur(5px) saturate(160%);
   box-shadow:
@@ -1544,7 +1562,7 @@ html.has-cursor textarea {
 }
 .holo-stack {
   font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.65);
+  color: rgba(var(--ice), 0.85);
   transition: opacity 150ms var(--ease) 150ms;
 }
 .holo-sub {
@@ -2751,6 +2769,7 @@ html.has-cursor textarea {
   --line-strong: rgba(15, 23, 42, 0.3);
   --text: #0f172a;
   --text-2: #475569; /* ≥ 7:1 on --bg */
+  --lede: var(--text-2);
   --text-3: #5b6577; /* ≥ 5:1 on --bg */
   --on-text: #f5f6fa;
   --on-amber: #fffdf8; /* Day's amber is dark enough for white text, not for black */

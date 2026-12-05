@@ -3,9 +3,10 @@ export const HELLO_KEY = 'kairo-hello'
 export const HELLO_TEXT = "Hi, I'm Kairo. Ask me anything about Tarun."
 
 // The first-visit hello: only if it was never shown, or when `?hello` is in the URL (to replay it).
-export function helloWanted(search, seen) {
+// Phones skip it: the chat panel just below already greets with the same words.
+export function helloWanted(search, seen, narrow = false) {
   if (new URLSearchParams(search).has('hello')) return true
-  return !seen
+  return !seen && !narrow
 }
 
 // Lines for the hero elements Kairo reacts to (tagged data-kairo in Hero.jsx and Chat.jsx).

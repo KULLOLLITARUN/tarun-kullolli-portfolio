@@ -9,6 +9,10 @@ describe('helloWanted', () => {
     expect(helloWanted('', true)).toBe(false)
     expect(helloWanted('?recruiter', true)).toBe(false)
   })
+  it('skips the hello on phones, unless asked for with ?hello', () => {
+    expect(helloWanted('', false, true)).toBe(false)
+    expect(helloWanted('?hello', true, true)).toBe(true)
+  })
   it('replays with ?hello', () => {
     expect(helloWanted('?hello', true)).toBe(true)
   })

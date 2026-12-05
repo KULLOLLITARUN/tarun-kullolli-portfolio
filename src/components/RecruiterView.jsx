@@ -1,9 +1,29 @@
 import { acts, certifications, currentJob, experiments, profile, siteEducation, skills } from '../data.js'
 import { ContactLinks } from './Contact.jsx'
 
+// "Live demo ↗  Code ↗", whichever the project has (links set to '#' are hidden).
+function ProjectLinks({ title, links = {} }) {
+  const items = [
+    ['Live demo', links.live],
+    ['Code', links.code],
+  ].filter(([, url]) => url && url !== '#')
+  if (!items.length) return null
+  return (
+    <p className="rv-links">
+      {items.map(([label, url]) => (
+        <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+          {label}
+          <span className="sr-only"> for {title}</span> ↗
+        </a>
+      ))}
+    </p>
+  )
+}
+
 // Plain one-page summary: everything a recruiter needs, no effects.
 export default function RecruiterView({ onCopyEmail }) {
-  const jobs = acts.filter((a) => a.name !== 'Next' && a.name !== 'Foundations')
+  // Newest first, the way a recruiter reads a résumé (the printed one follows resume.pdf instead).
+  const jobs = acts.filter((a) => a.name !== 'Next' && a.name !== 'Foundations').reverse()
   return (
     <article id="top" className="recruiter" aria-labelledby="rv-name">
       <header className="rv-head">
@@ -54,9 +74,9 @@ export default function RecruiterView({ onCopyEmail }) {
               <strong>{e.title}</strong>
               <span className="dim">{e.stack.join(' · ')}</span>
             </p>
-            <p>
-              {e.description} <span className="rv-result">{e.result}.</span>
-            </p>
+            <p className="rv-result">{e.result}</p>
+            <p>{e.description}</p>
+            <ProjectLinks title={e.title} links={e.links} />
           </div>
         ))}
       </section>

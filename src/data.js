@@ -274,8 +274,7 @@ export const experiments = [
       'A built-in web dashboard: a 3D floor plan with one tile per file and one pin per finding, a replay timeline, and an evidence inspector',
     ],
     result: '382 automated tests, plus a labelled benchmark suite',
-    tourLine:
-      'AegisScan scans a codebase with Bandit, Semgrep and GitLeaks plus an LLM review, and shows every finding on a 3D floor plan.',
+    tourLine: 'AegisScan pairs static analysis with an LLM review, and pins each finding on a 3D floor plan.',
     results: [
       '382 automated tests, with 4 opt-in live-provider tests skipped without credentials',
       'A benchmark of 41 files and 120 labelled issues: 86.5% precision and 100% recall on the labels the active tools cover (Semgrep off)',
@@ -318,8 +317,9 @@ export const acts = [
     title: 'Full Stack Developer Intern',
     org: 'Besant Technologies',
     points: [
-      'Graduate training program focused on professional engineering skills.',
+      // What he did first: recruiters skim the first bullet. The training context stays, second.
       'Led design and development of responsive front-end interfaces with HTML, CSS, Bootstrap, JavaScript and Python.',
+      'Graduate training program focused on professional engineering skills.',
     ],
   },
   {

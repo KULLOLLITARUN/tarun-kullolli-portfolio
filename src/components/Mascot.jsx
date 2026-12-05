@@ -5,7 +5,7 @@ import { useReducedMotion } from '../hooks.js'
 import { cueText, HELLO_KEY, HELLO_TEXT, helloWanted } from '../kairoBubble.js'
 import { IDLE, moodForHour } from '../kairoMoods.js'
 import { dockPose, dockSide, jumpPose, springStep, tickWobble } from '../kairoMotion.js'
-import { availableThemes, setTheme, themeState } from '../theme.js'
+import { availableThemes, isNarrow, setTheme, themeState } from '../theme.js'
 
 // "Kairo" — an original rubber-hose alarm-clock character drawn in SVG.
 // Eyes follow the cursor, it blinks, waves, talks with the chat, and its
@@ -236,7 +236,7 @@ export default function Mascot({ visible, hideArt = false }) {
     } catch {
       /* private mode etc. */
     }
-    if (!helloWanted(window.location.search, seen)) return
+    if (!helloWanted(window.location.search, seen, isNarrow())) return
     const show = setTimeout(() => {
       say(HELLO_TEXT, 9000)
       try {
@@ -341,6 +341,14 @@ export default function Mascot({ visible, hideArt = false }) {
     let tourSide = 'right'
     let dockTimer = 0
     const park = (side) => {
+      // Phones: Kairo stands in the tour bar's own slot (Tour.jsx .tour-kairo), always on the right.
+      const slot = isNarrow() && document.querySelector('.tour-kairo')
+      if (slot) {
+        const r = slot.getBoundingClientRect()
+        const h = Math.round(Math.min(r.height, r.width / 0.8))
+        tourSide = 'right'
+        return { side: 'right', h, x: Math.round(r.left + (r.width - h * 0.8) / 2), y: Math.round(r.bottom - h) }
+      }
       tourSide = side
       const bar = document.querySelector('.tour')?.offsetHeight ?? 90
       return { side, ...dockPose(window.innerWidth, window.innerHeight, bar, side) }
@@ -379,10 +387,12 @@ export default function Mascot({ visible, hideArt = false }) {
       cue.el = null
       say(null)
     }
+    // Also on kairo-tour-layout (Tour.jsx), once a resize has re-rendered the bar for the new width.
     const onResize = () => tourOn && setDock(park(tourSide))
     window.addEventListener('kairo-tour', onTour)
     window.addEventListener('kairo-tour-end', onTourEnd)
     window.addEventListener('resize', onResize)
+    window.addEventListener('kairo-tour-layout', onResize)
     document.addEventListener('pointerover', onCue)
     document.addEventListener('focusin', onCue)
     document.addEventListener('pointerout', onCueEnd)
@@ -767,6 +777,7 @@ export default function Mascot({ visible, hideArt = false }) {
       window.removeEventListener('kairo-tour', onTour)
       window.removeEventListener('kairo-tour-end', onTourEnd)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('kairo-tour-layout', onResize)
       clearTimeout(dockTimer)
       window.removeEventListener('keydown', wake)
       window.removeEventListener('touchstart', wake)
@@ -1097,10 +1108,11 @@ export default function Mascot({ visible, hideArt = false }) {
       )}
       {bubble && (visible || dock) && (
         <div
-          className={`mascot-bubble-anchor${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`}
+          className={`mascot-bubble-anchor is-say${reduce ? ' is-still' : ''}${orbMode ? ' is-orb' : ''}${dockClass}`}
           style={dockStyle}
         >
-          <div className="mascot-bubble" role="status">
+          {/* Not a live region on the tour: the tour bar announces the line (one live region). */}
+          <div className="mascot-bubble" role={dock ? undefined : 'status'}>
             <span>{bubble}</span>
             <button type="button" aria-label="Dismiss" onClick={() => say(null)}>
               ×

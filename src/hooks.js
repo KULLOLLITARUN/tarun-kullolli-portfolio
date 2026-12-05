@@ -62,7 +62,8 @@ let lenis = null
 export function useSmoothScroll(enabled) {
   useEffect(() => {
     if (!enabled) return
-    lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: { offset: NAV_OFFSET } })
+    // No anchor offset: Lenis already honours each target's CSS scroll-margin-top (72px on sections).
+    lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: true })
     return () => {
       lenis.destroy()
       lenis = null
@@ -77,7 +78,10 @@ export const stationDone = {}
 export function scrollToId(id, duration = 1.4) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { offset: id === 'top' ? 0 : NAV_OFFSET, duration })
+  // Lenis subtracts the element's scroll-margin-top itself, so only make up what that leaves short of
+  // the nav (adding NAV_OFFSET on top of a 72px margin parked sections 144px down).
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+  if (lenis) lenis.scrollTo(el, { offset: id === 'top' ? 0 : Math.min(0, NAV_OFFSET + margin), duration })
   else el.scrollIntoView({ block: 'start' })
 }
 
@@ -89,6 +93,27 @@ export function scrollToStation(id) {
   if (!el || done === undefined || !lenis) return scrollToId(id)
   const top = el.getBoundingClientRect().top + window.scrollY + NAV_OFFSET
   lenis.scrollTo(Math.max(top, Math.ceil(done) + 2), { duration: 1.4 })
+}
+
+// A tour stop on a phone, where the tour bar holds Kairo: `head` (the heading) just under the nav,
+// with `fit` (the first card) ending above the tour bar. When both don't fit between the nav and the
+// bar, the card wins: its top goes just under the nav and the heading scrolls out of view, rather
+// than half under the nav.
+export function scrollToFit(head, fit = head) {
+  const h = document.querySelector(head)
+  const f = document.querySelector(fit) ?? h
+  if (!h) return
+  const y = window.scrollY
+  const navBottom = document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 72
+  const barTop = document.querySelector('.tour')?.getBoundingClientRect().top ?? window.innerHeight
+  const hr = h.getBoundingClientRect()
+  const fr = f.getBoundingClientRect()
+  const headY = hr.top + y - navBottom - 16
+  const fitTopY = fr.top + y - navBottom - 16
+  const fits = fr.bottom - hr.top <= barTop - 16 - (navBottom + 16)
+  const top = Math.max(0, fits ? Math.max(headY, fr.bottom + y - (barTop - 16)) : fitTopY)
+  if (lenis) lenis.scrollTo(top, { duration: 1.4 })
+  else window.scrollTo(0, top)
 }
 
 // A tour stop on one project card (the cards sit two by two, so each row needs its own position):

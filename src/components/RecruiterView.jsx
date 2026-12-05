@@ -22,7 +22,7 @@ function ProjectLinks({ title, links = {} }) {
 
 // Plain one-page summary: everything a recruiter needs, no effects.
 export default function RecruiterView({ onCopyEmail }) {
-  // Newest first, the way a recruiter reads a résumé (the printed one follows resume.pdf instead).
+  // Newest first, the way a recruiter reads a résumé (the printed one keeps a résumé's oldest-first order).
   const jobs = acts.filter((a) => a.name !== 'Next' && a.name !== 'Foundations').reverse()
   return (
     <article id="top" className="recruiter" aria-labelledby="rv-name">

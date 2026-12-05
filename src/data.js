@@ -317,8 +317,9 @@ export const acts = [
     title: 'Full Stack Developer Intern',
     org: 'Besant Technologies',
     points: [
-      'Graduate training program focused on professional engineering skills.',
+      // What he did first: recruiters skim the first bullet. The training context stays, second.
       'Led design and development of responsive front-end interfaces with HTML, CSS, Bootstrap, JavaScript and Python.',
+      'Graduate training program focused on professional engineering skills.',
     ],
   },
   {

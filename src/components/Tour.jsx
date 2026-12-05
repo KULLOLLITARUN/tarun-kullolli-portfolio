@@ -60,7 +60,9 @@ const STEPS = [
     line: 'That is the tour. Grab the resume or get in touch from here.',
   },
 ]
-const STEP_MS = 9000
+// The site calls it the 60-second tour: the stops share 60 s (the last one holds until the visitor
+// leaves), at most 9 s each. With 8 stops that is 8.57 s, and a new project shortens every stop.
+const STEP_MS = Math.min(9000, Math.floor(60000 / (STEPS.length - 1)))
 
 export default function Tour({ onEnd }) {
   const [step, setStep] = useState(0)

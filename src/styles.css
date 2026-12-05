@@ -2664,6 +2664,10 @@ html.has-cursor textarea {
   html.is-touring body {
     padding-bottom: var(--tour-room, 0px);
   }
+  /* One Kairo at a time: the small one riding the Journey timeline hides while the tour's is in the bar. */
+  html.is-touring .tl-tick {
+    visibility: hidden;
+  }
 }
 
 /* ── Toast ──────────────────────────────────────────────── */

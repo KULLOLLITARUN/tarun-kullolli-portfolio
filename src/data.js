@@ -360,7 +360,7 @@ export const skills = [
 export const education = [
   { school: 'Don Bosco Institute of Technology', detail: 'B.E. Computer Science · 7 CGPA', period: '2020 – 2024' },
   { school: 'Sri Chaitanya Jr College', detail: 'Pre-University · 8.25 CGPA', period: '2018 – 2020' },
-  // printOnly: kept on the printed résumé (it follows resume.pdf), left off the site and Recruiter mode.
+  // printOnly: kept on the printed résumé (and resume.pdf, generated from it), left off the site and Recruiter mode.
   { school: 'Sri Chaitanya High School', detail: 'High School · 8.7 CGPA', period: '2018', printOnly: true },
 ]
 export const siteEducation = education.filter((e) => !e.printOnly)

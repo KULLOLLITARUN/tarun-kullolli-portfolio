@@ -95,7 +95,7 @@ GitHub Actions runs lint, the tests and a production build on every push to `mai
 All site content lives in [`src/data.js`](src/data.js): profile, projects, career, skills, education and certifications. The page, recruiter mode, the printed resume and Kairo's knowledge are all generated from it, so one edit updates everything.
 
 - **Project screenshots** go in `public/projects/` and are listed in each project's `shots` field.
-- **The resume PDF** behind the download buttons is `public/resume.pdf`.
+- **The resume PDF** behind the download buttons is `public/resume.pdf`, generated from the printed resume. After editing `data.js`, run `npm run build` then `npm run resume`, and commit the PDF.
 - **Kairo's guide to the site** is in [`src/chat/siteGuide.js`](src/chat/siteGuide.js). Update it when a section or feature changes.
 
 ## Project structure

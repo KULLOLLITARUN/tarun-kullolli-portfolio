@@ -1,8 +1,9 @@
 import { acts, certifications, education, experiments, profile, skills } from '../data.js'
 
 // The page that prints (Ctrl+P, or "Print / Save as PDF" in recruiter mode): a conventional
-// one-page résumé laid out like Tarun's own resume.pdf: summary, education, skills, experience,
-// projects, certifications, with dated entries oldest first. Everything comes from data.js.
+// one-page résumé: summary, education, skills, experience, projects, certifications, with dated
+// entries oldest first. Everything comes from data.js. public/resume.pdf is generated from this
+// page (npm run resume), so the download buttons serve the same résumé.
 // Only mounted while printing (App.jsx); styled under "Print résumé" in styles.css.
 
 const startOf = (period) => {

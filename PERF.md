@@ -99,9 +99,6 @@ the mascot write cache and the site review changes), "after" is `main` at `2285e
   the owner's call.
 - The orb canvas is `size + tail` tall (420x735) and the whole 315 px tail is cleared and rasterised
   every redraw, though it is only used while the pieces drift away on scroll.
-- The separate full-screen `tour-particles` canvas (2880x1800 at 2x) did about 325 strokes and 190
-  fills per redraw. Out of scope for the orb audit; worth its own pass. In December 2026 it still
-  drew about 450 dots per redraw with no tour running.
 - The adaptive resolution counts a 30 Hz display (or battery-saver capped `requestAnimationFrame`)
   as slow, and always has.
 
@@ -118,6 +115,12 @@ the mascot write cache and the site review changes), "after" is `main` at `2285e
   at 30 px): line segments per redraw fell from about 735 to 480 but the time stayed at 0.52-0.82 ms
   against 0.58-0.71 ms before. Reverted as neutral; the cost is in the strokes, not the points.
   Cutting it further would change the look (fewer streaks, or a 15 fps avatar).
-
+- Stopping the `tour-particles` canvas "when no tour is running". It already stops: it only runs for
+  the tour flights and for the intro, where the name's particles gather into the orb, and then hides
+  itself (`display: none`, no animation frame). The dots seen without a tour (about 450 a redraw) were
+  that intro gather, slowed down by headless Chrome: the orb clock advances at most 50 ms a frame, so
+  its 2.8 s takes about 30 s at 2-4 fps. Watched over 60 s: dots from about 10 s, the canvas hidden
+  at about 40 s, nothing drawn after. In a real browser the gather lasts about 3 s. Headless timings
+  of anything on the orb clock are stretched the same way.
 - Replacing the five radial gradients per redraw with sprites: five calls, not the bottleneck.
 - Lowering the 30 fps redraw cap further: already decided in `aa29009`.

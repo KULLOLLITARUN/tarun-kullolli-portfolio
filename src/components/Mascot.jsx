@@ -376,11 +376,27 @@ export default function Mascot({ visible, hideArt = false }) {
     document.addEventListener('pointerleave', onLeave)
 
     const smooth = (cur, target, dt, speed) => cur + (target - cur) * (1 - Math.exp(-dt * speed))
-    const setArm = (refs, p) => {
+    // Every setAttribute on an SVG element invalidates its layout, even when the value is the same,
+    // so only write values that changed. Numbers are rounded first (0.01 of a viewBox unit is far
+    // below a pixel) so eased values that are still creeping toward their target stop writing.
+    const written = new WeakMap()
+    const set = (el, name, value) => {
+      if (!el) return
+      let seen = written.get(el)
+      if (!seen) written.set(el, (seen = {}))
+      const v = String(value)
+      if (seen[name] === v) return
+      seen[name] = v
+      el.setAttribute(name, v)
+    }
+    const r2 = (x) => Math.round(x * 100) / 100
+    const r3 = (x) => Math.round(x * 1000) / 1000
+    const setArm = (refs, raw) => {
+      const p = raw.map(r2)
       const d = armD(p)
-      refs.ink.current?.setAttribute('d', d)
-      refs.core.current?.setAttribute('d', d)
-      refs.glove.current?.setAttribute('transform', gloveT(p))
+      set(refs.ink.current, 'd', d)
+      set(refs.core.current, 'd', d)
+      set(refs.glove.current, 'transform', gloveT(p))
     }
     let last = performance.now()
 
@@ -487,57 +503,61 @@ export default function Mascot({ visible, hideArt = false }) {
       // Dozing closes the eyes; a grumpy glare narrows them.
       lid = Math.min(lid, 1 - sleep * 0.92, 1 - w3 * 0.3, 1 - yawn * 0.7, 1 - stretch * 0.6)
       EYES.forEach((e, i) => {
-        r.eyes[i].current?.setAttribute('transform', `translate(${e.x} ${e.y}) scale(1 ${lid}) translate(${-e.x} ${-e.y})`)
-        r.pupils[i].current?.setAttribute('transform', `translate(${look.x * 8} ${look.y * 11})`)
+        set(r.eyes[i].current, 'transform', `translate(${e.x} ${e.y}) scale(1 ${r3(lid)}) translate(${-e.x} ${-e.y})`)
+        set(r.pupils[i].current, 'transform', `translate(${r2(look.x * 8)} ${r2(look.y * 11)})`)
       })
 
       // Brows (left, right): [lift, tilt]. Thinking raises one; confused tilts; annoyed and
       // grumpy pull them down into a V.
       const browL = [-3 * think + 2 * w1 + 3 * w2 + 6 * w3, 8 * w1 + 12 * w2 + 24 * w3]
       const browR = [-11 * think - 9 * w1 + 3 * w2 + 6 * w3, -6 * think - 4 * w1 - 12 * w2 - 24 * w3]
-      r.brows[0].current?.setAttribute('transform', `translate(0 ${browL[0]}) rotate(${browL[1]} 128 116)`)
-      r.brows[1].current?.setAttribute('transform', `translate(0 ${browR[0]}) rotate(${browR[1]} 192 116)`)
+      set(r.brows[0].current, 'transform', `translate(0 ${r2(browL[0])}) rotate(${r2(browL[1])} 128 116)`)
+      set(r.brows[1].current, 'transform', `translate(0 ${r2(browR[0])}) rotate(${r2(browR[1])} 192 116)`)
 
       // Cheeks flush and an angry red glow spreads over the dial when grumpy.
       r.cheeks.forEach((c) => {
-        c.current?.setAttribute('opacity', (0.45 + 0.45 * w3).toFixed(2))
-        c.current?.setAttribute('rx', (11 + 4 * w3).toFixed(1))
+        set(c.current, 'opacity', (0.45 + 0.45 * w3).toFixed(2))
+        set(c.current, 'rx', (11 + 4 * w3).toFixed(1))
       })
-      r.tint.current?.setAttribute('opacity', (0.2 * w3 * (0.85 + 0.15 * Math.sin(t * 6))).toFixed(3))
+      set(r.tint.current, 'opacity', (0.2 * w3 * (0.85 + 0.15 * Math.sin(t * 6))).toFixed(3))
 
       // Mouth: the smile flattens into a frown as the mood sours; "hmm" squiggle while thinking;
       // the open mouth while talking.
       talk = faceState.talking ? Math.max(0.15, 0.55 + 0.45 * Math.sin(t * 15) * Math.sin(t * 4.7)) : smooth(talk, 0, dt, 12)
       talk = Math.max(talk, yawn * 0.9, stretch * 0.5) // yawns and stretches open the mouth
       const open = talk > 0.05
-      r.open.current?.setAttribute('transform', `translate(160 203) scale(1 ${talk}) translate(-160 -203)`)
-      r.open.current?.setAttribute('opacity', open ? 1 : 0)
+      set(r.open.current, 'transform', `translate(160 203) scale(1 ${r3(talk)}) translate(-160 -203)`)
+      set(r.open.current, 'opacity', open ? 1 : 0)
       const cy = 226 - 12 * w1 - 32 * w2 - 40 * w3
-      r.smile.current?.setAttribute('d', `M134,${203 + 3 * (w2 + w3)} Q160,${cy} 186,${203 + 3 * (w2 + w3)}`)
-      r.smile.current?.setAttribute('opacity', open ? 0 : (1 - think).toFixed(2))
-      r.hmm.current?.setAttribute('opacity', open ? 0 : think.toFixed(2))
+      set(r.smile.current, 'd', `M134,${r2(203 + 3 * (w2 + w3))} Q160,${r2(cy)} 186,${r2(203 + 3 * (w2 + w3))}`)
+      set(r.smile.current, 'opacity', open ? 0 : (1 - think).toFixed(2))
+      set(r.hmm.current, 'opacity', open ? 0 : think.toFixed(2))
 
       // Thought dots pulse above the head while thinking; "?" pops up when confused.
+      const dotsO = think.toFixed(2)
       if (r.dots.current) {
-        r.dots.current.setAttribute('opacity', think.toFixed(2))
-        ;[...r.dots.current.children].forEach((c, i) => {
+        set(r.dots.current, 'opacity', dotsO)
+        // Hidden (opacity 0): leave the children alone until it shows again.
+        if (dotsO !== '0.00') [...r.dots.current.children].forEach((c, i) => {
           const pulse = reduce ? 1 : Math.max(0, Math.sin(t * 4 - i * 0.9))
-          c.setAttribute('opacity', (0.35 + 0.65 * pulse).toFixed(2))
+          set(c, 'opacity', (0.35 + 0.65 * pulse).toFixed(2))
         })
       }
-      r.q.current?.setAttribute('opacity', w1.toFixed(2))
-      r.q.current?.setAttribute('transform', `translate(254 70) scale(${(w1 * (1 + (reduce ? 0 : 0.08 * Math.sin(t * 4)))).toFixed(3)})`)
+      set(r.q.current, 'opacity', w1.toFixed(2))
+      set(r.q.current, 'transform', `translate(254 70) scale(${(w1 * (1 + (reduce ? 0 : 0.08 * Math.sin(t * 4)))).toFixed(3)})`)
 
       // Steam puffs from the bells when grumpy.
+      const steamO = w3.toFixed(2)
       if (r.steam.current) {
-        r.steam.current.setAttribute('opacity', w3.toFixed(2))
-        ;[...r.steam.current.children].forEach((c, i) => {
+        set(r.steam.current, 'opacity', steamO)
+        // Hidden (opacity 0): leave the children alone until it shows again.
+        if (steamO !== '0.00') [...r.steam.current.children].forEach((c, i) => {
           const side = i < 3 ? -1 : 1
           const k = reduce ? 0.4 : (t * 0.9 + (i % 3) / 3) % 1
-          c.setAttribute('cx', (160 + side * 74 + side * k * 26).toFixed(1))
-          c.setAttribute('cy', (62 - k * 44).toFixed(1))
-          c.setAttribute('r', (4 + k * 8).toFixed(1))
-          c.setAttribute('opacity', (Math.sin(k * Math.PI) * 0.8).toFixed(2))
+          set(c, 'cx', (160 + side * 74 + side * k * 26).toFixed(1))
+          set(c, 'cy', (62 - k * 44).toFixed(1))
+          set(c, 'r', (4 + k * 8).toFixed(1))
+          set(c, 'opacity', (Math.sin(k * Math.PI) * 0.8).toFixed(2))
         })
       }
 
@@ -587,7 +607,7 @@ export default function Mascot({ visible, hideArt = false }) {
       const phase = t % 3
       const burst = reduce || phase > 0.35 ? 0 : Math.sin((phase / 0.35) * Math.PI) * 0.7 * w3
       const shakeK = Math.max(ring, burst)
-      r.rings.current?.setAttribute('opacity', (ring > 0 ? (0.5 + 0.5 * Math.sin(t * 50)) * ring : 0).toFixed(2))
+      set(r.rings.current, 'opacity', (ring > 0 ? (0.5 + 0.5 * Math.sin(t * 50)) * ring : 0).toFixed(2))
 
       // Waving: on arrival, every so often, and a little while talking (not while dozing or
       // with hands on hips).
@@ -603,7 +623,7 @@ export default function Mascot({ visible, hideArt = false }) {
         else wave = Math.sin(k * Math.PI)
       }
       const armAngle = (wave * Math.sin(t * 11) * 22 + (faceState.talking ? Math.sin(t * 5) * 6 : 0) + 10 * stretch) * (1 - hipR)
-      r.arm.current?.setAttribute('transform', `rotate(${armAngle} 256 168)`)
+      set(r.arm.current, 'transform', `rotate(${r2(armAngle)} 256 168)`)
 
       // Arms: right hand to the hip when annoyed; left hand up to the chin while thinking.
       setArm(right, lerpPose(POSE.rightWave, POSE.rightHip, hipR))
@@ -620,9 +640,9 @@ export default function Mascot({ visible, hideArt = false }) {
       setArm(left[0], leftPose)
       setArm(left[1], leftPose)
       // The arm is drawn in front of the body in every pose, so the whole hand shows on the hip.
-      r.leftFront.current?.setAttribute('transform', `rotate(${sway.toFixed(2)} 66 200)`)
-      r.leftFront.current?.setAttribute('opacity', 1)
-      r.leftBack.current?.setAttribute('opacity', 0)
+      set(r.leftFront.current, 'transform', `rotate(${sway.toFixed(2)} 66 200)`)
+      set(r.leftFront.current, 'opacity', 1)
+      set(r.leftBack.current, 'opacity', 0)
 
       // Idle bounce: the body bobs (slow breathing while dozing) and the legs stretch to stay
       // planted. Head tilts: sideways when confused, a little back while thinking.
@@ -636,25 +656,27 @@ export default function Mascot({ visible, hideArt = false }) {
         prevVy = vy
       }
       prevBob = bob
-      r.bells[0].current?.setAttribute('transform', `rotate(${-bellS.x} 96 96) rotate(-28 96 82)`)
-      r.bells[1].current?.setAttribute('transform', `rotate(${bellS.x} 224 96) rotate(28 224 82)`)
+      set(r.bells[0].current, 'transform', `rotate(${r2(-bellS.x)} 96 96) rotate(-28 96 82)`)
+      set(r.bells[1].current, 'transform', `rotate(${r2(bellS.x)} 224 96) rotate(28 224 82)`)
       const shake = Math.sin(t * 70) * 3 * shakeK
       const tilt = Math.sin(t * 45) * 2.5 * shakeK + 7 * w1 - 4 * think - 4 * yawn
-      r.body.current?.setAttribute('transform', `translate(${shake} ${bob}) rotate(${tilt} 160 175) translate(160 280) scale(${1 / Math.sqrt(squash)} ${squash}) translate(-160 -280)`)
+      set(r.body.current, 'transform', `translate(${r2(shake)} ${r2(bob)}) rotate(${r2(tilt)} 160 175) translate(160 280) scale(${r3(1 / Math.sqrt(squash))} ${r3(squash)}) translate(-160 -280)`)
       r.legs.forEach((leg, i) => {
-        leg.current?.setAttribute('x1', (i ? 182 : 138) + shake)
-        leg.current?.setAttribute('y1', 268 + bob)
+        set(leg.current, 'x1', r2((i ? 182 : 138) + shake))
+        set(leg.current, 'y1', r2(268 + bob))
       })
       const rattle = shakeK > 0 ? Math.sin(t * 60) * 20 * shakeK : wave > 0.2 ? Math.sin(t * 40) * 10 : 0
-      r.hammer.current?.setAttribute('transform', `rotate(${rattle + knobS.x} 160 70)`)
+      set(r.hammer.current, 'transform', `rotate(${r2(rattle + knobS.x)} 160 70)`)
 
       // Floating "z"s while dozing.
+      const zzzO = sleep.toFixed(2)
       if (r.zzz.current) {
-        r.zzz.current.setAttribute('opacity', sleep.toFixed(2))
-        ;[...r.zzz.current.children].forEach((z, i) => {
+        set(r.zzz.current, 'opacity', zzzO)
+        // Hidden (opacity 0): leave the children alone until it shows again.
+        if (zzzO !== '0.00') [...r.zzz.current.children].forEach((z, i) => {
           const k = reduce ? 0.3 + i * 0.25 : (t * 0.45 + i / 3) % 1
-          z.setAttribute('transform', `translate(${232 + k * 26 + i * 4} ${84 - k * 60}) scale(${0.6 + k * 0.7})`)
-          z.setAttribute('opacity', Math.sin(k * Math.PI).toFixed(2))
+          set(z, 'transform', `translate(${r2(232 + k * 26 + i * 4)} ${r2(84 - k * 60)}) scale(${r3(0.6 + k * 0.7)})`)
+          set(z, 'opacity', Math.sin(k * Math.PI).toFixed(2))
         })
       }
 
@@ -676,8 +698,8 @@ export default function Mascot({ visible, hideArt = false }) {
         tickAt = now
       }
       const tick = reduce || spin ? 0 : tickWobble(now - tickAt)
-      r.minute.current?.setAttribute('transform', `rotate(${min * 6 + spin + tick} ${C.x} ${C.y})`)
-      r.hour.current?.setAttribute('transform', `rotate(${hr * 30 + spin / 12} ${C.x} ${C.y})`)
+      set(r.minute.current, 'transform', `rotate(${r2(min * 6 + spin + tick)} ${C.x} ${C.y})`)
+      set(r.hour.current, 'transform', `rotate(${r2(hr * 30 + spin / 12)} ${C.x} ${C.y})`)
 
       raf = requestAnimationFrame(frame)
     }

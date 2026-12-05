@@ -7,6 +7,12 @@
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- fonts.css is imported from main.jsx, so without these the fonts are only found after the
+         JS runs and ~940 elements restyle mid-intro when they land. These are the three faces the
+         first screen uses (latin-ext is left to load on demand). -->
+    <link rel="preload" href="/src/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/geist-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/geist-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>Tarun Kullolli, AI Engineer</title>
     <meta name="description" content="Tarun Kullolli, AI Engineer at Quintesys, building LLM-powered applications from model to interface." />
     <link rel="canonical" href="https://tarun-kullolli-portfolio.vercel.app/" />

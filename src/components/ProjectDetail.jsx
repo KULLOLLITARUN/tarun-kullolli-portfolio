@@ -51,6 +51,14 @@ function Shot({ shot: s, stage }) {
   )
 }
 
+// The retry path for the Architecture diagram: the walk-through's step with `loop` (data.js), when
+// both stages are in the diagram. Nothing is drawn that the data doesn't say.
+function retryLoop(e) {
+  const step = e.demo?.steps.find((s) => s.loop)
+  const stages = e.architecture || []
+  return step && stages.includes(step.stage) && stages.includes(step.loop) ? { from: step.stage, to: step.loop } : null
+}
+
 function Section({ label, children, className = '', id }) {
   return (
     <section id={id} className={`pd-sec ${className}`}>
@@ -162,7 +170,7 @@ export default function ProjectDetail({ project: e, index, onClose }) {
             </div>
           )}
           <Section label={e.architecture ? 'Architecture' : 'Built with'} className="pd-arch">
-            <StackFlow stack={e.architecture || e.stack} seed={index} />
+            <StackFlow stack={e.architecture || e.stack} seed={index} ordered={!!e.architecture} loop={retryLoop(e)} />
           </Section>
           <Section label="Stack" className="pd-stack">
             <p className="mono">{e.stack.join(' · ')}</p>

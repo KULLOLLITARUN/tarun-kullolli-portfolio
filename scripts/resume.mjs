@@ -1,11 +1,14 @@
 // Builds public/resume.pdf from the printed résumé (PrintResume.jsx, generated from data.js), so the
-// download buttons serve exactly what "Print / Save as PDF" gives. After editing data.js, run
-// `npm run build`, then `npm run resume`, and commit the PDF. Uses your installed Chrome; set
-// CHROME_PATH to use another browser.
+// download buttons serve exactly what "Print / Save as PDF" gives, and public/resume.docx (the same
+// résumé as a Word file, resumeDocx.mjs). After editing data.js, run `npm run build`, then
+// `npm run resume`, and commit both files. Uses your installed Chrome; set CHROME_PATH to use
+// another browser.
 import { spawn } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { profile } from '../src/data.js'
+import { resumeContent } from '../src/resumeContent.js'
+import { buildResumeDocx } from './resumeDocx.mjs'
 
 // Chrome's PDF has a Title (the page title) but no Author, and page.pdf() can't set one. Adds it
 // with a standard PDF incremental update: a new copy of the document-info object, a one-entry
@@ -36,6 +39,7 @@ function withAuthor(pdf, author) {
 const PORT = 4189
 const URL = `http://localhost:${PORT}/?recruiter`
 const OUT = 'public/resume.pdf'
+const DOCX = 'public/resume.docx'
 
 const server = spawn(
   process.execPath,
@@ -79,6 +83,9 @@ try {
   if (pages !== 1) throw new Error(`the résumé runs to ${pages} pages; it must fit on one`)
   await writeFile(OUT, pdf)
   console.log(`wrote ${OUT} (1 page, ${Math.round(pdf.length / 1024)} KB)`)
+  const docx = buildResumeDocx(resumeContent())
+  await writeFile(DOCX, docx)
+  console.log(`wrote ${DOCX} (${Math.round(docx.length / 1024)} KB)`)
 } catch (e) {
   console.error(e.message)
   process.exitCode = 1

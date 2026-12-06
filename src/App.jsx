@@ -144,6 +144,12 @@ export default function App() {
         hint: 'PDF',
         run: () => window.open(profile.resume, '_blank', 'noopener,noreferrer'),
       },
+      {
+        id: 'resume-word',
+        label: 'Download resume (Word)',
+        hint: '.docx',
+        run: () => window.open(profile.resumeWord, '_blank', 'noopener,noreferrer'),
+      },
       { id: 'print', label: 'Print resume page', hint: 'Save as PDF', run: () => window.print() },
       { id: 'email', label: 'Copy email address', hint: profile.email, run: copyEmail },
       { id: 'tour', label: 'Start auto tour', hint: '60 seconds', run: startTour },

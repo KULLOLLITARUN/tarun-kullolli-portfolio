@@ -49,6 +49,16 @@ async function open(browser, viewport, theme = 'night') {
 
 try {
   await waitForServer()
+  // Both résumé downloads are served (npm run resume makes them): checked by what the file starts with,
+  // since the content type comes from the server (vercel.json sets the Word one on the live site).
+  for (const [file, magic] of [
+    ['resume.pdf', '%PDF'],
+    ['resume.docx', 'PK'],
+  ]) {
+    const res = await fetch(URL + file)
+    const head = res.ok ? Buffer.from(await res.arrayBuffer()).toString('latin1', 0, magic.length) : ''
+    check(head === magic, `${file} is served (${res.status})`)
+  }
   const browser = await chromium.launch({
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
     args: ['--enable-unsafe-swiftshader'], // software WebGL on machines without a GPU (CI)

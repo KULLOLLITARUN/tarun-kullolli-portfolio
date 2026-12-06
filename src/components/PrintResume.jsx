@@ -1,21 +1,10 @@
-import { acts, certifications, education, experiments, profile, skills } from '../data.js'
+import { resumeContent } from '../resumeContent.js'
 
 // The page that prints (Ctrl+P, or "Print / Save as PDF" in recruiter mode): a conventional
-// one-page résumé laid out for applicant tracking systems (ATS): one column, standard section
-// names, contact details in the body, links written out as text, and dated entries newest first,
-// so the top job reads as the current one. Order: summary, skills, experience, projects,
-// education, certifications. Everything comes from data.js. public/resume.pdf is generated from
-// this page (npm run resume), so the download buttons serve the same résumé.
-// Only mounted while printing (App.jsx); styled under "Print résumé" in styles.css.
-
-const startOf = (period) => {
-  const t = Date.parse(`1 ${period.split(/[–-]/)[0].trim()}`)
-  return Number.isNaN(t) ? 0 : t
-}
-const jobs = acts
-  .filter((a) => a.name !== 'Next' && a.name !== 'Foundations')
-  .sort((a, b) => startOf(b.period) - startOf(a.period))
-const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+// one-page résumé laid out for applicant tracking systems (ATS). Content and order come from
+// resumeContent.js (from data.js), which the Word file (public/resume.docx) uses too.
+// public/resume.pdf is generated from this page (npm run resume), so the download buttons serve the
+// same résumé. Only mounted while printing (App.jsx); styled under "Print résumé" in styles.css.
 
 function Entry({ title, detail, date, children }) {
   return (
@@ -32,20 +21,15 @@ function Entry({ title, detail, date, children }) {
   )
 }
 
-// The project's links written out ("Live: pbip-sentinel.netlify.app · Code: github.com/…"), since
-// many ATS parsers keep only the visible text, not the address behind it ('#' links are hidden).
-function ProjectLinks({ links = {} }) {
-  const items = [
-    ['Live', links.live],
-    ['Code', links.code],
-  ].filter(([, url]) => url && url !== '#')
-  if (!items.length) return null
+// The project's links written out ("Live: pbip-sentinel.netlify.app · Code: github.com/…").
+function ProjectLinks({ links }) {
+  if (!links.length) return null
   return (
     <p className="pr-links">
-      {items.map(([label, url], i) => (
-        <span key={label}>
+      {links.map((l, i) => (
+        <span key={l.label}>
           {i > 0 && ' · '}
-          {label}: <a href={url}>{bare(url)}</a>
+          {l.label}: <a href={l.href}>{l.text}</a>
         </span>
       ))}
     </p>
@@ -53,21 +37,14 @@ function ProjectLinks({ links = {} }) {
 }
 
 export default function PrintResume() {
-  const contact = [
-    { text: profile.email, href: `mailto:${profile.email}` },
-    { text: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
-    ...Object.values(profile.links)
-      .filter((url) => url && url !== '#')
-      .map((url) => ({ text: bare(url), href: url })),
-  ]
-
+  const r = resumeContent()
   return (
     <article className="pr" aria-label="Résumé">
       <header className="pr-head">
-        <h1>{profile.name}</h1>
-        <p className="pr-role">{profile.role}</p>
+        <h1>{r.name}</h1>
+        <p className="pr-role">{r.role}</p>
         <p className="pr-contact">
-          {contact.map((c, i) => (
+          {r.contact.map((c, i) => (
             <span key={c.href}>
               {i > 0 && <span className="pr-sep"> | </span>}
               <a href={c.href}>{c.text}</a>
@@ -78,25 +55,23 @@ export default function PrintResume() {
 
       <section>
         <h2>Summary</h2>
-        <p>{profile.summary}</p>
+        <p>{r.summary}</p>
       </section>
 
       <section>
         <h2>Skills</h2>
         <ul>
-          {skills
-            .filter((g) => g.items.length)
-            .map((g) => (
-              <li key={g.group}>
-                <strong>{g.group}:</strong> {g.items.join(', ')}
-              </li>
-            ))}
+          {r.skills.map((g) => (
+            <li key={g.group}>
+              <strong>{g.group}:</strong> {g.items}
+            </li>
+          ))}
         </ul>
       </section>
 
       <section>
         <h2>Experience</h2>
-        {jobs.map((j) => (
+        {r.jobs.map((j) => (
           // Job title (and dates) on one line, the company on the next: on one line, "Title | Company"
           // is read as a single field, and the first bullet can be taken for the company.
           <Entry key={j.title} title={j.title} date={j.period}>
@@ -112,12 +87,13 @@ export default function PrintResume() {
 
       <section>
         <h2>Projects</h2>
-        {experiments.map((e) => (
-          <Entry key={e.title} title={e.title} detail={`(${e.stack.join(', ')})`}>
-            <ProjectLinks links={e.links} />
+        {r.projects.map((p) => (
+          <Entry key={p.title} title={p.title} detail={p.stack}>
+            <ProjectLinks links={p.links} />
             <ul>
-              <li>{e.description}</li>
-              {e.result && <li>{e.result}.</li>}
+              {p.points.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
             </ul>
           </Entry>
         ))}
@@ -126,19 +102,19 @@ export default function PrintResume() {
       <section>
         <h2>Education</h2>
         {/* School and dates on one line, the degree on the next: the layout parsers read best. */}
-        {education.map((e) => (
+        {r.education.map((e) => (
           <Entry key={e.school} title={e.school} date={e.period}>
             <ul>
-              <li>{e.detail.replace(' · ', ' (') + (e.detail.includes(' · ') ? ')' : '')}</li>
+              <li>{e.detail}</li>
             </ul>
           </Entry>
         ))}
       </section>
 
-      {certifications.length > 0 && (
+      {r.certifications && (
         <section>
           <h2>Certifications</h2>
-          <p>{certifications.map((c) => `${c.name} (${c.issuer})`).join(' · ')}</p>
+          <p>{r.certifications}</p>
         </section>
       )}
     </article>

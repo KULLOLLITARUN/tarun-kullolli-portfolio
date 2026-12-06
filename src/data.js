@@ -20,6 +20,7 @@ export const profile = {
     github: 'https://github.com/KULLOLLITARUN',
   },
   resume: '/resume.pdf', // file lives in /public
+  resumeWord: '/resume.docx', // the same résumé as a Word file, for job portals that ask for Word
 }
 
 // PROJECTS — real projects only; every fact comes from the project's own README.

@@ -161,6 +161,9 @@ export default function Contact({ onCopyEmail }) {
         <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Download resume
         </a>
+        <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+          Word (.docx)
+        </a>
         <a className="btn" href={`mailto:${profile.email}`}>
           Email me
         </a>

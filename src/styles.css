@@ -1449,6 +1449,17 @@ html.has-cursor textarea {
   gap: 64px var(--s-6);
   padding-bottom: var(--s-8);
 }
+/* Phones: 96px above and below every section left a quarter to a third of the screen empty between
+   sections (192-256px on a 844px-tall screen). Desktop keeps the larger spacing. */
+@media (max-width: 640px) {
+  .section {
+    padding-block: var(--s-8);
+  }
+  /* Room for the last card's glow. */
+  .holo-grid-list {
+    padding-bottom: var(--s-6);
+  }
+}
 /* Four projects: two by two, so none is left alone on a row. */
 @media (min-width: 760px) {
   .holo-grid-list {
@@ -2364,6 +2375,12 @@ html.has-cursor textarea {
 .contact {
   text-align: center;
   padding-bottom: var(--s-9);
+}
+/* Phones: the same tighter spacing as the other sections (see .section). */
+@media (max-width: 640px) {
+  .contact {
+    padding-bottom: var(--s-8);
+  }
 }
 .contact .kicker {
   margin-bottom: var(--s-5);

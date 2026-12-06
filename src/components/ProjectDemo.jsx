@@ -3,6 +3,28 @@ import { useReducedMotion } from '../hooks.js'
 
 const STEP_MS = 2400
 const END_HOLD_MS = 3200
+const pad = (n) => String(n).padStart(2, '0')
+
+// A step's side label: a branch outcome, or where a retry goes back to.
+const sideLabel = (s) => s.branch || (s.loop && `↺ retry from ${s.loop}`)
+
+// A step's words: its number, stage, line and side label.
+function StepText({ n, total, step, label }) {
+  return (
+    <>
+      <span className="mono amber">
+        {pad(n)}/{pad(total)}
+      </span>{' '}
+      <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
+      {label && (
+        <>
+          {' '}
+          <em className="demo-tag">{label}</em>
+        </>
+      )}
+    </>
+  )
+}
 
 // A short, looping walk through how a project works, from data.js `demo`:
 //   steps: [{ stage, line, branch?, loop? }]  (stages appear in order; `branch` is a side outcome,
@@ -24,9 +46,9 @@ export default function ProjectDemo({ title, demo }) {
   }, [reduce])
   const step = steps[i]
   const now = stages.indexOf(step.stage)
-  // A step's side label: a branch outcome, or where a retry goes back to. It is shown in the step
-  // line, so it reads with its step wherever the chips wrap, and is announced with it.
-  const label = step.branch || (step.loop && `↺ retry from ${step.loop}`)
+  // The side label is shown in the step line, so it reads with its step wherever the chips wrap,
+  // and is announced with it.
+  const label = sideLabel(step)
 
   useEffect(() => {
     const el = root.current
@@ -62,21 +84,19 @@ export default function ProjectDemo({ title, demo }) {
         <span style={{ transform: `scaleX(${now / Math.max(1, stages.length - 1)})` }} />
       </div>
 
-      <p className="demo-line" aria-live={playing ? 'off' : 'polite'}>
-        <span className="mono amber">
-          {String(i + 1).padStart(2, '0')}/{String(steps.length).padStart(2, '0')}
-        </span>{' '}
-        <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
-        {/* Keyed by step so it fades in again each time. */}
-        {label && (
-          <>
-            {' '}
-            <em key={i} className="demo-tag">
-              {label}
-            </em>
-          </>
-        )}
-      </p>
+      {/* Every step's words are also laid out, invisible, in the same grid cell, so the box is as
+          tall as the longest step at this width and the buttons below never move between steps. */}
+      <div className="demo-say">
+        <p className="demo-line" aria-live={playing ? 'off' : 'polite'}>
+          {/* Keyed by step so the side label fades in again each time. */}
+          <StepText key={i} n={i + 1} total={steps.length} step={step} label={label} />
+        </p>
+        {steps.map((s, k) => (
+          <p key={s.stage + s.line} className="demo-line demo-sizer" aria-hidden="true">
+            <StepText n={k + 1} total={steps.length} step={s} label={sideLabel(s)} />
+          </p>
+        ))}
+      </div>
 
       <div className="demo-controls">
         <button type="button" className="chip" onClick={() => go(i - 1)} disabled={i === 0}>

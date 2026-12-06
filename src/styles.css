@@ -3279,9 +3279,22 @@ html.has-cursor textarea {
   transition: transform 700ms var(--ease);
 }
 .demo-line {
-  min-height: 3.4em;
   margin: 0 0 var(--s-3);
   line-height: 1.6;
+}
+/* As tall as the longest step at this width: every step's line sits, invisible, in the same grid
+   cell (ProjectDemo.jsx), so the buttons below stay put from step to step. */
+.demo-say {
+  display: grid;
+}
+.demo-say > .demo-line {
+  grid-area: 1 / 1;
+}
+.demo-sizer {
+  visibility: hidden;
+}
+.demo-sizer .demo-tag {
+  animation: none;
 }
 .demo-controls {
   display: flex;
@@ -3302,9 +3315,6 @@ html.has-cursor textarea {
 @media (max-width: 640px) {
   .pd-demo {
     padding: var(--s-3);
-  }
-  .demo-line {
-    min-height: 6.4em;
   }
 }
 @media (prefers-reduced-motion: reduce) {

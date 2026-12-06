@@ -16,6 +16,7 @@ export function resumeContent() {
   return {
     name: profile.name,
     role: profile.role,
+    location: profile.location,
     contact: [
       { text: profile.email, href: `mailto:${profile.email}` },
       { text: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },

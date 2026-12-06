@@ -34,7 +34,7 @@ const entryHead = (title, detail, date) =>
 function documentXml(r, link) {
   const body = []
   body.push(para(run(r.name, { b: true, caps: true, sz: 40 }), '<w:jc w:val="center"/>'))
-  body.push(para(run(r.role, { sz: 22 }), '<w:jc w:val="center"/>'))
+  body.push(para(run(r.location ? `${r.role}  |  ${r.location}` : r.role, { sz: 22 }), '<w:jc w:val="center"/>'))
   body.push(
     para(
       r.contact.map((c, i) => (i ? run('  |  ', { sz: 19 }) : '') + link(c.href, c.text, 19)).join(''),

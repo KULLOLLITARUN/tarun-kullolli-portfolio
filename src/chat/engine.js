@@ -302,6 +302,15 @@ const INTENTS = [
     }),
   },
   {
+    id: 'location',
+    words: ['location', 'located', 'based', 'city', 'where does he live', 'where is he', 'bangalore', 'bengaluru'],
+    answer: () => ({
+      text: `${first} is based in ${profile.location}. For relocation or remote work, it’s best to ask him directly.`,
+      actions: contactActions.slice(0, 1),
+      followUps: ['What does he do now?', 'How can I contact him?'],
+    }),
+  },
+  {
     id: 'availability',
     words: [
       'open to work',
@@ -328,7 +337,7 @@ const INTENTS = [
         text:
           `${first} is currently an ${currentJob?.title || profile.role} at ${currentJob?.org || 'his company'}. ` +
           (unknown
-            ? 'Notice period, location and compensation aren’t on his resume, so it’s best to ask him directly.'
+            ? `He’s based in ${profile.location}. Notice period, relocation and compensation aren’t on his resume, so it’s best to ask him directly.`
             : 'His resume doesn’t say whether he’s looking for a new role, so it’s best to ask him directly.'),
         actions: contactActions,
       }

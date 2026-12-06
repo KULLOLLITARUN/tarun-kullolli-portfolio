@@ -42,7 +42,16 @@ export default function PrintResume() {
     <article className="pr" aria-label="Résumé">
       <header className="pr-head">
         <h1>{r.name}</h1>
-        <p className="pr-role">{r.role}</p>
+        {/* Role and location share a line, so the résumé still fits on one page. */}
+        <p className="pr-role">
+          {r.role}
+          {r.location && (
+            <>
+              <span className="pr-sep"> | </span>
+              {r.location}
+            </>
+          )}
+        </p>
         <p className="pr-contact">
           {r.contact.map((c, i) => (
             <span key={c.href}>

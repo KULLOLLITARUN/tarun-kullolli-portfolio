@@ -15,6 +15,7 @@ export const profile = {
     'and ships them inside real products.',
   email: 'kullollitarun@gmail.com',
   phone: '+91 8897083343',
+  location: 'Bangalore, India',
   links: {
     linkedin: 'https://www.linkedin.com/in/tarun-kullolli-b31615282/',
     github: 'https://github.com/KULLOLLITARUN',

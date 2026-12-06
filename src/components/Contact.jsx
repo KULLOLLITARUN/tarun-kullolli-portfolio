@@ -126,6 +126,7 @@ export function ContactLinks({ onCopyEmail }) {
   const { links } = profile
   return (
     <ul className="contact-links">
+      {profile.location && <li className="contact-location">{profile.location}</li>}
       <li>
         <a href={`mailto:${profile.email}`}>{profile.email}</a>
         <button type="button" className="chip" onClick={onCopyEmail}>

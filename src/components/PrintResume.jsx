@@ -1,9 +1,11 @@
 import { acts, certifications, education, experiments, profile, skills } from '../data.js'
 
 // The page that prints (Ctrl+P, or "Print / Save as PDF" in recruiter mode): a conventional
-// one-page résumé: summary, education, skills, experience, projects, certifications, with dated
-// entries oldest first. Everything comes from data.js. public/resume.pdf is generated from this
-// page (npm run resume), so the download buttons serve the same résumé.
+// one-page résumé laid out for applicant tracking systems (ATS): one column, standard section
+// names, contact details in the body, links written out as text, and dated entries newest first,
+// so the top job reads as the current one. Order: summary, skills, experience, projects,
+// education, certifications. Everything comes from data.js. public/resume.pdf is generated from
+// this page (npm run resume), so the download buttons serve the same résumé.
 // Only mounted while printing (App.jsx); styled under "Print résumé" in styles.css.
 
 const startOf = (period) => {
@@ -12,7 +14,7 @@ const startOf = (period) => {
 }
 const jobs = acts
   .filter((a) => a.name !== 'Next' && a.name !== 'Foundations')
-  .sort((a, b) => startOf(a.period) - startOf(b.period))
+  .sort((a, b) => startOf(b.period) - startOf(a.period))
 const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 function Entry({ title, detail, date, children }) {
@@ -30,18 +32,24 @@ function Entry({ title, detail, date, children }) {
   )
 }
 
-// "Live demo · Code on GitHub", whichever the project has (links set to '#' are hidden).
+// The project's links written out ("Live: pbip-sentinel.netlify.app · Code: github.com/…"), since
+// many ATS parsers keep only the visible text, not the address behind it ('#' links are hidden).
 function ProjectLinks({ links = {} }) {
   const items = [
-    ['Live demo', links.live],
-    ['Code on GitHub', links.code],
+    ['Live', links.live],
+    ['Code', links.code],
   ].filter(([, url]) => url && url !== '#')
-  return items.map(([label, url], i) => (
-    <span key={label}>
-      {i > 0 && ' · '}
-      <a href={url}>{label}</a>
-    </span>
-  ))
+  if (!items.length) return null
+  return (
+    <p className="pr-links">
+      {items.map(([label, url], i) => (
+        <span key={label}>
+          {i > 0 && ' · '}
+          {label}: <a href={url}>{bare(url)}</a>
+        </span>
+      ))}
+    </p>
+  )
 }
 
 export default function PrintResume() {
@@ -74,17 +82,6 @@ export default function PrintResume() {
       </section>
 
       <section>
-        <h2>Education</h2>
-        {[...education].reverse().map((e) => (
-          <Entry key={e.school} title={e.school} date={e.period}>
-            <ul>
-              <li>{e.detail.replace(' · ', ' (') + (e.detail.includes(' · ') ? ')' : '')}</li>
-            </ul>
-          </Entry>
-        ))}
-      </section>
-
-      <section>
         <h2>Skills</h2>
         <ul>
           {skills
@@ -100,7 +97,10 @@ export default function PrintResume() {
       <section>
         <h2>Experience</h2>
         {jobs.map((j) => (
-          <Entry key={j.title} title={`${j.title} | ${j.org}`} date={j.period}>
+          // Job title (and dates) on one line, the company on the next: on one line, "Title | Company"
+          // is read as a single field, and the first bullet can be taken for the company.
+          <Entry key={j.title} title={j.title} date={j.period}>
+            <p className="pr-org">{j.org}</p>
             <ul>
               {j.points.map((p) => (
                 <li key={p}>{p}</li>
@@ -113,12 +113,8 @@ export default function PrintResume() {
       <section>
         <h2>Projects</h2>
         {experiments.map((e) => (
-          <Entry
-            key={e.title}
-            title={e.title}
-            detail={`(${e.stack.join(', ')})`}
-            date={<ProjectLinks links={e.links} />}
-          >
+          <Entry key={e.title} title={e.title} detail={`(${e.stack.join(', ')})`}>
+            <ProjectLinks links={e.links} />
             <ul>
               <li>{e.description}</li>
               {e.result && <li>{e.result}.</li>}
@@ -127,16 +123,22 @@ export default function PrintResume() {
         ))}
       </section>
 
+      <section>
+        <h2>Education</h2>
+        {/* School and dates on one line, the degree on the next: the layout parsers read best. */}
+        {education.map((e) => (
+          <Entry key={e.school} title={e.school} date={e.period}>
+            <ul>
+              <li>{e.detail.replace(' · ', ' (') + (e.detail.includes(' · ') ? ')' : '')}</li>
+            </ul>
+          </Entry>
+        ))}
+      </section>
+
       {certifications.length > 0 && (
         <section>
           <h2>Certifications</h2>
-          <ul>
-            {certifications.map((c) => (
-              <li key={c.name}>
-                {c.name} – {c.issuer}
-              </li>
-            ))}
-          </ul>
+          <p>{certifications.map((c) => `${c.name} (${c.issuer})`).join(' · ')}</p>
         </section>
       )}
     </article>

@@ -13,24 +13,29 @@ const inOrder = (labels, within = html) => {
 }
 
 describe('printed résumé', () => {
-  it('follows the order of resume.pdf', () => {
-    const headings = ['Summary', 'Education', 'Skills', 'Experience', 'Projects', 'Certifications'].map(
+  // The order applicant tracking systems and recruiters expect: work before education.
+  it('puts the sections in résumé order', () => {
+    const headings = ['Summary', 'Skills', 'Experience', 'Projects', 'Education', 'Certifications'].map(
       (h) => `<h2>${h}</h2>`,
     )
     expect(inOrder(headings)).toBe(true)
   })
 
-  it('lists education oldest first', () => {
+  it('lists education newest first', () => {
     expect(
       inOrder(
-        [...education].reverse().map((e) => e.school),
+        education.map((e) => e.school),
         section('Education'),
       ),
     ).toBe(true)
   })
 
-  it('lists experience oldest first', () => {
-    expect(inOrder(['Besant Technologies', 'Quintesys'], section('Experience'))).toBe(true)
+  it('lists experience newest first, so the current job is on top', () => {
+    expect(inOrder(['Quintesys', 'Besant Technologies'], section('Experience'))).toBe(true)
+  })
+
+  it('writes project links out as text (ATS parsers often drop the address behind a link)', () => {
+    for (const e of experiments) expect(section('Projects')).toContain(e.links.code.replace(/^https?:\/\//, ''))
   })
 
   it('has the name and contact details with written-out links', () => {

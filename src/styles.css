@@ -2799,11 +2799,17 @@ html.has-cursor textarea {
   }
   .pr {
     /* Tight enough that the whole résumé fits on one A4 page. */
-    padding: 10mm 15mm;
+    padding: 8mm 15mm;
     color: var(--black);
     font-family: var(--font-print);
     font-size: 10pt;
-    line-height: 1.25;
+    line-height: 1.22;
+    /* No "fi"/"fl" ligatures: Chrome writes each as a separate piece of text in the PDF, and some
+       ATS parsers then drop the space before it ("94flagged", "tofind"). */
+    font-variant-ligatures: none;
+    font-feature-settings:
+      'liga' 0,
+      'clig' 0;
   }
   .pr a {
     color: var(--black);
@@ -2832,7 +2838,7 @@ html.has-cursor textarea {
     color: var(--c-666666);
   }
   .pr section {
-    margin-top: 8pt;
+    margin-top: 7pt;
   }
   .pr h2 {
     margin-bottom: 4pt;
@@ -2852,7 +2858,7 @@ html.has-cursor textarea {
     margin-top: 1pt;
   }
   .pr-entry + .pr-entry {
-    margin-top: 5pt;
+    margin-top: 4pt;
   }
   .pr-entry,
   .pr li {
@@ -2871,6 +2877,14 @@ html.has-cursor textarea {
   }
   .pr-date a {
     text-decoration: underline;
+  }
+  /* The company, on its own line under the job title. */
+  .pr-org {
+    font-style: italic;
+  }
+  /* A project's links, written out under its title. */
+  .pr-links {
+    font-size: 9pt;
   }
 }
 

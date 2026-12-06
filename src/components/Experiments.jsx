@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { experiments } from '../data.js'
-import { useReducedMotion } from '../hooks.js'
+import { scrollToId, useReducedMotion } from '../hooks.js'
 import SectionHead from './SectionHead.jsx'
 import ProjectDetail from './ProjectDetail.jsx'
 import { projectSlug } from './Holo.jsx'
 
 const slugs = experiments.map(projectSlug)
+const PD_IN_MS = 500 // the case study's opening animation (pd-in in styles.css)
 // #project/<slug> → index of that project, or null.
 function projectFromHash() {
   const m = window.location.hash.match(/^#project\/(.+)$/)
@@ -59,6 +60,47 @@ export default function Experiments() {
     pushed.current = false
     setOpen(null)
   }
+
+  // Kairo's chat can open a case study, also at its results or its walk-through (src/chat/commands.js).
+  // Opened like a click on its card, so Back closes it again.
+  const openRef = useRef(openProject)
+  useEffect(() => {
+    openRef.current = openProject
+  })
+  useEffect(() => {
+    let timer
+    const onDo = ({ detail: c }) => {
+      const i = slugs.indexOf(c.arg)
+      if (!['open', 'results', 'walkthrough'].includes(c.do) || i < 0) return
+      clearTimeout(timer)
+      const already = projectFromHash() === i
+      if (!already) openRef.current(i)
+      const part = { results: 'pd-results', walkthrough: 'pd-demo' }[c.do]
+      if (!part) return already && scrollToId('project-detail')
+      // Once the case study is on the page and its opening animation (a slight zoom, pd-in in
+      // styles.css) has ended, so positions are measured unscaled, go on to the part asked for.
+      let tries = 0
+      const go = () => {
+        if (!document.getElementById(part)) {
+          if (tries++ < 40) timer = setTimeout(go, 50)
+          return
+        }
+        timer = setTimeout(
+          () => {
+            scrollToId(part)
+            if (c.do === 'walkthrough') window.dispatchEvent(new Event('demo-play'))
+          },
+          already ? 0 : PD_IN_MS + 50,
+        )
+      }
+      go()
+    }
+    window.addEventListener('kairo-do', onDo)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('kairo-do', onDo)
+    }
+  }, [])
 
   // 3D tilt toward the pointer (mouse only).
   const tilt = (e) => {

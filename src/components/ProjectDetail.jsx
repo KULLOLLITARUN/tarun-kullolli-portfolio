@@ -51,9 +51,9 @@ function Shot({ shot: s, stage }) {
   )
 }
 
-function Section({ label, children, className = '' }) {
+function Section({ label, children, className = '', id }) {
   return (
-    <section className={`pd-sec ${className}`}>
+    <section id={id} className={`pd-sec ${className}`}>
       <h4 className="pd-label mono">{label}</h4>
       {children}
     </section>
@@ -145,7 +145,8 @@ export default function ProjectDetail({ project: e, index, onClose }) {
             </Section>
           )}
           {results.length > 0 && (
-            <Section label="Results">
+            // Kairo's chat can open a case study at its results (Experiments.jsx).
+            <Section label="Results" id="pd-results">
               <Bullets items={results} />
             </Section>
           )}

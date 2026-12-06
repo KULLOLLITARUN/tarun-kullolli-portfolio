@@ -15,6 +15,7 @@ const Tour = lazy(() => import('./components/Tour.jsx'))
 import Cursor from './components/Cursor.jsx'
 import { applyTheme, availableThemes, recruiterTheme, setTheme, storedTheme } from './theme.js'
 import { recruiterFromSearch } from './urlFlags.js'
+import { SECTIONS } from './chat/commands.js'
 
 const forceRecruiter = recruiterFromSearch(window.location.search)
 
@@ -102,6 +103,34 @@ export default function App() {
     window.addEventListener('start-tour', startTour)
     return () => window.removeEventListener('start-tour', startTour)
   }, [startTour])
+
+  // Kairo's chat acts on the page when asked (src/chat/commands.js). Case studies are opened by
+  // Experiments.jsx, which only exists in lab view: from recruiter mode, switch back and ask again.
+  // Recruiter mode read through a ref: switching it must not tear down the listener (and its timer)
+  // in the middle of a request.
+  const recruiterRef = useRef(recruiter)
+  useEffect(() => {
+    recruiterRef.current = recruiter
+  }, [recruiter])
+  const askAgain = useRef()
+  useEffect(() => () => clearTimeout(askAgain.current), [])
+  useEffect(() => {
+    const onDo = ({ detail: c }) => {
+      if (c.do === 'tour') startTour()
+      else if (c.do === 'recruiter') setRecruiter(true)
+      else if (c.do === 'email') copyEmail()
+      else if (c.do === 'section') goTo(SECTIONS[c.arg])
+      else if (c.do === 'theme') {
+        setTheme(c.arg)
+        setRecruiter(false)
+      } else if (recruiterRef.current) {
+        setRecruiter(false)
+        askAgain.current = setTimeout(() => window.dispatchEvent(new CustomEvent('kairo-do', { detail: c })), 80)
+      }
+    }
+    window.addEventListener('kairo-do', onDo)
+    return () => window.removeEventListener('kairo-do', onDo)
+  }, [startTour, setRecruiter, copyEmail, goTo])
 
   const actions = useMemo(
     () => [

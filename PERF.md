@@ -113,6 +113,17 @@ downloaded it, case study or not.
 Not measured yet: frame time in a real browser (headless Chrome renders WebGL in software). Open a
 case study with `npm run dev` and read the r3f-perf panel, or record a DevTools trace.
 
+## Kairo acting on the page (branch `kairo-agent`, December 2026)
+
+Kairo opens case studies (also at their results or their walk-through), goes to sections, starts the
+tour, switches to recruiter mode, copies the email or changes the colours when a visitor asks
+(`src/chat/commands.js`). No new dependencies, no new requests, nothing runs at load.
+
+| What                    | Before                  | After                                             |
+| ----------------------- | ----------------------- | ------------------------------------------------- |
+| Main chunk (first load) | 421.6 KB, 139.5 KB gzip | 426.7 KB, 141.3 KB gzip (commands + the handlers) |
+| Live model prompt       | résumé + site guide     | + the action list (about 150 tokens per question) |
+
 ## Still open
 
 - The mascot loop now writes ~9 SVG attributes a frame (see the table). If it still shows up, the options left change the motion: run it at 30 fps like the orb, or start it after the intro.

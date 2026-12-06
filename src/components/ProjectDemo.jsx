@@ -64,13 +64,24 @@ export default function ProjectDemo({ title, demo }) {
     return () => clearTimeout(t)
   }, [i, playing, inView, reduce, last])
 
+  // Kairo's chat can ask for the walk-through (Experiments.jsx): play it from the start. Under
+  // reduced motion it never plays by itself, so it just shows step 01.
+  useEffect(() => {
+    const onPlay = () => {
+      setI(0)
+      setPlaying(!reduce)
+    }
+    window.addEventListener('demo-play', onPlay)
+    return () => window.removeEventListener('demo-play', onPlay)
+  }, [reduce])
+
   const go = (n) => {
     setPlaying(false)
     setI(Math.max(0, Math.min(last, n)))
   }
 
   return (
-    <section ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
+    <section id="pd-demo" ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
       <h4 className="pd-label mono">How it works</h4>
 
       <ol className="demo-nodes" aria-hidden="true">

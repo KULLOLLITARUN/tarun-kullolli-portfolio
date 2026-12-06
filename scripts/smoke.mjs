@@ -138,9 +138,26 @@ try {
     check((await page.locator('.msg-note').count()) === 1, 'chat: says once that the answer is offline')
     await page.fill('#chat-input', 'Start the tour')
     await page.press('#chat-input', 'Enter')
+    await page.waitForSelector('.tour', { timeout: 8000 })
+    check(true, 'chat: asking Kairo to start the tour starts it')
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.tour', { state: 'detached' })
+    // A question about the tour (not a request) is answered, with the tour offered as a button.
+    await page.fill('#chat-input', 'Is there a tour?')
+    await page.press('#chat-input', 'Enter')
     await page.click('.msg-actions button:has-text("Start the tour")')
     await page.waitForSelector('.tour', { timeout: 8000 })
-    check(true, 'chat: "Start the tour" button starts the tour')
+    check(true, 'chat: the "Start the tour" button starts the tour')
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.tour', { state: 'detached' })
+    // Asked to open a case study, Kairo opens it (Groq mocked busy: the offline engine recognises it).
+    await page.fill('#chat-input', 'Open Archiva')
+    await page.press('#chat-input', 'Enter')
+    await page.waitForSelector('#project-detail', { timeout: 8000 })
+    check(
+      (await page.evaluate(() => location.hash)) === '#project/archiva',
+      'chat: "Open Archiva" opens the Archiva case study',
+    )
     await ctx.close()
   }
 

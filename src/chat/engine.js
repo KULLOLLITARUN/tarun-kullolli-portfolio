@@ -395,6 +395,9 @@ const INTENTS = [
   },
 ]
 
+// Shared with commands.js, which recognises requests to act on the page the same way.
+export { hasWord, hits, normalize, PROJECT_KEYS }
+
 export const GREETING = `Hi, I'm Kairo, ${first}'s resume assistant. Ask me about his experience, projects or skills.`
 export const STARTER_CHIPS = [
   'What does he do now?',

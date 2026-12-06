@@ -1449,6 +1449,17 @@ html.has-cursor textarea {
   gap: 64px var(--s-6);
   padding-bottom: var(--s-8);
 }
+/* Phones: 96px above and below every section left a quarter to a third of the screen empty between
+   sections (192-256px on a 844px-tall screen). Desktop keeps the larger spacing. */
+@media (max-width: 640px) {
+  .section {
+    padding-block: var(--s-8);
+  }
+  /* Room for the last card's glow. */
+  .holo-grid-list {
+    padding-bottom: var(--s-6);
+  }
+}
 /* Four projects: two by two, so none is left alone on a row. */
 @media (min-width: 760px) {
   .holo-grid-list {
@@ -1673,6 +1684,32 @@ html.has-cursor textarea {
   font-family: var(--mono);
   font-size: 7.5px;
 }
+/* Stage number, where the node's dot was. */
+.holo-node .holo-num {
+  fill: rgb(var(--glass-rgb));
+  font-size: 6.5px;
+  font-weight: 600;
+}
+/* Direction of flow, halfway along each link. */
+.holo-arrow {
+  fill: rgba(var(--ice), 0.8);
+}
+/* The retry path back (from the walk-through's data), in the walk-through's retry amber. */
+.holo-loop path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 3 2.5;
+  opacity: 0.85;
+}
+.holo-loop-arrow {
+  fill: var(--amber);
+}
+.holo-loop text {
+  fill: var(--amber);
+  font-family: var(--mono);
+  font-size: 7px;
+}
 /* Headline metric + trend */
 .holo-metric {
   display: flex;
@@ -1831,6 +1868,37 @@ html.has-cursor textarea {
   border: 1px solid rgba(var(--ice), 0.3);
   border-radius: var(--r-sm);
   box-shadow: 0 12px 40px var(--black-045);
+}
+/* The lit 3D slab (ShotStage.jsx) sits over the image, with a margin so a tilted slab isn't
+   clipped (BLEED in ShotStage.jsx). Once it has drawn, the image fades out underneath but stays
+   in place: it keeps the layout and the alt text. */
+.pd-shot-frame {
+  position: relative;
+}
+.pd-shot-stage {
+  position: absolute;
+  inset: -40px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+/* R3F's Canvas sets pointer-events: auto on its own wrapper. Off, so only the screenshot itself (not
+   the margin around it) makes the slab lean, and the canvas never catches clicks or text selection. */
+.pd-shot-stage * {
+  pointer-events: none !important;
+}
+.pd-shot.is-lit .pd-shot-stage {
+  opacity: 1;
+}
+/* The image's drop shadow moves to its frame, which keeps the image's size and corners. */
+.pd-shot.is-lit .pd-shot-frame {
+  border-radius: var(--r-sm);
+  box-shadow: 0 12px 40px var(--black-045);
+}
+.pd-shot.is-lit img {
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
 }
 .pd-shot figcaption {
   margin-top: var(--s-2);
@@ -2308,6 +2376,12 @@ html.has-cursor textarea {
   text-align: center;
   padding-bottom: var(--s-9);
 }
+/* Phones: the same tighter spacing as the other sections (see .section). */
+@media (max-width: 640px) {
+  .contact {
+    padding-bottom: var(--s-8);
+  }
+}
 .contact .kicker {
   margin-bottom: var(--s-5);
 }
@@ -2742,11 +2816,17 @@ html.has-cursor textarea {
   }
   .pr {
     /* Tight enough that the whole résumé fits on one A4 page. */
-    padding: 10mm 15mm;
+    padding: 8mm 15mm;
     color: var(--black);
     font-family: var(--font-print);
     font-size: 10pt;
-    line-height: 1.25;
+    line-height: 1.22;
+    /* No "fi"/"fl" ligatures: Chrome writes each as a separate piece of text in the PDF, and some
+       ATS parsers then drop the space before it ("94flagged", "tofind"). */
+    font-variant-ligatures: none;
+    font-feature-settings:
+      'liga' 0,
+      'clig' 0;
   }
   .pr a {
     color: var(--black);
@@ -2775,7 +2855,7 @@ html.has-cursor textarea {
     color: var(--c-666666);
   }
   .pr section {
-    margin-top: 8pt;
+    margin-top: 7pt;
   }
   .pr h2 {
     margin-bottom: 4pt;
@@ -2795,7 +2875,7 @@ html.has-cursor textarea {
     margin-top: 1pt;
   }
   .pr-entry + .pr-entry {
-    margin-top: 5pt;
+    margin-top: 4pt;
   }
   .pr-entry,
   .pr li {
@@ -2814,6 +2894,14 @@ html.has-cursor textarea {
   }
   .pr-date a {
     text-decoration: underline;
+  }
+  /* The company, on its own line under the job title. */
+  .pr-org {
+    font-style: italic;
+  }
+  /* A project's links, written out under its title. */
+  .pr-links {
+    font-size: 9pt;
   }
 }
 
@@ -3198,12 +3286,12 @@ html.has-cursor textarea {
     background var(--t-med),
     transform var(--t-med) var(--ease);
 }
-.demo-nodes li .mono {
-  opacity: 0.6;
-}
+/* Completed steps: a faint glass fill, so they read apart from upcoming steps (outline only) and from
+   the active amber step. The step numbers are full strength: small text needs 4.5:1. */
 .demo-nodes li.done {
   color: var(--text-2);
-  border-color: rgba(var(--ice), 0.4);
+  border-color: rgba(var(--ice), 0.5);
+  background: rgba(var(--ice), 0.14);
 }
 .demo-nodes li.now {
   color: var(--on-amber);
@@ -3212,23 +3300,21 @@ html.has-cursor textarea {
   transform: translateY(-2px);
   box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
 }
-.demo-chip {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 1;
-  width: max-content;
-  max-width: 220px;
-  padding: 3px var(--s-2);
+/* A step's side label (a branch outcome or a retry), a tag at the end of its step line. */
+.demo-tag {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.4;
+  padding: 1px var(--s-2);
   border: 1px solid var(--amber);
   border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: var(--fs-xs);
   font-style: normal;
   color: var(--amber);
-  animation: demo-chip-in 300ms var(--ease) both;
+  animation: demo-tag-in 300ms var(--ease) both;
 }
-@keyframes demo-chip-in {
+@keyframes demo-tag-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
@@ -3250,9 +3336,22 @@ html.has-cursor textarea {
   transition: transform 700ms var(--ease);
 }
 .demo-line {
-  min-height: 3.4em;
   margin: 0 0 var(--s-3);
   line-height: 1.6;
+}
+/* As tall as the longest step at this width: every step's line sits, invisible, in the same grid
+   cell (ProjectDemo.jsx), so the buttons below stay put from step to step. */
+.demo-say {
+  display: grid;
+}
+.demo-say > .demo-line {
+  grid-area: 1 / 1;
+}
+.demo-sizer {
+  visibility: hidden;
+}
+.demo-sizer .demo-tag {
+  animation: none;
 }
 .demo-controls {
   display: flex;
@@ -3274,14 +3373,11 @@ html.has-cursor textarea {
   .pd-demo {
     padding: var(--s-3);
   }
-  .demo-line {
-    min-height: 6.4em;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-nodes li,
   .demo-track span,
-  .demo-chip {
+  .demo-tag {
     transition: none;
     animation: none;
   }

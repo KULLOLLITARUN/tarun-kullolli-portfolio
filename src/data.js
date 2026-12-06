@@ -15,11 +15,13 @@ export const profile = {
     'and ships them inside real products.',
   email: 'kullollitarun@gmail.com',
   phone: '+91 8897083343',
+  location: 'Bangalore, India',
   links: {
     linkedin: 'https://www.linkedin.com/in/tarun-kullolli-b31615282/',
     github: 'https://github.com/KULLOLLITARUN',
   },
   resume: '/resume.pdf', // file lives in /public
+  resumeWord: '/resume.docx', // the same résumé as a Word file, for job portals that ask for Word
 }
 
 // PROJECTS — real projects only; every fact comes from the project's own README.

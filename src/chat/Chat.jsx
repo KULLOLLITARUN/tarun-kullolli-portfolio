@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import KairoOrb from '../components/KairoOrb.jsx'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
+import { asAction, asksToAct, check, describe, detect, DO_TAG, readTag } from './commands.js'
 import { faceState, noteAnswer } from './faceState.js'
 import { createLiveGate } from './liveGate.js'
 
@@ -17,6 +18,9 @@ const liveGate = createLiveGate()
 const THINKING = 'Kairo is thinking…'
 const STILL_THINKING = 'Still thinking, one moment…'
 const OFFLINE_NOTE = 'The live assistant is busy right now, so this answer comes straight from his résumé.'
+const ACT_DELAY_MS = 500 // Kairo says what it is doing, then the page moves
+// Run one of Kairo's page commands (App.jsx, Experiments.jsx and ProjectDemo.jsx listen).
+const run = (command) => window.dispatchEvent(new CustomEvent('kairo-do', { detail: command }))
 
 // Live answer from Groq via /api/chat, streamed: onText gets the text so far as it arrives.
 // Resolves to the full text, or null if nothing arrived so the offline engine takes over.
@@ -69,7 +73,11 @@ function Message({ m }) {
         {m.actions && m.shown === undefined && (
           <p className="msg-actions">
             {m.actions.map((a) =>
-              a.event ? (
+              a.command ? (
+                <button key={a.label} type="button" onClick={() => run(a.command)}>
+                  {a.label} <span aria-hidden="true">→</span>
+                </button>
+              ) : a.event ? (
                 <button key={a.label} type="button" onClick={() => window.dispatchEvent(new Event(a.event))}>
                   {a.label} <span aria-hidden="true">→</span>
                 </button>
@@ -161,6 +169,10 @@ export default function Chat({ visible }) {
       content: m.text,
     }))
     const offline = answer(q)
+    // Kairo acts on the page only when the visitor's own words ask it to (commands.js).
+    const asked = asksToAct(q)
+    const offlineCommand = asked ? check(detect(q)) : null
+    const offlineText = offlineCommand ? describe(offlineCommand) : offline.text
     const started = Date.now()
     const id = nextId++
     let streamed = '' // live text received so far
@@ -168,11 +180,15 @@ export default function Chat({ visible }) {
     let ended = false
     let typing = false
 
-    // The text to type out right now. The off-topic tag and markdown bold are never shown.
+    // The live model's command tag ([do:…], checked against the list), if it sent one.
+    const tagged = () => (live ? check(readTag(streamed).command) : null)
+    // The text to type out right now. The command and off-topic tags and markdown bold are never shown.
     const target = () => {
-      if (!live) return offline.text
-      const t = streamed.replace(OFF_TOPIC, '').replace(/\*\*/g, '')
-      return ended ? t.trim() || OFF_TOPIC_REPLY : t.trimStart().replace(/\*$/, '')
+      if (!live) return offlineText
+      const t = streamed.replace(DO_TAG, '').replace(OFF_TOPIC, '').replace(/\*\*/g, '')
+      if (!ended) return t.trimStart().replace(/\*$/, '')
+      const c = tagged()
+      return t.trim() || (c ? describe(c) : OFF_TOPIC_REPLY)
     }
 
     // Type the answer out while the face "speaks", keeping pace with the stream;
@@ -206,13 +222,26 @@ export default function Chat({ visible }) {
             if (!ended || i < full.length) return later(step, 16)
             const note = !live && !noted.current ? OFFLINE_NOTE : undefined
             if (note) noted.current = true
+            // The command: the live model's tag, else what the offline engine recognised. It runs
+            // only if the visitor asked for an action; a tag without that is offered as a button.
+            const command = tagged() || offlineCommand
+            let actions = offline.actions
+            if (command) {
+              const button = asAction(command)
+              const same = (a) => a.label === button.label
+              // Done already: no button for it. Not asked for: offer it, once.
+              if (asked) actions = actions?.filter((a) => !same(a))
+              else if (!actions?.some(same)) actions = [...(actions || []), button]
+              if (!actions?.length) actions = undefined
+            }
             setMessages((ms) =>
-              ms.map((m) => (m.id === id ? { ...m, text: full, actions: offline.actions, note, shown: undefined } : m)),
+              ms.map((m) => (m.id === id ? { ...m, text: full, actions, note, shown: undefined } : m)),
             )
             faceState.talking = false
             setBusy(false)
             setChips(offline.followUps || [])
             setAnnounce(full)
+            if (command && asked) later(() => run(command), ACT_DELAY_MS)
           }
           step()
         },
@@ -223,8 +252,10 @@ export default function Chat({ visible }) {
     const result = await askLive(history, (text) => {
       orbController.bump(Math.min(1, 0.35 + (text.length - streamed.length) / 60)) // a chunk arrived
       streamed = text
-      // Wait for enough text to know whether it starts with the off-topic tag.
-      if (text.trimStart().length >= 12) startTyping()
+      // Wait for enough text to know whether it starts with a tag ([off-topic] or [do:…]), and for
+      // a tag to end, so no part of one is ever typed out.
+      const s = text.trimStart()
+      if (s.startsWith('[') ? s.includes(']') : s.length >= 12) startTyping()
     })
     live = result !== null
     if (live) streamed = result

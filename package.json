@@ -20,6 +20,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "animejs": "^5.0.0",
@@ -40,8 +41,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "leva": "^0.10.1",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
+    "r3f-perf": "^7.2.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }

@@ -38,6 +38,9 @@ export default function RecruiterView({ onCopyEmail }) {
           <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
             Download resume
           </a>
+          <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+            Word (.docx)
+          </a>
         </div>
       </header>
       <ContactLinks onCopyEmail={onCopyEmail} />

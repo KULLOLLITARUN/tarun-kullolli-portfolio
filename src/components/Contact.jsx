@@ -126,6 +126,7 @@ export function ContactLinks({ onCopyEmail }) {
   const { links } = profile
   return (
     <ul className="contact-links">
+      {profile.location && <li className="contact-location">{profile.location}</li>}
       <li>
         <a href={`mailto:${profile.email}`}>{profile.email}</a>
         <button type="button" className="chip" onClick={onCopyEmail}>
@@ -160,6 +161,9 @@ export default function Contact({ onCopyEmail }) {
       <div className="contact-row">
         <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Download resume
+        </a>
+        <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+          Word (.docx)
         </a>
         <a className="btn" href={`mailto:${profile.email}`}>
           Email me

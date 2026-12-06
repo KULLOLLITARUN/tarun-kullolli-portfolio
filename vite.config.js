@@ -1,6 +1,17 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { abortOnClose, chatInfo, handleChat, sendChat } from './server/chatCore.js'
+import { structuredDataJson } from './server/structuredData.js'
+
+// Adds the schema.org ProfilePage (server/structuredData.js, from data.js) to index.html.
+function structuredDataTag() {
+  return {
+    name: 'structured-data',
+    transformIndexHtml: () => [
+      { tag: 'script', attrs: { type: 'application/ld+json' }, children: structuredDataJson(), injectTo: 'head' },
+    ],
+  }
+}
 
 // Serves /api/chat during `npm run dev` / `npm run preview`, mirroring the
 // Vercel function in api/.
@@ -48,5 +59,5 @@ function localApi(env) {
 export default defineConfig(({ mode }) => {
   // Load ALL vars from .env files (no VITE_ prefix), so API keys stay server-only.
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
-  return { plugins: [react(), localApi(env)] }
+  return { plugins: [react(), localApi(env), structuredDataTag()] }
 })

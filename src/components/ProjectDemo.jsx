@@ -3,6 +3,28 @@ import { useReducedMotion } from '../hooks.js'
 
 const STEP_MS = 2400
 const END_HOLD_MS = 3200
+const pad = (n) => String(n).padStart(2, '0')
+
+// A step's side label: a branch outcome, or where a retry goes back to.
+const sideLabel = (s) => s.branch || (s.loop && `↺ retry from ${s.loop}`)
+
+// A step's words: its number, stage, line and side label.
+function StepText({ n, total, step, label }) {
+  return (
+    <>
+      <span className="mono amber">
+        {pad(n)}/{pad(total)}
+      </span>{' '}
+      <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
+      {label && (
+        <>
+          {' '}
+          <em className="demo-tag">{label}</em>
+        </>
+      )}
+    </>
+  )
+}
 
 // A short, looping walk through how a project works, from data.js `demo`:
 //   steps: [{ stage, line, branch?, loop? }]  (stages appear in order; `branch` is a side outcome,
@@ -24,6 +46,9 @@ export default function ProjectDemo({ title, demo }) {
   }, [reduce])
   const step = steps[i]
   const now = stages.indexOf(step.stage)
+  // The side label is shown in the step line, so it reads with its step wherever the chips wrap,
+  // and is announced with it.
+  const label = sideLabel(step)
 
   useEffect(() => {
     const el = root.current
@@ -39,21 +64,30 @@ export default function ProjectDemo({ title, demo }) {
     return () => clearTimeout(t)
   }, [i, playing, inView, reduce, last])
 
+  // Kairo's chat can ask for the walk-through (Experiments.jsx): play it from the start. Under
+  // reduced motion it never plays by itself, so it just shows step 01.
+  useEffect(() => {
+    const onPlay = () => {
+      setI(0)
+      setPlaying(!reduce)
+    }
+    window.addEventListener('demo-play', onPlay)
+    return () => window.removeEventListener('demo-play', onPlay)
+  }, [reduce])
+
   const go = (n) => {
     setPlaying(false)
     setI(Math.max(0, Math.min(last, n)))
   }
 
   return (
-    <section ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
+    <section id="pd-demo" ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
       <h4 className="pd-label mono">How it works</h4>
 
       <ol className="demo-nodes" aria-hidden="true">
         {stages.map((s, k) => (
           <li key={s} className={k < now ? 'done' : k === now ? 'now' : ''}>
             <span className="mono">{String(k + 1).padStart(2, '0')}</span> {s}
-            {k === now && step.branch && <em className="demo-chip demo-branch">{step.branch}</em>}
-            {k === now && step.loop && <em className="demo-chip demo-loop">↺ retry from {step.loop}</em>}
           </li>
         ))}
       </ol>
@@ -61,12 +95,19 @@ export default function ProjectDemo({ title, demo }) {
         <span style={{ transform: `scaleX(${now / Math.max(1, stages.length - 1)})` }} />
       </div>
 
-      <p className="demo-line" aria-live={playing ? 'off' : 'polite'}>
-        <span className="mono amber">
-          {String(i + 1).padStart(2, '0')}/{String(steps.length).padStart(2, '0')}
-        </span>{' '}
-        <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
-      </p>
+      {/* Every step's words are also laid out, invisible, in the same grid cell, so the box is as
+          tall as the longest step at this width and the buttons below never move between steps. */}
+      <div className="demo-say">
+        <p className="demo-line" aria-live={playing ? 'off' : 'polite'}>
+          {/* Keyed by step so the side label fades in again each time. */}
+          <StepText key={i} n={i + 1} total={steps.length} step={step} label={label} />
+        </p>
+        {steps.map((s, k) => (
+          <p key={s.stage + s.line} className="demo-line demo-sizer" aria-hidden="true">
+            <StepText n={k + 1} total={steps.length} step={s} label={sideLabel(s)} />
+          </p>
+        ))}
+      </div>
 
       <div className="demo-controls">
         <button type="button" className="chip" onClick={() => go(i - 1)} disabled={i === 0}>

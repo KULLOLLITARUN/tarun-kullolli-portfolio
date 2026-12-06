@@ -1832,6 +1832,44 @@ html.has-cursor textarea {
   border-radius: var(--r-sm);
   box-shadow: 0 12px 40px var(--black-045);
 }
+/* The lit 3D slab (ShotStage.jsx) sits over the image, with a margin so a tilted slab isn't
+   clipped (BLEED in ShotStage.jsx). Once it has drawn, the image fades out underneath but stays
+   in place: it keeps the layout, the alt text and the click that opens it full size. */
+.pd-shot-frame {
+  position: relative;
+}
+/* The link sits above the slab's canvas: its image is invisible once the slab is drawn, so the slab
+   shows through, and the keyboard focus ring is drawn on top instead of under the canvas. */
+.pd-shot-frame > a {
+  position: relative;
+  z-index: 2;
+  display: block;
+  border-radius: var(--r-sm);
+}
+.pd-shot-stage {
+  position: absolute;
+  inset: -40px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+/* R3F's Canvas sets pointer-events: auto on its own wrapper; clicks must reach the image link underneath. */
+.pd-shot-stage * {
+  pointer-events: none !important;
+}
+.pd-shot.is-lit .pd-shot-stage {
+  opacity: 1;
+}
+/* The image's drop shadow moves to its frame, which keeps the image's size and corners. */
+.pd-shot.is-lit .pd-shot-frame {
+  border-radius: var(--r-sm);
+  box-shadow: 0 12px 40px var(--black-045);
+}
+.pd-shot.is-lit img {
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
 .pd-shot figcaption {
   margin-top: var(--s-2);
   font-size: var(--fs-xs);

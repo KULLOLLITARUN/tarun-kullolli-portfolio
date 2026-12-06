@@ -90,6 +90,29 @@ the mascot write cache and the site review changes), "after" is `main` at `2285e
   software WebGL, not something this work added. It is why desktop scores 90-93 while mobile, which
   skips the scene, scores 95-97. The live site measured 97 (mobile) and 90 (desktop) on 2026-12-05.
 
+## Case-study screenshot slab (branch `ui-experiments`, December 2026)
+
+The case study's screenshot drawn as a lit 3D slab (`ShotStage.jsx`: drei `RoundedBox`, `Image`, and
+`Environment` with `Lightformer` panels instead of an HDRI file). Desktop screens (at least 900px wide)
+with WebGL only, loaded when a case study opens. The first load grows only by the `Shot` wrapper and
+the three.js chunk split below.
+
+| What                              | Before (main `7eb11e0`)                       | After                                                                          |
+| --------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| Main chunk (first load)           | 420.4 KB, 139.1 KB gzip                       | 421.4 KB, 139.5 KB gzip (the `Shot` wrapper)                                   |
+| three.js + R3F                    | inside the ParticleScene chunk: 255.1 KB gzip | a shared chunk (243.6 KB gzip) + ParticleScene 13.0 KB gzip: 256.6 KB together |
+| Desktop first load, all JS        | 410.5 KB (gzip -9 of the deployed files)      | 412.7 KB (+2.1 KB: the main chunk and the split above)                         |
+| New, only when a case study opens | none                                          | ShotStage 22.9 KB gzip                                                         |
+| Dev tools (leva, r3f-perf)        | none                                          | not in the production build (behind `import.meta.env.DEV`)                     |
+| Frames                            | none                                          | on demand: drawn only during the entrance and while the slab leans             |
+
+The lean's damping is a copy of maath's `easing.damp` inside `ShotStage.jsx`. Importing maath made the
+bundler put a shared chunk (3.4 KB gzip) that the Glow chunk also imported, so every desktop visit
+downloaded it, case study or not.
+
+Not measured yet: frame time in a real browser (headless Chrome renders WebGL in software). Open a
+case study with `npm run dev` and read the r3f-perf panel, or record a DevTools trace.
+
 ## Still open
 
 - The mascot loop now writes ~9 SVG attributes a frame (see the table). If it still shows up, the options left change the motion: run it at 30 fps like the orb, or start it after the intro.

@@ -1,7 +1,59 @@
-import { useEffect, useRef } from 'react'
-import { scrollToId } from '../hooks.js'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { scrollToId, useReducedMotion } from '../hooks.js'
 import { StackFlow, projectLinks } from './Holo.jsx'
 import ProjectDemo from './ProjectDemo.jsx'
+
+// The screenshot as a lit 3D slab (ShotStage.jsx): desktop screens with WebGL only, loaded when a
+// case study opens. Everywhere else the plain image below is all there is.
+const ShotStage = lazy(() => import('./ShotStage.jsx'))
+const STAGE_QUERY = '(min-width: 900px)'
+const hasWebGL = () => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+}
+function useStageable() {
+  const [ok, setOk] = useState(() => window.matchMedia(STAGE_QUERY).matches && hasWebGL())
+  useEffect(() => {
+    const mq = window.matchMedia(STAGE_QUERY)
+    const on = () => setOk(mq.matches && hasWebGL())
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return ok
+}
+
+// One screenshot; the real <img> (alt text, click to open full size) stays in the page and only
+// fades out once the 3D slab has drawn over it.
+function Shot({ shot: s, stage }) {
+  const link = useRef(null)
+  const reduce = useReducedMotion()
+  const [lit, setLit] = useState(false)
+  const ready = useCallback(() => setLit(true), [])
+  // The window can shrink below 900px with the case study open, which removes the slab: show the
+  // image again, and wait for a new slab to draw before hiding it if the window grows back.
+  if (!stage && lit) setLit(false)
+  const shown = stage && lit
+  return (
+    <figure className={`pd-shot${stage ? ' has-stage' : ''}${shown ? ' is-lit' : ''}`}>
+      <div className="pd-shot-frame">
+        {/* Opens full size in a new tab (on phones the inline image is small). Once the slab is
+            drawn it can tilt, so the custom cursor's flat box (Cursor.jsx) is turned off for it. */}
+        <a ref={link} href={s.src} target="_blank" rel="noreferrer" data-cursor-plain={shown || undefined}>
+          <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
+        </a>
+        {stage && (
+          <Suspense fallback={null}>
+            <ShotStage src={s.src} radius={6} hostRef={link} reduce={reduce} onReady={ready} />
+          </Suspense>
+        )}
+      </div>
+      {s.caption && <figcaption>{s.caption}</figcaption>}
+    </figure>
+  )
+}
 
 function Section({ label, children, className = '' }) {
   return (
@@ -36,6 +88,7 @@ export default function ProjectDetail({ project: e, index, onClose }) {
   const m = e.metric
   const results = e.results?.length ? e.results : [e.result].filter(Boolean)
   const meta = [e.year, e.role].filter(Boolean)
+  const stage = useStageable()
 
   // Bring the card into view and move focus to its title (for keyboard and screen readers).
   useEffect(() => {
@@ -75,13 +128,7 @@ export default function ProjectDetail({ project: e, index, onClose }) {
       </header>
 
       {e.shots?.map((s) => (
-        <figure key={s.src} className="pd-shot">
-          {/* Opens full size in a new tab (on phones the inline image is small). */}
-          <a href={s.src} target="_blank" rel="noreferrer">
-            <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
-          </a>
-          {s.caption && <figcaption>{s.caption}</figcaption>}
-        </figure>
+        <Shot key={s.src} shot={s} stage={stage} />
       ))}
 
       {e.demo && <ProjectDemo title={e.title} demo={e.demo} />}

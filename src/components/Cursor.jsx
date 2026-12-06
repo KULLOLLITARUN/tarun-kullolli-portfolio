@@ -63,7 +63,10 @@ export default function Cursor() {
         return
       }
       show(true)
-      const next = el?.closest(INTERACTIVE) || null
+      // [data-cursor-plain] opts an element out of the box: it stays clickable, but the cursor keeps
+      // its idle look (the case-study screenshot drawn as a tilting 3D slab, where a flat box wouldn't line up).
+      let next = el?.closest(INTERACTIVE) || null
+      if (next?.closest('[data-cursor-plain]')) next = null
       if (next !== target) {
         target = next
         box.current?.classList.toggle('is-locked', !!target)

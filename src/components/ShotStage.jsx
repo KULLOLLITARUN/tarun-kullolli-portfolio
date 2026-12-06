@@ -177,6 +177,12 @@ export default function ShotStage({ src, radius, hostRef, reduce, onReady }) {
     <div className="pd-shot-stage" aria-hidden="true">
       <Canvas
         frameloop="demand"
+        // By default the canvas re-measures its page position on every scroll, and each new
+        // measurement draws a frame (Firefox ~24 per 720px of scrolling). That position is only
+        // for R3F's own pointer events, which this canvas doesn't use; resizes still apply.
+        // offsetSize: measure the layout size, not the transformed one. The case-study card opens
+        // scaled to 0.985 (pd-in in styles.css); a size read then would stick, too small.
+        resize={{ scroll: false, offsetSize: true }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
         onCreated={(state) => {

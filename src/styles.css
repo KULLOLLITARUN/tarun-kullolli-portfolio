@@ -3236,12 +3236,12 @@ html.has-cursor textarea {
     background var(--t-med),
     transform var(--t-med) var(--ease);
 }
-.demo-nodes li .mono {
-  opacity: 0.6;
-}
+/* Completed steps: a faint glass fill, so they read apart from upcoming steps (outline only) and from
+   the active amber step. The step numbers are full strength: small text needs 4.5:1. */
 .demo-nodes li.done {
   color: var(--text-2);
-  border-color: rgba(var(--ice), 0.4);
+  border-color: rgba(var(--ice), 0.5);
+  background: rgba(var(--ice), 0.14);
 }
 .demo-nodes li.now {
   color: var(--on-amber);
@@ -3250,23 +3250,21 @@ html.has-cursor textarea {
   transform: translateY(-2px);
   box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
 }
-.demo-chip {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 1;
-  width: max-content;
-  max-width: 220px;
-  padding: 3px var(--s-2);
+/* A step's side label (a branch outcome or a retry), a tag at the end of its step line. */
+.demo-tag {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.4;
+  padding: 1px var(--s-2);
   border: 1px solid var(--amber);
   border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: var(--fs-xs);
   font-style: normal;
   color: var(--amber);
-  animation: demo-chip-in 300ms var(--ease) both;
+  animation: demo-tag-in 300ms var(--ease) both;
 }
-@keyframes demo-chip-in {
+@keyframes demo-tag-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
@@ -3319,7 +3317,7 @@ html.has-cursor textarea {
 @media (prefers-reduced-motion: reduce) {
   .demo-nodes li,
   .demo-track span,
-  .demo-chip {
+  .demo-tag {
     transition: none;
     animation: none;
   }

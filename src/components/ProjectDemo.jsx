@@ -24,6 +24,9 @@ export default function ProjectDemo({ title, demo }) {
   }, [reduce])
   const step = steps[i]
   const now = stages.indexOf(step.stage)
+  // A step's side label: a branch outcome, or where a retry goes back to. It is shown in the step
+  // line, so it reads with its step wherever the chips wrap, and is announced with it.
+  const label = step.branch || (step.loop && `↺ retry from ${step.loop}`)
 
   useEffect(() => {
     const el = root.current
@@ -52,8 +55,6 @@ export default function ProjectDemo({ title, demo }) {
         {stages.map((s, k) => (
           <li key={s} className={k < now ? 'done' : k === now ? 'now' : ''}>
             <span className="mono">{String(k + 1).padStart(2, '0')}</span> {s}
-            {k === now && step.branch && <em className="demo-chip demo-branch">{step.branch}</em>}
-            {k === now && step.loop && <em className="demo-chip demo-loop">↺ retry from {step.loop}</em>}
           </li>
         ))}
       </ol>
@@ -66,6 +67,15 @@ export default function ProjectDemo({ title, demo }) {
           {String(i + 1).padStart(2, '0')}/{String(steps.length).padStart(2, '0')}
         </span>{' '}
         <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
+        {/* Keyed by step so it fades in again each time. */}
+        {label && (
+          <>
+            {' '}
+            <em key={i} className="demo-tag">
+              {label}
+            </em>
+          </>
+        )}
       </p>
 
       <div className="demo-controls">

@@ -11,3 +11,6 @@ dist
 
 # Hallmark design-gate output
 .hallmark/
+
+# LinkedIn banner sources and renders (personal, not part of the site)
+docs/linkedin/

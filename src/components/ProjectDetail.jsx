@@ -25,10 +25,10 @@ function useStageable() {
   return ok
 }
 
-// One screenshot; the real <img> (alt text, click to open full size) stays in the page and only
-// fades out once the 3D slab has drawn over it.
+// One screenshot; the real <img> (alt text, layout) stays in the page and only fades out once the
+// 3D slab has drawn over it.
 function Shot({ shot: s, stage }) {
-  const link = useRef(null)
+  const frame = useRef(null)
   const reduce = useReducedMotion()
   const [lit, setLit] = useState(false)
   const ready = useCallback(() => setLit(true), [])
@@ -38,15 +38,11 @@ function Shot({ shot: s, stage }) {
   const shown = stage && lit
   return (
     <figure className={`pd-shot${stage ? ' has-stage' : ''}${shown ? ' is-lit' : ''}`}>
-      <div className="pd-shot-frame">
-        {/* Opens full size in a new tab (on phones the inline image is small). Once the slab is
-            drawn it can tilt, so the custom cursor's flat box (Cursor.jsx) is turned off for it. */}
-        <a ref={link} href={s.src} target="_blank" rel="noreferrer" data-cursor-plain={shown || undefined}>
-          <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
-        </a>
+      <div ref={frame} className="pd-shot-frame">
+        <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
         {stage && (
           <Suspense fallback={null}>
-            <ShotStage src={s.src} radius={6} hostRef={link} reduce={reduce} onReady={ready} />
+            <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} />
           </Suspense>
         )}
       </div>

@@ -1834,17 +1834,9 @@ html.has-cursor textarea {
 }
 /* The lit 3D slab (ShotStage.jsx) sits over the image, with a margin so a tilted slab isn't
    clipped (BLEED in ShotStage.jsx). Once it has drawn, the image fades out underneath but stays
-   in place: it keeps the layout, the alt text and the click that opens it full size. */
+   in place: it keeps the layout and the alt text. */
 .pd-shot-frame {
   position: relative;
-}
-/* The link sits above the slab's canvas: its image is invisible once the slab is drawn, so the slab
-   shows through, and the keyboard focus ring is drawn on top instead of under the canvas. */
-.pd-shot-frame > a {
-  position: relative;
-  z-index: 2;
-  display: block;
-  border-radius: var(--r-sm);
 }
 .pd-shot-stage {
   position: absolute;
@@ -1854,7 +1846,8 @@ html.has-cursor textarea {
   opacity: 0;
   transition: opacity 300ms var(--ease);
 }
-/* R3F's Canvas sets pointer-events: auto on its own wrapper; clicks must reach the image link underneath. */
+/* R3F's Canvas sets pointer-events: auto on its own wrapper. Off, so only the screenshot itself (not
+   the margin around it) makes the slab lean, and the canvas never catches clicks or text selection. */
 .pd-shot-stage * {
   pointer-events: none !important;
 }

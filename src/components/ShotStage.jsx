@@ -5,9 +5,9 @@ import * as THREE from 'three'
 import { themeState } from '../theme.js'
 
 // The case study's screenshot as a thin, lit glass slab (desktop only, loaded on demand by
-// ProjectDetail.jsx). The real <img> stays in the page underneath for screen readers, search
-// engines and the click that opens it full size; this canvas is decoration (aria-hidden, no
-// pointer events). It enters tilted back and settles flat, then leans toward the pointer.
+// ProjectDetail.jsx). The real <img> stays in the page underneath for screen readers and search
+// engines; this canvas is decoration (aria-hidden, no pointer events). It enters tilted back and
+// settles flat, then the edge under the pointer presses away.
 // Rendering is on demand: frames are drawn only while something moves.
 
 // Tunable values (leva sliders in development, see ShotTuner.jsx).

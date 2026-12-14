@@ -67,15 +67,125 @@ function spray(btn) {
   flight.onfinish = () => ship.remove()
 }
 
+// Arrival: the rocket is built from particles. Dots sampled from the icon's own pixels drift in from
+// around the button and settle into the rocket's shape, then the real icon takes over.
+function assemble(btn, onDone) {
+  const svg = btn && btn.querySelector('.rocket-icon')
+  if (!svg) {
+    onDone()
+    return () => {}
+  }
+  let raf = 0
+  let canvas = null
+  let dead = false
+  const img = new Image()
+  img.onload = () => {
+    if (dead) return
+    try {
+      const w = Math.round(svg.getAttribute('width')),
+        h = Math.round(svg.getAttribute('height'))
+      const off = document.createElement('canvas')
+      off.width = w
+      off.height = h
+      const octx = off.getContext('2d', { willReadFrequently: true })
+      octx.drawImage(img, 0, 0, w, h)
+      const px = octx.getImageData(0, 0, w, h).data
+      const pts = []
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4
+          if (px[i + 3] > 140) pts.push({ x, y, c: `rgb(${px[i]},${px[i + 1]},${px[i + 2]})` })
+        }
+      // Where the icon will sit once the button has finished sliding in.
+      const r = btn.getBoundingClientRect()
+      const lift = new DOMMatrix(getComputedStyle(btn).transform).m42
+      const cx = r.left + r.width / 2,
+        cy = r.top + r.height / 2 - lift
+      const S = 300,
+        dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas = document.createElement('canvas')
+      canvas.width = canvas.height = S * dpr
+      canvas.setAttribute('aria-hidden', 'true')
+      canvas.style.cssText = `position:fixed;left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px;pointer-events:none;z-index:41`
+      document.body.appendChild(canvas)
+      const ctx = canvas.getContext('2d')
+      ctx.scale(dpr, dpr)
+      const parts = pts.map((p) => {
+        const a = Math.random() * Math.PI * 2,
+          d = 50 + Math.random() * 90
+        return {
+          tx: S / 2 + p.x - w / 2,
+          ty: S / 2 + p.y - h / 2,
+          sx: S / 2 + Math.cos(a) * d,
+          sy: S / 2 + Math.sin(a) * d * 0.8 + 20,
+          delay: Math.random() * 350,
+          c: p.c,
+        }
+      })
+      const DUR = 700,
+        t0 = performance.now()
+      const frame = (now) => {
+        const t = now - t0
+        ctx.clearRect(0, 0, S, S)
+        let done = true
+        for (const q of parts) {
+          const k = Math.min(Math.max((t - q.delay) / DUR, 0), 1)
+          if (k < 1) done = false
+          const e = 1 - Math.pow(1 - k, 3)
+          ctx.globalAlpha = Math.min(1, k * 4)
+          ctx.fillStyle = q.c
+          ctx.fillRect(q.sx + (q.tx - q.sx) * e - 0.6, q.sy + (q.ty - q.sy) * e - 0.6, 1.4, 1.4)
+        }
+        if (!done) raf = requestAnimationFrame(frame)
+        else {
+          onDone() // real icon fades in underneath the settled dots
+          const c = canvas
+          c.style.transition = 'opacity 220ms ease'
+          c.style.opacity = '0'
+          setTimeout(() => c.remove(), 260)
+        }
+      }
+      raf = requestAnimationFrame(frame)
+    } catch {
+      onDone()
+    }
+  }
+  img.onerror = onDone
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  return () => {
+    dead = true
+    cancelAnimationFrame(raf)
+    if (canvas) canvas.remove()
+  }
+}
+
 // A small rocket that appears only while the Contact section is on screen and flies you back up.
 function RocketTop() {
   const [show, setShow] = useState(false)
   const [launch, setLaunch] = useState(false)
+  const [forming, setForming] = useState(false)
+  const btnRef = useRef(null)
   const launchTimer = useRef(null)
+  // Each time the rocket arrives (not on launch), build it from particles.
+  useEffect(() => {
+    if (!show || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const stop = assemble(btnRef.current, () => setForming(false))
+    return () => {
+      stop()
+      setForming(false)
+    }
+  }, [show])
   useEffect(() => {
     const el = document.getElementById('contact')
     if (!el || !('IntersectionObserver' in window)) return undefined
-    const io = new IntersectionObserver(([e]) => setShow(e.isIntersecting), { threshold: 0.35 })
+    const io = new IntersectionObserver(
+      ([e]) => {
+        // Hide the real icon in the same render that shows the button, so it never flashes.
+        if (e.isIntersecting && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setForming(true)
+        setShow(e.isIntersecting)
+      },
+      { threshold: 0.35 },
+    )
     io.observe(el)
     return () => {
       io.disconnect()
@@ -85,7 +195,8 @@ function RocketTop() {
   return createPortal(
     <button
       type="button"
-      className={`rocket-top${show ? ' is-on' : ''}${launch ? ' is-launch' : ''}`}
+      ref={btnRef}
+      className={`rocket-top${show ? ' is-on' : ''}${launch ? ' is-launch' : ''}${forming ? ' is-forming' : ''}`}
       data-cursor="launch"
       onClick={(e) => {
         if (launch) return // already launching: no second rocket

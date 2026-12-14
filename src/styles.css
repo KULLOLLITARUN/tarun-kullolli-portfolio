@@ -3530,6 +3530,12 @@ body::before {
 }
 .rocket-icon {
   overflow: visible;
+  transition: opacity 220ms ease;
+}
+/* While particles are assembling the rocket, the real icon waits. */
+.rocket-top.is-forming .rocket-icon {
+  opacity: 0;
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .js .rocket-top {

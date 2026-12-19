@@ -813,6 +813,12 @@ html.has-cursor textarea {
   align-items: flex-start;
 }
 
+/* Plain-HTML copy of the content for crawlers that skip JS (server/staticContent.js). Hidden once JS
+   is on; React replaces it on mount anyway. */
+.js .static-content {
+  display: none;
+}
+
 /* Elements start hidden only when the anime.js intro will run. */
 .js .intro .hud,
 .js .intro .hero-role .char,

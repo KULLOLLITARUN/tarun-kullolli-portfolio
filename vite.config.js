@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { abortOnClose, chatInfo, handleChat, sendChat } from './server/chatCore.js'
+import { staticContentHtml } from './server/staticContent.js'
 import { structuredDataJson } from './server/structuredData.js'
 
 // Adds the schema.org ProfilePage (server/structuredData.js, from data.js) to index.html.
@@ -10,6 +11,16 @@ function structuredDataTag() {
     transformIndexHtml: () => [
       { tag: 'script', attrs: { type: 'application/ld+json' }, children: structuredDataJson(), injectTo: 'head' },
     ],
+  }
+}
+
+// Puts a plain-HTML copy of the content (server/staticContent.js) inside <div id="root"> so crawlers
+// that do not run JavaScript still see the page. React replaces it on load.
+function staticContentTag() {
+  return {
+    name: 'static-content',
+    transformIndexHtml: (html) =>
+      html.replace('<div id="root"></div>', () => `<div id="root">${staticContentHtml()}</div>`),
   }
 }
 
@@ -59,5 +70,5 @@ function localApi(env) {
 export default defineConfig(({ mode }) => {
   // Load ALL vars from .env files (no VITE_ prefix), so API keys stay server-only.
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
-  return { plugins: [react(), localApi(env), structuredDataTag()] }
+  return { plugins: [react(), localApi(env), structuredDataTag(), staticContentTag()] }
 })

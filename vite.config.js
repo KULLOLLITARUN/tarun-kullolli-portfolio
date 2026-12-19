@@ -2,6 +2,11 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { abortOnClose, chatInfo, handleChat, sendChat } from './server/chatCore.js'
 import { staticContentHtml } from './server/staticContent.js'
+import { SITE } from './server/site.js'
+import { projectPageHtml, projectPath, robotsTxt, sitemapXml } from './server/seoPages.js'
+import { experiments } from './src/data.js'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { structuredDataJson } from './server/structuredData.js'
 
 // Adds the schema.org ProfilePage (server/structuredData.js, from data.js) to index.html.
@@ -21,6 +26,30 @@ function staticContentTag() {
     name: 'static-content',
     transformIndexHtml: (html) =>
       html.replace('<div id="root"></div>', () => `<div id="root">${staticContentHtml()}</div>`),
+  }
+}
+
+// Fills the __SITE__ address in index.html (server/site.js), and after the build writes one page per
+// case study (dist/work/<slug>/index.html), sitemap.xml and robots.txt (server/seoPages.js).
+function seoPages() {
+  let outDir = 'dist'
+  return {
+    name: 'seo-pages',
+    configResolved: (config) => {
+      outDir = config.build.outDir
+    },
+    transformIndexHtml: (html) => html.split('__SITE__').join(SITE),
+    closeBundle() {
+      if (this.meta?.watchMode) return
+      const home = readFileSync(join(outDir, 'index.html'), 'utf8')
+      for (const p of experiments) {
+        const dir = join(outDir, projectPath(p))
+        mkdirSync(dir, { recursive: true })
+        writeFileSync(join(dir, 'index.html'), projectPageHtml(home, p))
+      }
+      writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml())
+      writeFileSync(join(outDir, 'robots.txt'), robotsTxt())
+    },
   }
 }
 
@@ -70,5 +99,5 @@ function localApi(env) {
 export default defineConfig(({ mode }) => {
   // Load ALL vars from .env files (no VITE_ prefix), so API keys stay server-only.
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
-  return { plugins: [react(), localApi(env), structuredDataTag(), staticContentTag()] }
+  return { plugins: [react(), localApi(env), structuredDataTag(), staticContentTag(), seoPages()] }
 })

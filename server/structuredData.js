@@ -4,7 +4,9 @@
 // run it, and the site's script-src 'self' CSP doesn't apply to it.
 import { currentJob, education, profile, skills } from '../src/data.js'
 
-export const SITE = 'https://tarun-kullolli-portfolio.vercel.app/'
+import { SITE } from './site.js'
+
+export { SITE }
 
 export function structuredData() {
   const [city, country] = (profile.location || '').split(',').map((s) => s.trim())

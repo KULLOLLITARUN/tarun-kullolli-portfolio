@@ -121,6 +121,12 @@ public/                Resume PDF, project screenshots, icons, link-preview imag
 
 Pushing to `main` deploys to Vercel automatically. CI (`.github/workflows/ci.yml`) and the secret scan (`.github/workflows/gitleaks.yml`) run on the same push.
 
+### Search pages and the site address
+
+The build writes one page per case study (`/work/<slug>`), plus `sitemap.xml` and `robots.txt`, from `src/data.js` (`server/seoPages.js`, run by `vite.config.js`). The site's address is written once, in `server/site.js`; the canonical and share tags in `index.html` use a `__SITE__` placeholder that the build fills in.
+
+Moving to a custom domain: change `SITE` in `server/site.js`, add the domain in Vercel and redirect the old `vercel.app` address to it, add the new address as a property in Google Search Console and resubmit `sitemap.xml`. Keep `public/google*.html` (Search Console verification) in place.
+
 ## Performance
 
 [`PERF.md`](PERF.md) logs every performance experiment on the site, kept and reverted, with how it was measured and what is still open, so a dead end is not tried twice.

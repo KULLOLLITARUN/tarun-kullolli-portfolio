@@ -7,10 +7,12 @@ import { projectSlug } from './Holo.jsx'
 
 const slugs = experiments.map(projectSlug)
 const PD_IN_MS = 500 // the case study's opening animation (pd-in in styles.css)
-// #project/<slug> → index of that project, or null.
+// /work/<slug> (the page built for each case study, server/seoPages.js) or #project/<slug> → index of
+// that project, or null.
 function projectFromHash() {
+  const path = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)
   const m = window.location.hash.match(/^#project\/(.+)$/)
-  const hash = m ? decodeURIComponent(m[1]) : null
+  const hash = path ? decodeURIComponent(path[1]) : m ? decodeURIComponent(m[1]) : null
   const i = experiments.findIndex((e, k) => slugs[k] === hash || e.aliases?.includes(hash))
   return i >= 0 ? i : null
 }
@@ -56,7 +58,12 @@ export default function Experiments() {
   // Closing undoes our history entry, so the browser Back button also closes the project.
   const closeProject = () => {
     if (pushed.current) window.history.back()
-    else window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    else
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname.startsWith('/work/') ? '/' : window.location.pathname + window.location.search,
+      )
     pushed.current = false
     setOpen(null)
   }

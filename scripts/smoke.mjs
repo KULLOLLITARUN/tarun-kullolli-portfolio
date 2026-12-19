@@ -165,7 +165,7 @@ try {
     await page.press('#chat-input', 'Enter')
     await page.waitForSelector('#project-detail', { timeout: 8000 })
     check(
-      (await page.evaluate(() => location.hash)) === '#project/archiva',
+      (await page.evaluate(() => location.pathname)) === '/work/archiva',
       'chat: "Open Archiva" opens the Archiva case study',
     )
     await ctx.close()

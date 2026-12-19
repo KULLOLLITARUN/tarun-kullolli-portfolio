@@ -25,7 +25,7 @@ describe('projects', () => {
     if (e.architecture) expect(e.architecture.length).toBeLessThanOrEqual(6)
   })
 
-  it('have unique share links (#project/<slug>)', () => {
+  it('have unique share links (/work/<slug>)', () => {
     const slugs = experiments.map(projectSlug)
     expect(new Set(slugs).size).toBe(slugs.length)
   })

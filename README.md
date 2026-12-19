@@ -34,7 +34,7 @@ Measured on the live site on 2026-12-05 (median of three runs) with Lighthouse 1
   - If the live model is unavailable, an offline intent engine answers from the same data.
   - It says when something isn't on the resume instead of inventing an answer, and declines off-topic questions (the mascot gets grumpy).
   - It also explains how to use the site.
-- **Project case studies.** Problem, approach, results, an architecture diagram and a real screenshot for each project. Each has a shareable link (`#project/<name>`) and an "Ask Kairo about this" button.
+- **Project case studies.** Problem, approach, results, an architecture diagram and a real screenshot for each project. Each has its own page and shareable link (`/work/<name>`; old `#project/<name>` links still work) and an "Ask Kairo about this" button.
 - **Recruiter mode.** A plain one-page version of the resume with no animations. Open it with the switch in the top bar or with `?recruiter` in the URL.
 - **Printable resume.** Printing (Ctrl+P) produces a conventional one-page resume, whichever view is open.
 - **Command menu.** Ctrl+K (Cmd+K on a Mac) to jump to sections, copy the email, download the resume, start the tour or change colours.

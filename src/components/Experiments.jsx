@@ -7,8 +7,10 @@ import { projectSlug } from './Holo.jsx'
 
 const slugs = experiments.map(projectSlug)
 const PD_IN_MS = 500 // the case study's opening animation (pd-in in styles.css)
-// /work/<slug> (the page built for each case study, server/seoPages.js) or #project/<slug> → index of
-// that project, or null.
+// A project's address is /work/<slug> (the page built for it, server/seoPages.js). Older links use
+// #project/<slug>; those still open it and are rewritten to /work/<slug> (see rewriteOldLink).
+const workUrl = (i) => `/work/${slugs[i]}${window.location.search}`
+// /work/<slug> or #project/<slug> → index of that project, or null.
 function projectFromHash() {
   const path = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)
   const m = window.location.hash.match(/^#project\/(.+)$/)
@@ -37,10 +39,22 @@ export default function Experiments() {
     lastOpen.current = null
   }, [open])
 
+  // An old #project/<slug> link opens the project and its address becomes /work/<slug> (no new history entry).
+  const rewriteOldLink = (i) => {
+    if (i !== null && window.location.hash.startsWith('#project/')) window.history.replaceState(null, '', workUrl(i))
+  }
+  useEffect(() => {
+    rewriteOldLink(open)
+    // Only on first load: later changes go through sync() and openProject().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   useEffect(() => {
     const sync = () => {
       pushed.current = false
-      setOpen(projectFromHash())
+      const i = projectFromHash()
+      rewriteOldLink(i)
+      setOpen(i)
     }
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
@@ -51,7 +65,7 @@ export default function Experiments() {
   }, [])
 
   const openProject = (i) => {
-    window.history.pushState(null, '', `#project/${slugs[i]}`)
+    window.history.pushState(null, '', workUrl(i))
     pushed.current = true
     setOpen(i)
   }
@@ -62,7 +76,9 @@ export default function Experiments() {
       window.history.replaceState(
         null,
         '',
-        window.location.pathname.startsWith('/work/') ? '/' : window.location.pathname + window.location.search,
+        window.location.pathname.startsWith('/work/')
+          ? '/' + window.location.search
+          : window.location.pathname + window.location.search,
       )
     pushed.current = false
     setOpen(null)

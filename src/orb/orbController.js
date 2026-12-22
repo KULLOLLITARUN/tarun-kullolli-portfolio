@@ -1,5 +1,6 @@
 import { faceState } from '../chat/faceState.js'
 import { orbStateName } from '../kairoOrb.js'
+import { clamp01, randUnit, rnd } from '../math.js'
 import {
   ASSEMBLE,
   BOLTS,
@@ -27,16 +28,7 @@ import {
 // The chat only calls the hooks at the bottom (wake, type, contract, flash, bump, pulse). It never
 // touches a renderer. The idle / thinking / speaking state still comes from faceState.
 
-const TAU = Math.PI * 2
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const rnd = (a, b) => a + Math.random() * (b - a)
-const randUnit = () => {
-  const u = rnd(-1, 1)
-  const a = rnd(0, TAU)
-  const s = Math.sqrt(1 - u * u)
-  return [s * Math.cos(a), u, s * Math.sin(a)]
-}
-const clamp01 = (x) => Math.max(0, Math.min(1, x))
 
 export const orbController = {
   // ---- the clock and the eased state values (read by the renderers) --------------------

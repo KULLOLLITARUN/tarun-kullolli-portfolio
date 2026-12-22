@@ -42,7 +42,6 @@ export const THEMES = [
     accent: [245, 200, 104], // warm gold: buttons, labels, the name highlight
     accentHi: [252, 222, 146],
     accentPale: [255, 243, 214],
-    orb: [44, 176, 110], // emerald: the AI-core orb (gold would make it look like Night)
     glass: [96, 204, 172], // sea green: glass cards and the particle river
     glassSoft: [152, 228, 202],
     glassHi: [142, 232, 184],
@@ -70,13 +69,12 @@ export const THEMES = [
     kicker: [252, 211, 77],
   },
   {
-    // Twilight: a muted steel-blue orb and cool slate glass, a silver accent, and a warm orange touch on Kairo's shoes.
+    // Twilight: cool slate glass, a silver accent, and a warm orange touch on Kairo's shoes.
     id: 'dusk',
     name: 'Dusk',
     accent: [214, 224, 240], // silver: buttons, labels, the name highlight
     accentHi: [236, 242, 250],
     accentPale: [244, 247, 252],
-    orb: [150, 176, 218], // steel blue: muted on purpose, saturated blues look like neon plastic
     glass: [124, 154, 196],
     glassSoft: [164, 188, 218],
     glassHi: [184, 204, 228],
@@ -94,7 +92,6 @@ export const THEMES = [
     accent: [250, 179, 135],
     accentHi: [252, 205, 174],
     accentPale: [253, 234, 222],
-    orb: [232, 150, 212], // mauve-pink orb to match the pink glass (peach stays on buttons and labels)
     glass: [245, 194, 231],
     glassSoft: [243, 200, 232],
     glassHi: [250, 215, 240],
@@ -133,7 +130,6 @@ const KEY = 'tk-theme'
 const byId = (id) => THEMES.find((t) => t.id === id) || THEMES[0]
 const TOKENS = [
   'accent',
-  'orb',
   'accentHi',
   'accentPale',
   'glass',
@@ -185,7 +181,7 @@ export function recruiterTheme() {
 export function applyTheme(id) {
   const t = byId(id)
   const root = document.documentElement
-  for (const k of TOKENS) root.style.setProperty(cssName(k), (k === 'orb' ? (t.orb ?? t.accent) : t[k]).join(', ')) // only `orb` is optional (the AI-core orb follows the accent unless a theme sets its own)
+  for (const k of TOKENS) root.style.setProperty(cssName(k), t[k].join(', '))
   root.dataset.theme = t.id
   // Browser chrome (address bar) follows the page colour; styles.css sets --bg for Day.
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.light ? '#f5f6fa' : '#000000')

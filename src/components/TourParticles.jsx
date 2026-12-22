@@ -1,21 +1,18 @@
 import { useEffect, useRef } from 'react'
+import { clamp01, easeInOutCubic, randUnit, rnd, TAU } from '../math.js'
 import { orbController } from '../orb/orbController.js'
 import { ASSEMBLE, EASE } from '../orb/orbTheme.js'
+import { themeState } from '../theme.js'
 
 // The orb turns into Kairo for the tour. When the tour starts, particles lift off the orb's shell
 // and fly to the docked guide Kairo, which fades in as they land (--kairo-form, read by
 // .mascot.is-orb.is-touring in styles.css). When the tour ends they fly back and the orb re-forms.
 // One fixed full-window canvas, drawn only while a flight is running. Decorative (aria-hidden).
 
-const TAU = Math.PI * 2
 const COUNT = 800
 const DURATION = 1.9 // seconds for the whole flight
 const GATHER_COUNT = 700
 const SPREAD = 0.4 // particles leave over this fraction of it, so they stream
-const clamp01 = (x) => Math.max(0, Math.min(1, x))
-const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
-const smooth = (x) => x * x * (3 - 2 * x)
-const rnd = (a, b) => a + Math.random() * (b - a)
 // A short spark: the trail behind a particle is capped at TRAIL px, so fast ones do not turn into needles.
 const TRAIL = 9
 const trail = (from, to) => {
@@ -28,18 +25,8 @@ const trail = (from, to) => {
 // Kairo's body in the guide drawing (viewBox 320x400): dial centre (160,175), body radius 105.
 const BODY = { cx: 0.5, cy: 175 / 400, r: 105 / 400 }
 
-function accent() {
-  try {
-    const p = getComputedStyle(document.documentElement)
-      .getPropertyValue('--accent-rgb')
-      .split(',')
-      .map((x) => parseFloat(x))
-    if (p.length >= 3 && p.slice(0, 3).every((x) => x >= 0 && x <= 255)) return p
-  } catch {
-    /* fall through */
-  }
-  return [245, 181, 68]
-}
+// How far Kairo has formed: it fades in as the last particles land.
+const formed = (p) => EASE.smooth(clamp01((p - 0.55) / 0.4)).toFixed(3)
 
 export default function TourParticles() {
   const ref = useRef(null)
@@ -63,7 +50,7 @@ export default function TourParticles() {
     window.addEventListener('resize', fit)
 
     let parts = []
-    let rgb = accent()
+    let rgb = themeState.colors.accent
     let p = 0 // 0 = the orb, 1 = all of it is Kairo
     let goal = 0
     let raf = 0
@@ -87,10 +74,7 @@ export default function TourParticles() {
       const cp = Math.cos(pit)
       const sp = Math.sin(pit)
       parts = Array.from({ length: COUNT }, () => {
-        const u = rnd(-1, 1)
-        const a = rnd(0, TAU)
-        const s = Math.sqrt(1 - u * u)
-        const v = [s * Math.cos(a), u, s * Math.sin(a)]
+        const v = randUnit()
         const x = v[0] * cy + v[2] * sy
         const z = -v[0] * sy + v[2] * cy
         const rr = Math.sqrt(Math.random()) * BODY.r
@@ -114,10 +98,7 @@ export default function TourParticles() {
       if (!n || !n.width) return false
       const yaw = orbController.yaw
       gather = Array.from({ length: GATHER_COUNT }, () => {
-        const u = rnd(-1, 1)
-        const a = rnd(0, TAU)
-        const s = Math.sqrt(1 - u * u)
-        const v = [s * Math.cos(a), u, s * Math.sin(a)]
+        const v = randUnit()
         return {
           sx: n.left + Math.random() * n.width,
           sy: n.top + Math.random() * n.height,
@@ -195,7 +176,7 @@ export default function TourParticles() {
         const [r0, g0, b0] = rgb
         for (const q of parts) {
           const at = (k) => {
-            const e = inOut(k)
+            const e = easeInOutCubic(k)
             const fx = 1 / (1 - q.oz * 0.12)
             const sx = cx + q.ox * R * fx
             const sy = cy + q.oy * R * fx
@@ -234,7 +215,7 @@ export default function TourParticles() {
       if (gOn && o) drawGather(o)
       if (gOn && orbController.wakeT >= 1 && now - gStart > 400) gOn = false
       // Kairo forms as the last particles land (the CSS reads this variable)
-      if (p !== 0 || goal !== 0) setForm(smooth(clamp01((p - 0.55) / 0.4)).toFixed(3))
+      if (p !== 0 || goal !== 0) setForm(formed(p))
 
       if (p === goal && !gOn) {
         raf = 0
@@ -253,10 +234,10 @@ export default function TourParticles() {
 
     const onTour = () => {
       if (goal === 1) return // a step change inside the tour: the flight already ran
-      rgb = accent()
+      rgb = themeState.colors.accent
       if (p === 0) build()
       goal = 1
-      setForm(p === 0 ? '0' : smooth(clamp01((p - 0.55) / 0.4)).toFixed(3)) // Kairo mounts hidden
+      setForm(formed(p)) // Kairo mounts hidden
       run()
     }
     const onEnd = () => {

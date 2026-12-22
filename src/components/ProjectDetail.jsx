@@ -1,29 +1,13 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { scrollToId, useReducedMotion } from '../hooks.js'
-import { StackFlow, projectLinks } from './Holo.jsx'
+import { hasWebGL } from '../device.js'
+import { scrollToId, useMediaQuery, useReducedMotion } from '../hooks.js'
+import { projectLinks } from '../links.js'
+import { StackFlow } from './Holo.jsx'
 import ProjectDemo from './ProjectDemo.jsx'
 
 // The screenshot as a lit 3D slab (ShotStage.jsx): desktop screens with WebGL only, loaded when a
 // case study opens. Everywhere else the plain image below is all there is.
 const ShotStage = lazy(() => import('./ShotStage.jsx'))
-const STAGE_QUERY = '(min-width: 900px)'
-const hasWebGL = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
-  }
-}
-function useStageable() {
-  const [ok, setOk] = useState(() => window.matchMedia(STAGE_QUERY).matches && hasWebGL())
-  useEffect(() => {
-    const mq = window.matchMedia(STAGE_QUERY)
-    const on = () => setOk(mq.matches && hasWebGL())
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return ok
-}
 
 // One screenshot; the real <img> (alt text, layout) stays in the page and only fades out once the
 // 3D slab has drawn over it.
@@ -92,7 +76,7 @@ export default function ProjectDetail({ project: e, index, onClose }) {
   const m = e.metric
   const results = e.results?.length ? e.results : [e.result].filter(Boolean)
   const meta = [e.year, e.role].filter(Boolean)
-  const stage = useStageable()
+  const stage = useMediaQuery('(min-width: 900px)') && hasWebGL()
 
   // Bring the card into view and move focus to its title (for keyboard and screen readers).
   useEffect(() => {

@@ -3,6 +3,7 @@
 // description, canonical and share tags, and the project's text as plain HTML for crawlers that skip
 // JavaScript. In a browser the app starts with that case study open (src/components/Experiments.jsx).
 import { experiments, profile } from '../src/data.js'
+import { isRealLink } from '../src/links.js'
 import { projectSlug } from '../src/projectSlug.js'
 import { SITE } from './site.js'
 
@@ -28,8 +29,8 @@ export function projectMeta(p) {
 export function projectStaticHtml(p) {
   const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
   const links = [
-    p.links?.code && p.links.code !== '#' && `<a href="${esc(p.links.code)}">Source code</a>`,
-    p.links?.live && p.links.live !== '#' && `<a href="${esc(p.links.live)}">Live demo</a>`,
+    isRealLink(p.links?.code) && `<a href="${esc(p.links.code)}">Source code</a>`,
+    isRealLink(p.links?.live) && `<a href="${esc(p.links.live)}">Live demo</a>`,
     `<a href="/">${esc(profile.name)}, ${esc(profile.role)}</a>`,
   ]
     .filter(Boolean)
@@ -54,7 +55,7 @@ export function projectJsonLd(p) {
     name: p.title,
     description: p.description,
     url: projectUrl(p),
-    ...(p.links?.code && p.links.code !== '#' && { codeRepository: p.links.code }),
+    ...(isRealLink(p.links?.code) && { codeRepository: p.links.code }),
     ...(p.stack?.length && { programmingLanguage: p.stack }),
     author: { '@type': 'Person', name: profile.name, url: SITE },
   }

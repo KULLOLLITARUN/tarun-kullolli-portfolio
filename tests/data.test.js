@@ -2,7 +2,7 @@
 // shows up everywhere. These checks catch the common ones.
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { projectSlug } from '../src/components/Holo.jsx'
+import { projectSlug } from '../src/projectSlug.js'
 import { SITE_GUIDE } from '../src/chat/siteGuide.js'
 import { acts, currentJob, education, experiments, profile, skills } from '../src/data.js'
 import { THEMES } from '../src/theme.js'

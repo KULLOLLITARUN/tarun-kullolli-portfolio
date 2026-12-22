@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { profile } from '../data.js'
 import { scrollToId } from '../hooks.js'
+import { isRealLink } from '../links.js'
 
 // Sparks that stream from the rocket up to the top of the screen while the page scrolls up.
 const SPARKS = ['#ffd27a', '#ffb340', '#ff7a10', '#fffdf8', '#7dd3fc']
@@ -244,14 +245,14 @@ export function ContactLinks({ onCopyEmail }) {
           Copy email
         </button>
       </li>
-      {links.linkedin !== '#' && (
+      {isRealLink(links.linkedin) && (
         <li>
           <a href={links.linkedin} target="_blank" rel="noreferrer">
             LinkedIn <span aria-hidden="true">↗</span>
           </a>
         </li>
       )}
-      {links.github !== '#' && (
+      {isRealLink(links.github) && (
         <li>
           <a href={links.github} target="_blank" rel="noreferrer">
             GitHub <span aria-hidden="true">↗</span>

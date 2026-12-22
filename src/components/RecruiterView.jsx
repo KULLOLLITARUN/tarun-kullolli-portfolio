@@ -1,12 +1,13 @@
 import { acts, certifications, currentJob, experiments, profile, siteEducation, skills } from '../data.js'
+import { isRealLink } from '../links.js'
 import { ContactLinks } from './Contact.jsx'
 
-// "Live demo ↗  Code ↗", whichever the project has (links set to '#' are hidden).
+// "Live demo ↗  Code ↗", whichever the project has.
 function ProjectLinks({ title, links = {} }) {
   const items = [
     ['Live demo', links.live],
     ['Code', links.code],
-  ].filter(([, url]) => url && url !== '#')
+  ].filter(([, url]) => isRealLink(url))
   if (!items.length) return null
   return (
     <p className="rv-links">

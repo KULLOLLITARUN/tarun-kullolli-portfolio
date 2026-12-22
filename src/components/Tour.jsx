@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { acts, currentJob, experiments, profile } from '../data.js'
 import { scrollToCard, scrollToFit, scrollToStation, useNarrow } from '../hooks.js'
+import { countWord, shortCompany } from '../text.js'
 
-const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
 const first = acts[0]
+const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
 // `line` is what Kairo says (facts from the project READMEs and résumé only); `target` is the
 // element it looks at, and decides which side of the screen it parks on. One stop per project
@@ -36,9 +37,8 @@ const STEPS = [
     fit: '#acts .act',
     label: 'Acts',
     note: 'Career so far',
-    line: `${COUNT[acts.length] || acts.length} acts, from ${first.title} to ${currentJob.title} at ${currentJob.org.replace(/ Pvt\. Ltd$/, '')}.`.replace(
-      /^./,
-      (c) => c.toUpperCase(),
+    line: capital(
+      `${countWord(acts.length)} acts, from ${first.title} to ${currentJob.title} at ${shortCompany(currentJob.org)}.`,
     ),
   },
   {

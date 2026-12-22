@@ -1,6 +1,7 @@
 // Offline résumé assistant: matches the question to an intent and answers from data.js.
 // Used when the live model (/api/chat) is unavailable; it also supplies follow-up chips and links.
 import { acts, certifications, currentJob, education, experiments, profile, skills } from '../data.js'
+import { isRealLink } from '../links.js'
 import { projectSlug } from '../projectSlug.js'
 import { SITE_GUIDE } from './siteGuide.js'
 
@@ -19,7 +20,7 @@ const contactActions = [
     ['LinkedIn', profile.links.linkedin],
     ['GitHub', profile.links.github],
   ]
-    .filter(([, url]) => url && url !== '#')
+    .filter(([, url]) => isRealLink(url))
     .map(([label, href]) => ({ label, href, external: true })),
 ]
 
@@ -429,13 +430,13 @@ export function answer(question) {
         e.description,
         `Stack: ${e.stack.join(', ')}.`,
         `Result: ${e.result}.`,
-        e.links?.live && e.links.live !== '#' && `Live demo: ${e.links.live}`,
+        isRealLink(e.links?.live) && `Live demo: ${e.links.live}`,
       ]
         .filter(Boolean)
         .join('\n'),
       actions: [
         caseStudy(e),
-        ...(e.links?.code && e.links.code !== '#' ? [{ label: 'View code', href: e.links.code, external: true }] : []),
+        ...(isRealLink(e.links?.code) ? [{ label: 'View code', href: e.links.code, external: true }] : []),
       ],
       followUps: experiments
         .filter((x) => x !== e)

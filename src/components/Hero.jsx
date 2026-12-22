@@ -1,7 +1,9 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
 import { currentJob, profile } from '../data.js'
-import { useReducedMotion } from '../hooks.js'
+import { hasWebGL } from '../device.js'
+import { useMediaQuery, useReducedMotion } from '../hooks.js'
+import { shortCompany } from '../text.js'
 import Chat from '../chat/Chat.jsx'
 import { LIGHT } from '../orb/orbTheme.js'
 import KairoOrb from './KairoOrb.jsx'
@@ -10,15 +12,6 @@ import TourParticles from './TourParticles.jsx'
 
 // Three.js loads after the text has painted, so recruiters see content first.
 const ParticleScene = lazy(() => import('./ParticleScene.jsx'))
-
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 // Phones and low-power devices skip the particle scene (seconds of main-thread work on a
 // mid-range phone) and start straight on the solid name, Kairo and the chat.
@@ -29,18 +22,6 @@ function canRunParticles() {
   if (nav.deviceMemory && nav.deviceMemory < 4) return false
   if (nav.hardwareConcurrency && nav.hardwareConcurrency < 4) return false
   return hasWebGL()
-}
-
-function useWide() {
-  const query = '(min-width: 900px)'
-  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const on = () => setWide(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return wide
 }
 
 // Particles trace the real typeface, so wait (briefly) for Geist.
@@ -161,7 +142,7 @@ export default function Hero({ onTour }) {
   const nameRef = useRef(null)
   const [particles] = useState(canRunParticles)
   const reduce = useReducedMotion()
-  const wide = useWide()
+  const wide = useMediaQuery('(min-width: 900px)')
   const fontsReady = useFontsReady()
   // Wide screens with motion get the golden canvas orb as Kairo's hero avatar; phones, narrow
   // windows and reduced motion keep Kairo's own drawing.
@@ -242,7 +223,6 @@ export default function Hero({ onTour }) {
         {particles && fontsReady ? (
           <Suspense fallback={null}>
             <ParticleScene
-              active
               split={split}
               resolved={resolved}
               nameAnchor={nameRef}
@@ -262,9 +242,7 @@ export default function Hero({ onTour }) {
         <p>
           <span className="amber">EXP 00</span> <span className="dim">//</span> ORIGIN
         </p>
-        <p className="small status">
-          {currentJob ? currentJob.org.replace(/ Pvt\. Ltd$/, '') : profile.role} · LLM apps
-        </p>
+        <p className="small status">{currentJob ? shortCompany(currentJob.org) : profile.role} · LLM apps</p>
       </div>
 
       <h1 id="hero-title" className="sr-only">

@@ -3,6 +3,7 @@
 // in index.html as a <script type="application/ld+json"> block. It is data, not code: browsers don't
 // run it, and the site's script-src 'self' CSP doesn't apply to it.
 import { currentJob, education, profile, skills } from '../src/data.js'
+import { isRealLink } from '../src/links.js'
 
 import { SITE } from './site.js'
 
@@ -17,7 +18,7 @@ export function structuredData() {
     description: profile.summary,
     url: SITE,
     email: `mailto:${profile.email}`,
-    sameAs: Object.values(profile.links).filter((url) => url && url !== '#'),
+    sameAs: Object.values(profile.links).filter(isRealLink),
     ...(city && {
       address: { '@type': 'PostalAddress', addressLocality: city, ...(country && { addressCountry: country }) },
     }),

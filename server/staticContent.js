@@ -5,10 +5,9 @@
 // line comes from data.js, so it can't drift from the site.
 import { projectPath } from './seoPages.js'
 import { acts, certifications, experiments, profile, siteEducation, skills } from '../src/data.js'
+import { isRealLink } from '../src/links.js'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-const isLink = (url) => url && url !== '#'
 
 export function staticContentHtml() {
   const projects = experiments
@@ -30,8 +29,8 @@ export function staticContentHtml() {
   const edu = siteEducation.map((e) => `<li>${esc(e.school)}, ${esc(e.detail)}, ${esc(e.period)}</li>`).join('')
   const certs = certifications.map((c) => `<li>${esc(c.name)}, ${esc(c.issuer)}</li>`).join('')
   const links = [
-    isLink(profile.links.github) && `<a href="${esc(profile.links.github)}">GitHub</a>`,
-    isLink(profile.links.linkedin) && `<a href="${esc(profile.links.linkedin)}">LinkedIn</a>`,
+    isRealLink(profile.links.github) && `<a href="${esc(profile.links.github)}">GitHub</a>`,
+    isRealLink(profile.links.linkedin) && `<a href="${esc(profile.links.linkedin)}">LinkedIn</a>`,
     `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>`,
     `<a href="${esc(profile.resume)}">Resume (PDF)</a>`,
   ]

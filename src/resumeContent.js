@@ -4,13 +4,13 @@
 // names, dated entries newest first (the top job reads as the current one), job title and company as
 // separate fields, and links written out as text, since many parsers keep only the visible text.
 import { acts, certifications, education, experiments, profile, skills } from './data.js'
+import { isRealLink } from './links.js'
 
 const startOf = (period) => {
   const t = Date.parse(`1 ${period.split(/[–-]/)[0].trim()}`)
   return Number.isNaN(t) ? 0 : t
 }
-export const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-const real = (url) => url && url !== '#'
+const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 export function resumeContent() {
   return {
@@ -21,7 +21,7 @@ export function resumeContent() {
       { text: profile.email, href: `mailto:${profile.email}` },
       { text: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
       ...Object.values(profile.links)
-        .filter(real)
+        .filter(isRealLink)
         .map((url) => ({ text: bare(url), href: url })),
     ],
     summary: profile.summary,
@@ -37,7 +37,7 @@ export function resumeContent() {
         ['Live', e.links?.live],
         ['Code', e.links?.code],
       ]
-        .filter(([, url]) => real(url))
+        .filter(([, url]) => isRealLink(url))
         .map(([label, url]) => ({ label, text: bare(url), href: url })),
       points: [e.description, e.result && `${e.result}.`].filter(Boolean),
     })),

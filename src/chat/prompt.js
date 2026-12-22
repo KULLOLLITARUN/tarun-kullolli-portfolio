@@ -1,6 +1,7 @@
 // System prompt for the LLM assistant, generated from data.js so it never drifts from the site.
 import { acts, certifications, education, experiments, profile, skills } from '../data.js'
 import { SITE_GUIDE } from './siteGuide.js'
+import { isRealLink, projectLinks } from '../links.js'
 import { projectSlug } from '../projectSlug.js'
 import { THEMES } from '../theme.js'
 
@@ -23,7 +24,7 @@ export function buildSystemPrompt({ logging = false } = {}) {
     `SUMMARY: ${profile.summary}`,
     `CONTACT: email ${profile.email}, phone ${profile.phone}` +
       Object.entries(profile.links)
-        .filter(([, url]) => url && url !== '#')
+        .filter(([, url]) => isRealLink(url))
         .map(([name, url]) => `, ${name} ${url}`)
         .join(''),
     '',
@@ -46,8 +47,7 @@ export function buildSystemPrompt({ logging = false } = {}) {
         e.problem && `Problem: ${e.problem}`,
         e.approach?.length && `Approach: ${e.approach.join('; ')}.`,
         `Results: ${(e.results?.length ? e.results : [e.result]).join('; ')}.`,
-        Object.entries(e.links || {})
-          .filter(([, url]) => url && url !== '#')
+        projectLinks(e)
           .map(([kind, url]) => `${kind === 'live' ? 'Live demo' : 'Code'}: ${url}`)
           .join(', '),
       ]

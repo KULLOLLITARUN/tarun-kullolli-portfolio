@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { clamp01, randUnit, rnd, smoothstep, TAU } from '../math.js'
 import { createQualityGovernor } from '../orb/adaptiveQuality.js'
 import { orbController } from '../orb/orbController.js'
 import {
@@ -14,10 +15,11 @@ import {
   TYPING,
   WAKE,
 } from '../orb/orbTheme.js'
+import { themeState } from '../theme.js'
 
 // Kairo's holographic orb: a gold shell and, inside it, an electric glass mass.
-// Outer layers (shell streaks, circuit arcs, tick rings, outer glow): the site's accent colour
-// (--accent-rgb) in every state. Inner layers (translucent glass sheets, scratches, rim loops,
+// Outer layers (shell streaks, circuit arcs, tick rings, outer glow): the theme's accent colour
+// in every state. Inner layers (translucent glass sheets, scratches, rim loops,
 // the white-hot heart with its rays, bolts, clouds, glitter and dust): one eased inner colour that
 // changes with the state (orb/orbTheme.js INNER). Ported from docs/kairo-orb/kairo-orb-reference.html.
 // Plain Canvas 2D on a transparent canvas, additive light. Decorative only (aria-hidden); the chat
@@ -27,39 +29,21 @@ import {
 // avatar move together. Canvases of SMALL_MAX px or less get the simplified version (a few sheets and
 // scratches and the heart; no edge dashes, ribbing, glitter, dust, rim loops, clouds or bolts).
 
-const TAU = Math.PI * 2
-const rnd = (a, b) => a + Math.random() * (b - a)
-const clamp01 = (x) => Math.max(0, Math.min(1, x))
 const norm = (v) => {
   const l = Math.hypot(v[0], v[1], v[2]) || 1
   return [v[0] / l, v[1] / l, v[2] / l]
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const randUnit = () => {
-  const u = rnd(-1, 1)
-  const t = rnd(0, TAU)
-  const s = Math.sqrt(1 - u * u)
-  return [s * Math.cos(t), u, s * Math.sin(t)]
-}
 const tangentAt = (p) => {
   const r = randUnit()
   const d = dot(r, p)
   return norm([r[0] - d * p[0], r[1] - d * p[1], r[2] - d * p[2]])
 }
 
-// The orb's base colour: the root's --accent-rgb as hue and saturation (floored, so a pale accent
-// does not wash out to grey). Falls back to amber if the token is missing or unreadable.
-const FALLBACK_RGB = [245, 181, 68]
-function readAccent() {
-  let rgb = FALLBACK_RGB
-  try {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb')
-    const p = raw.split(',').map((x) => parseFloat(x))
-    if (p.length >= 3 && p.slice(0, 3).every((x) => x >= 0 && x <= 255)) rgb = p
-  } catch {
-    /* keep the fallback */
-  }
+// The orb's base colour: the theme's accent as hue and saturation (floored, so a pale accent does
+// not wash out to grey).
+function hueOf(rgb) {
   const [r, g, b] = rgb.map((x) => x / 255)
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
@@ -124,7 +108,7 @@ const DRIFT = {
 
 // onFail is called if the canvas cannot draw, so the caller can bring Kairo's own art back.
 // scrollApart (the hero orb): as the page scrolls the orb's pieces peel off, one after another, and
-// drift down and a little right (like main's AI-core orb), then come back when scrolling up. tail is
+// drift down and a little right, then come back when scrolling up. tail is
 // the extra canvas below the orb, in px, that the pieces drift through.
 export default function KairoOrb({
   size = 310,
@@ -193,16 +177,17 @@ export default function KairoOrb({
     const small = size <= SMALL_MAX // the avatar: the simplified version
     const ki = small ? 0.8 : k // line widths of the glass mass
 
-    // ---- colour: re-read when the theme changes -------------------------
-    let pal = readAccent()
-    let palVer = 0 // bumps when the accent changes, so cached streak colours are rebuilt
-    const onTheme = () => {
-      pal = readAccent()
+    // ---- colour: the theme on screen ------------------------------------
+    let theme = null
+    let pal = null
+    let palVer = 0 // bumps when the theme changes, so cached streak colours are rebuilt
+    const readTheme = () => {
+      if (theme === themeState.colors) return
+      theme = themeState.colors
+      pal = hueOf(theme.accent)
       palVer++
     }
-    window.addEventListener('theme-change', onTheme)
-    const mo = new MutationObserver(onTheme)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-theme', 'class'] })
+    readTheme()
     // dh is the hue offset from the accent (the gold spread is about +-7 degrees)
     const tint = (dh, l, a) => `hsla(${pal.h + dh},${pal.s}%,${l}%,${a})`
     const tintSolid = (dh, l) => `hsl(${pal.h + dh},${pal.s}%,${l}%)`
@@ -462,11 +447,6 @@ export default function KairoOrb({
       } else layout.chatBox = null
     }
     let sa = 0 // 0 at the top of the page, 1 once the hero has scrolled away (eased)
-    const sm = (a, b, x) => {
-      const q = clamp01((x - a) / (b - a))
-      return q * q * (3 - 2 * q)
-    }
-
     const onMove = (e) => {
       mx = e.clientX / window.innerWidth - 0.5
       my = e.clientY / window.innerHeight - 0.5
@@ -474,6 +454,7 @@ export default function KairoOrb({
     window.addEventListener('pointermove', onMove, { passive: true })
 
     const draw = (dt) => {
+      readTheme()
       const { cur, inner, t, mode, env, act } = C
       const ic = (a) => mix(inner, 0, a)
       const iw = (w, a) => mix(inner, w, a)
@@ -527,8 +508,8 @@ export default function KairoOrb({
       blank = false
       // While scrolling, the fine layers (clouds, glitter, dust, scratches, the small glass sheets) are skipped.
       const lite = scrolling
-      const outerFade = 1 - sm(0.05, 0.6, sa) // arcs, rings and glow go first
-      const innerFade = 1 - sm(0.1, 0.7, sa) // then the glass mass and the heart
+      const outerFade = 1 - smoothstep(0.05, 0.6, sa) // arcs, rings and glow go first
+      const innerFade = 1 - smoothstep(0.1, 0.7, sa) // then the glass mass and the heart
       const innerA = Math.min(1, C.wakeInner) * innerFade
       const heartA = (WAKE.heartDim + (1 - WAKE.heartDim) * innerA) * innerFade
       const heartK = 1 + TYPING.heartSwell * C.heart + FLASH.heartSwell * C.flashGlow
@@ -622,7 +603,7 @@ export default function KairoOrb({
         // scrolling away: this streak peels off in its own time and drifts down, stretching as it goes
         let aw = 0
         if (sa > 0) {
-          aw = sm(0, 1, clamp01(sa * 1.7 - s.k * 0.7))
+          aw = smoothstep(0, 1, sa * 1.7 - s.k * 0.7)
           if (aw > 0) {
             const dx = (DRIFT.right + s.p[0] * DRIFT.spread) * R * aw
             const dy = (DRIFT.down + s.p[2] * DRIFT.spread) * R * aw
@@ -637,7 +618,7 @@ export default function KairoOrb({
         const fade =
           (z0 > 0 && Math.hypot(a[0] - c0, a[1] - c0) < fadeR ? SHELL_FADE.alpha : 1) *
           fly *
-          (1 - sm(0.55, 1, aw)) *
+          (1 - smoothstep(0.55, 1, aw)) *
           (chatBox && a[0] > chatBox[0] && a[0] < chatBox[2] && a[1] > chatBox[1] && a[1] < chatBox[3]
             ? DRIFT.overChat
             : 1)
@@ -1159,9 +1140,11 @@ export default function KairoOrb({
     }
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = () => draw(C.dt)
     if (reduce) {
       C.tick(performance.now())
-      draw(C.dt) // one static frame
+      still() // one static frame, drawn again only when the colours change
+      window.addEventListener('theme-change', still)
     } else {
       const loop = (now) => {
         const dt = C.tick(now) // the first orb to call this frame advances the shared clock
@@ -1201,8 +1184,7 @@ export default function KairoOrb({
       if (inFront && canvas.parentElement) canvas.parentElement.style.zIndex = ''
       cancelAnimationFrame(raf)
       io.disconnect()
-      mo.disconnect()
-      window.removeEventListener('theme-change', onTheme)
+      window.removeEventListener('theme-change', still)
       window.removeEventListener('pointermove', onMove)
     }
   }, [size, density, ticks, scrollApart, tail, onFail])

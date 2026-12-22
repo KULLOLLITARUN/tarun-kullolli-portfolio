@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { dockPose } from './kairoMotion.js'
-import { isNarrow, NARROW_QUERY } from './theme.js'
+import { NARROW_QUERY } from './theme.js'
 
 // Boolean flag persisted in localStorage (storage failures are ignored). An `initial` value (from
 // the URL) is used for this visit only: it is saved once the visitor changes the flag themselves.
@@ -31,29 +31,22 @@ export function useStoredFlag(key, initial) {
   return [value, set]
 }
 
-export function useReducedMotion() {
-  const query = '(prefers-reduced-motion: reduce)'
-  const [reduce, setReduce] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const onChange = () => setReduce(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return reduce
+// Whether a media query matches right now; re-renders when that changes.
+export function useMediaQuery(query) {
+  const subscribe = useCallback(
+    (onChange) => {
+      const mq = window.matchMedia(query)
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    [query],
+  )
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
 }
 
-// True on phone-width screens (theme.js NARROW_QUERY); updates when the window is resized.
-export function useNarrow() {
-  const [narrow, setNarrow] = useState(isNarrow)
-  useEffect(() => {
-    const mq = window.matchMedia(NARROW_QUERY)
-    const onChange = () => setNarrow(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return narrow
-}
+export const useReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)')
+// Phone-width screens.
+export const useNarrow = () => useMediaQuery(NARROW_QUERY)
 
 const NAV_OFFSET = -72
 let lenis = null

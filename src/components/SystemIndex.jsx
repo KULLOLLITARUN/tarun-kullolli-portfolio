@@ -1,4 +1,5 @@
 import { certifications, siteEducation, skills } from '../data.js'
+import { isRealLink } from '../links.js'
 import SectionHead from './SectionHead.jsx'
 
 export default function SystemIndex() {
@@ -43,7 +44,7 @@ export default function SystemIndex() {
           <ul className="plain-list">
             {certifications.map((c) => (
               <li key={c.name}>
-                {c.link && c.link !== '#' ? (
+                {isRealLink(c.link) ? (
                   <a href={c.link} target="_blank" rel="noreferrer">
                     {c.name} <span aria-hidden="true">↗</span>
                   </a>

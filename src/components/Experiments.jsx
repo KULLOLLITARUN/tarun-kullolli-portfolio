@@ -3,7 +3,7 @@ import { experiments } from '../data.js'
 import { scrollToId, useReducedMotion } from '../hooks.js'
 import SectionHead from './SectionHead.jsx'
 import ProjectDetail from './ProjectDetail.jsx'
-import { projectSlug } from './Holo.jsx'
+import { projectSlug } from '../projectSlug.js'
 
 const slugs = experiments.map(projectSlug)
 const PD_IN_MS = 500 // the case study's opening animation (pd-in in styles.css)

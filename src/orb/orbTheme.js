@@ -81,7 +81,7 @@ export const WAKE = {
 
 // 1b. On wake-up the shell's streaks fly in from scattered spots and settle into the orb (hero only).
 export const ASSEMBLE = {
-  duration: 2.8, // how long the whole assembly takes (like main's AI-core orb); the name's particles fly in for as long
+  duration: 2.8, // how long the whole assembly takes; the name's particles fly in for as long
   spread: 0.5, // pieces start over this fraction of the duration, so they arrive in a stream
   from: [0.9, 1.2], // where a streak starts: distance from the centre (fraction of the radius)
   fadeFrom: 0, // a streak is invisible until its particle has landed on it (0 to 1)

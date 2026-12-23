@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { clamp01, randUnit, rnd, TAU } from '../math.js'
+import { curve, fillWindow, heroOrb, trail } from '../orb/flight.js'
 import { orbController } from '../orb/orbController.js'
 import { ASSEMBLE, EASE } from '../orb/orbTheme.js'
 
@@ -7,15 +8,6 @@ import { ASSEMBLE, EASE } from '../orb/orbTheme.js'
 // full-window canvas, drawn only while they fly. Decorative (aria-hidden).
 
 const COUNT = 700
-// A short spark: the trail behind a particle is capped at TRAIL px, so fast ones do not turn into needles.
-const TRAIL = 9
-const trail = (from, to) => {
-  const dx = from[0] - to[0]
-  const dy = from[1] - to[1]
-  const l = Math.hypot(dx, dy)
-  return l > TRAIL ? [to[0] + (dx / l) * TRAIL, to[1] + (dy / l) * TRAIL] : from
-}
-
 export default function OrbGather() {
   const ref = useRef(null)
 
@@ -24,24 +16,12 @@ export default function OrbGather() {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    let w = 0
-    let h = 0
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      w = window.innerWidth
-      h = window.innerHeight
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    fit()
-    window.addEventListener('resize', fit)
+    const size = {}
+    const release = fillWindow(canvas, ctx, size)
 
     let raf = 0
     let start = 0 // when it began (ms); its progress is the orb's own wakeT, so both land together
     let gather = []
-
-    const orbRect = () => document.querySelector('.kairo-orb-hero canvas')?.getBoundingClientRect()
 
     const buildGather = () => {
       const n = document.querySelector('.hero-name')?.getBoundingClientRect()
@@ -64,26 +44,22 @@ export default function OrbGather() {
       return true
     }
 
-    const drawGather = (o) => {
-      const R = o.width * 0.4
-      const cx = o.left + o.width / 2
-      const cy = o.top + o.width / 2 // the canvas is taller than the orb (room to drift), so use its width
+    const drawGather = (orb) => {
       ctx.globalCompositeOperation = 'lighter'
       ctx.lineCap = 'round'
       for (const q of gather) {
         const k = clamp01((orbController.wakeT - q.d * ASSEMBLE.spread) / (1 - ASSEMBLE.spread))
         if (k >= 1) continue
         const f = 1 / (1 - q.oz * 0.12)
-        const ex = cx + q.ox * R * f
-        const ey = cy + q.oy * R * f
-        const at = (kk) => {
-          const e = EASE.outCubic(kk)
-          const sw = Math.sin(kk * Math.PI) * q.bend * Math.hypot(ex - q.sx, ey - q.sy)
-          const nx = -(ey - q.sy)
-          const ny = ex - q.sx
-          const nl = Math.hypot(nx, ny) || 1
-          return [q.sx + (ex - q.sx) * e + (nx / nl) * sw, q.sy + (ey - q.sy) * e + (ny / nl) * sw]
-        }
+        const at = (kk) =>
+          curve(
+            q.sx,
+            q.sy,
+            orb.x + q.ox * orb.r * f,
+            orb.y + q.oy * orb.r * f,
+            EASE.outCubic(kk),
+            Math.sin(kk * Math.PI) * q.bend,
+          )
         const [x, y] = at(k)
         const al = q.a * (k <= 0 ? 0.5 : clamp01(k / 0.1)) * clamp01((1 - k) / 0.15)
         ctx.strokeStyle = `rgba(255,248,235,${al})`
@@ -105,14 +81,14 @@ export default function OrbGather() {
     }
 
     const frame = (now) => {
-      const o = orbRect()
-      ctx.clearRect(0, 0, w, h)
+      const orb = heroOrb()
+      ctx.clearRect(0, 0, size.w, size.h)
       if (orbController.wakeT >= 1 && now - start > 400) {
         raf = 0
         canvas.style.display = 'none'
         return
       }
-      if (o) drawGather(o)
+      if (orb) drawGather(orb)
       raf = requestAnimationFrame(frame)
     }
     const onWake = () => {
@@ -126,7 +102,7 @@ export default function OrbGather() {
     return () => {
       window.removeEventListener('orb-wake', onWake)
       cancelAnimationFrame(raf)
-      window.removeEventListener('resize', fit)
+      release()
     }
   }, [])
 

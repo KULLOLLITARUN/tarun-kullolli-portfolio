@@ -9,19 +9,23 @@ import { useTourDock } from './mascot/useTourDock.js'
 
 // Kairo in the hero: its speech bubble, the time-of-day picker a click on it opens and, on phones and
 // tablets, the alarm clock itself (the drawing and the loop that moves it). On a computer (`orb`) Hero.jsx
-// draws Kairo as the orb, and only a round button lies over it.
+// draws Kairo as the orb, and only a round button lies over it; the clock comes out for the tour.
 export default function Mascot({ visible, orb = false }) {
   const reduce = useReducedMotion()
   const svg = useRef(null)
-  const kairo = useRef(null) // the clock's running animation (mascot/loop.js); null with the orb
-  useEffect(() => {
-    if (orb) return
-    kairo.current = animateKairo(svg.current, { visible, reduce })
-    return () => kairo.current.stop()
-  }, [visible, reduce, orb])
-
+  const kairo = useRef(null) // the clock's running animation (mascot/loop.js); null while it is not drawn
   const [bubble, say] = useSpeech({ visible, reduce, kairo })
-  const { dock, takeoff } = useTourDock({ svg, kairo, reduce, say, orb })
+  const { dock, takeoff, present } = useTourDock({ svg, kairo, reduce, say, orb })
+  const drawn = !orb || !!dock
+  useEffect(() => {
+    if (!drawn) return
+    kairo.current = animateKairo(svg.current, { visible, reduce })
+    present()
+    return () => {
+      kairo.current.stop()
+      kairo.current = null
+    }
+  }, [visible, reduce, drawn, present])
 
   const [picker, setPicker] = useState(null) // where the picker is open, or null
   const keyBtn = useRef(null)
@@ -40,9 +44,11 @@ export default function Mascot({ visible, orb = false }) {
     setPicker(null)
   }, [])
 
-  const shape = orb ? ' is-orb' : ''
+  const shape = orb && !dock ? ' is-orb' : ''
   const still = reduce ? ' is-still' : ''
-  const docked = dock ? ` is-touring${takeoff ? ' is-landing' : ''}${still}` : ''
+  const docked = dock
+    ? ` is-touring${dock.side ? ` is-aside is-${dock.side}` : ''}${takeoff ? ' is-landing' : ''}${still}`
+    : ''
   const place = dock && {
     left: 0,
     top: 0,
@@ -53,7 +59,7 @@ export default function Mascot({ visible, orb = false }) {
 
   return (
     <>
-      {!orb && (
+      {drawn && (
         <div className={`mascot${visible ? ' is-visible' : ''}${docked}`} style={place} aria-hidden="true">
           <KairoArt ref={svg} onPress={togglePicker} />
         </div>
@@ -66,12 +72,20 @@ export default function Mascot({ visible, orb = false }) {
             ref={keyBtn}
             type="button"
             className={`mascot-key${shape}`}
-            data-cursor={orb ? 'colours' : 'alarm'}
+            data-cursor={shape ? 'colours' : 'alarm'}
             aria-label="Change colours (time of day)"
             aria-haspopup="true"
             aria-expanded={!!picker}
             onClick={togglePicker}
           />
+        </div>
+      )}
+      {/* On the tour the bar is what a screen reader hears. */}
+      {dock?.line && visible && (
+        <div className={`mascot-bubble-anchor${docked}`} style={place} aria-hidden="true">
+          <div className="mascot-bubble" key={dock.line}>
+            {dock.line}
+          </div>
         </div>
       )}
       {bubble && visible && !dock && (

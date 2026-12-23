@@ -2575,9 +2575,9 @@ html.has-cursor textarea {
   bottom: var(--s-4);
   z-index: 60;
   transform: translateX(-50%);
-  width: min(760px, calc(100% - 2 * var(--s-4)));
+  width: min(640px, calc(100% - 2 * var(--s-4)));
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3) var(--s-4);
   padding: var(--s-3) var(--s-4) var(--s-3);
@@ -2639,10 +2639,6 @@ html.has-cursor textarea {
   margin-left: var(--s-1);
   color: var(--text-3);
 }
-.tour-kairo {
-  align-self: center;
-  height: 52px;
-}
 /* Every line is laid out in the same grid cell, only the current one visible: the box is as tall as the
    longest one, so the bar keeps one height for the whole tour. */
 .tour-lines {
@@ -2658,7 +2654,7 @@ html.has-cursor textarea {
 .tour-sizer {
   visibility: hidden;
 }
-/* One Kairo at a time: the small one on the career timeline hides while the tour's is in the bar. */
+/* One Kairo at a time: the small one on the career timeline hides during the tour. */
 html.is-touring .tl-tick {
   visibility: hidden;
 }
@@ -2680,7 +2676,6 @@ html.is-touring .tl-tick {
   .tour-kairo {
     grid-area: kairo;
     align-self: stretch; /* as tall as the text */
-    height: auto;
     min-height: 80px;
   }
   .tour-actions {
@@ -2990,8 +2985,9 @@ html.is-touring .tl-tick {
 }
 
 /* ── Kairo the clock on the guided tour ────────────────────
-   useTourDock.js shrinks it and parks it (position: fixed) in its slot in the tour bar, above the bar's
-   glass (z-index 60); the inline transform and height do the flying. */
+   useTourDock.js shrinks it and parks it (position: fixed): in its slot in the tour bar, above the bar's
+   glass (z-index 60), or on a computer (.is-aside) in a corner above the bar, with its line in a bubble.
+   The inline transform and height do the flying. */
 .mascot.is-touring,
 .mascot-bubble-anchor.is-touring {
   position: fixed;
@@ -3008,6 +3004,31 @@ html.is-touring .tl-tick {
 }
 .mascot-bubble-anchor.is-touring {
   z-index: 62;
+}
+/* The orb's particles build it (OrbToClock.jsx sets --kairo-form, 0 to 1, as they land; without them it is
+   simply there). */
+.is-aside.is-touring {
+  z-index: 55;
+  opacity: var(--kairo-form, 1);
+}
+.is-aside .mascot-bubble {
+  top: auto;
+  bottom: 8%;
+  max-width: 240px;
+  font-size: var(--fs-sm);
+}
+.is-aside .mascot-bubble::after {
+  top: auto;
+  bottom: 14px;
+}
+.is-aside.is-left .mascot-bubble {
+  right: auto;
+  left: 82%;
+}
+.is-aside.is-left .mascot-bubble::after {
+  right: auto;
+  left: -6px;
+  transform: rotate(225deg);
 }
 .is-landing,
 .is-touring.is-still {

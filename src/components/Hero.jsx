@@ -9,6 +9,7 @@ import { LIGHT } from '../orb/orbTheme.js'
 import KairoOrb from './KairoOrb.jsx'
 import Mascot from './Mascot.jsx'
 import OrbGather from './OrbGather.jsx'
+import OrbToClock from './OrbToClock.jsx'
 import RoleDots from './RoleDots.jsx'
 
 // "AI Engineer at Quintesys, Bangalore"
@@ -68,16 +69,28 @@ function SplitText({ text }) {
 
 // The hero's golden orb, where Kairo stands (75% across, 32% down), about 0.475 of the hero's height
 // wide so its rim matches the click target in Mascot.jsx. The size moves in 20px steps so a window
-// resize does not rebuild the canvas every frame.
-function HeroOrb({ visible, reduce, heroRef, onFail }) {
+// resize does not rebuild the canvas every frame. It fades out while the tour shows the clock.
+function HeroOrb({ visible: revealed, reduce, heroRef, onFail }) {
   const [size, setSize] = useState(300)
+  const [touring, setTouring] = useState(false)
+  const visible = revealed && !touring
   // For the first few seconds after the reveal the orb has no fade (its pieces build it).
   const [intro, setIntro] = useState(true)
   useEffect(() => {
-    if (!visible) return
+    if (!revealed) return
     const t = setTimeout(() => setIntro(false), 4000)
     return () => clearTimeout(t)
-  }, [visible])
+  }, [revealed])
+  useEffect(() => {
+    const on = () => setTouring(true)
+    const off = () => setTouring(false)
+    window.addEventListener('kairo-tour', on)
+    window.addEventListener('kairo-tour-end', off)
+    return () => {
+      window.removeEventListener('kairo-tour', on)
+      window.removeEventListener('kairo-tour-end', off)
+    }
+  }, [])
   useEffect(() => {
     const el = heroRef.current
     if (!el) return
@@ -121,7 +134,7 @@ function HeroOrb({ visible, reduce, heroRef, onFail }) {
         aria-hidden="true"
       >
         {/* Not drawn until the reveal: during the particle intro the orb is not on screen yet. */}
-        <KairoOrb size={size} tail={tail} scrollApart={!reduce} onFail={onFail} onLight={onLight} paused={!visible} />
+        <KairoOrb size={size} tail={tail} scrollApart={!reduce} onFail={onFail} onLight={onLight} paused={!revealed} />
       </div>
     </>
   )
@@ -280,6 +293,7 @@ export default function Hero({ onTour }) {
 
       {orbOn ? <HeroOrb visible={split} reduce={reduce} heroRef={ref} onFail={onOrbFail} /> : null}
       {orbOn && !reduce ? <OrbGather /> : null}
+      {orbOn && !reduce ? <OrbToClock /> : null}
       <Mascot key={orbOn ? 'orb' : 'clock'} visible={split} orb={orbOn} />
 
       <div className="hero-right">

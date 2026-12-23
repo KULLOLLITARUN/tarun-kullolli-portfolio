@@ -72,13 +72,28 @@ try {
     check(!(await page.locator('.nav-burger').isVisible()), 'desktop: burger hidden')
     await page.waitForTimeout(1500)
     await page.evaluate(() => window.dispatchEvent(new Event('start-tour')))
-    await page.waitForSelector('.tour .tour-kairo canvas')
-    check(await page.locator('.tour-line').first().isVisible(), 'desktop: the tour bar shows the orb and its line')
+    await page.waitForSelector('.mascot.is-touring .mascot-svg')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.mascot.is-touring')).opacity === '1')
     check(
-      !(await page.locator('.mascot-bubble').isVisible()),
-      'desktop: no speech bubble over the page during the tour',
+      (await page.locator('.kairo-orb-hero.is-visible').count()) === 0,
+      'desktop: the orb turns into the small clock for the tour',
     )
+    check(
+      (await page.locator('.mascot-bubble').textContent()).startsWith("I'm Kairo"),
+      'desktop: the clock says the line of each stop in its bubble',
+    )
+    await page.click('.tour-actions button:has-text("Next")')
+    await page.waitForFunction(() => !document.querySelector('.mascot-bubble')?.textContent.startsWith("I'm Kairo"))
+    await page.waitForTimeout(1200)
+    const clear = await page.evaluate(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect()
+      const [k, b, bar] = [box('.mascot.is-touring'), box('.mascot-bubble'), box('.tour')]
+      return k.bottom <= bar.top && b.bottom <= bar.top && b.left >= 0 && b.right <= innerWidth
+    })
+    check(clear, 'desktop: the clock and its bubble stay above the tour bar, on the screen')
     await page.keyboard.press('Escape')
+    await page.waitForSelector('.kairo-orb-hero.is-visible')
+    check((await page.locator('.mascot').count()) === 0, 'desktop: after the tour Kairo is the orb again')
     check(errors.length === 0, `desktop: no console errors ${errors[0] ?? ''}`)
     await ctx.close()
   }

@@ -1,18 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { tourBarShift } from '../../hooks.js'
+import { dockPose, dockSide } from '../../kairoMotion.js'
 
-// The guided tour (Tour.jsx) on phones and tablets: Kairo the clock flies out of the hero into its slot
-// in the tour bar and looks at each step's element. Returns where it is parked ({ h, x, y }, or null in
-// the hero) and whether it is just taking off, when it must not be transitioned yet. The orb stays put.
+// The guided tour (Tour.jsx): Kairo the clock looks at each stop and hops. On phones and tablets it flies
+// out of the hero into its slot in the tour bar. On a computer (`orb`) the orb's particles build a small
+// one above the bar (OrbToClock.jsx), on the side away from what it shows, with the stop's line in a
+// bubble. Returns where it is parked ({ h, x, y, side, line }, or null in the hero) and whether it is
+// just taking off, when it must not be transitioned yet; `present` has a newly drawn clock join in.
 export function useTourDock({ svg, kairo, reduce, say, orb }) {
   const [dock, setDock] = useState(null)
   const [takeoff, setTakeoff] = useState(false)
+  const stop = useRef(null) // what it is showing: { el, line, side }
+
+  const present = useCallback(() => {
+    if (!kairo.current || !stop.current) return // on a computer the clock is only drawn once parked
+    kairo.current.tour(true)
+    kairo.current.lookAt(stop.current.el)
+    kairo.current.hop()
+  }, [kairo])
 
   useEffect(() => {
-    let touring = false
     let timer = 0
 
     const park = () => {
+      const { side, line } = stop.current
+      if (orb) {
+        const bar = document.querySelector('.tour')?.offsetHeight ?? 90
+        setDock({ ...dockPose(window.innerWidth, window.innerHeight, bar, side), side, line })
+        return
+      }
       const r = document.querySelector('.tour-kairo')?.getBoundingClientRect()
       if (!r) return
       const h = Math.round(Math.min(r.height, r.width / 0.8, 110))
@@ -23,11 +39,13 @@ export function useTourDock({ svg, kairo, reduce, say, orb }) {
       })
     }
 
-    const onStep = ({ detail: { target } }) => {
-      say(null) // the tour bar does the talking
-      if (orb) return
-      kairo.current.tour(true)
-      if (touring || reduce) park()
+    const onStep = ({ detail: { target, line } }) => {
+      say(null) // the tour does the talking
+      const first = !stop.current
+      const el = target ? document.querySelector(target) : null
+      const box = el?.getBoundingClientRect()
+      stop.current = { el, line, side: dockSide(box ? box.left + box.width / 2 : null, window.innerWidth) }
+      if (!first || reduce || orb) park()
       else {
         const from = svg.current.parentElement.getBoundingClientRect()
         setDock({ h: from.height, x: from.left, y: from.top })
@@ -37,20 +55,18 @@ export function useTourDock({ svg, kairo, reduce, say, orb }) {
           park()
         }, 60)
       }
-      touring = true
-      kairo.current.lookAt(target ? document.querySelector(target) : null)
-      kairo.current.hop()
+      present()
     }
     const onEnd = () => {
-      if (!touring) return
-      touring = false
+      if (!stop.current) return
+      stop.current = null
       clearTimeout(timer)
       setTakeoff(false)
       setDock(null)
-      kairo.current.tour(false)
+      kairo.current?.tour(false)
     }
     // Also after a resize has re-rendered the bar for the new width (Tour.jsx).
-    const onLayout = () => touring && park()
+    const onLayout = () => stop.current && park()
 
     window.addEventListener('kairo-tour', onStep)
     window.addEventListener('kairo-tour-end', onEnd)
@@ -63,7 +79,7 @@ export function useTourDock({ svg, kairo, reduce, say, orb }) {
       window.removeEventListener('resize', onLayout)
       window.removeEventListener('kairo-tour-layout', onLayout)
     }
-  }, [svg, kairo, reduce, say, orb])
+  }, [svg, kairo, reduce, say, orb, present])
 
-  return { dock, takeoff }
+  return { dock, takeoff, present }
 }

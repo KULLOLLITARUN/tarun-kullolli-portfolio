@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import { currentJob, experiments, profile } from '../data.js'
 import { scrollToCard, scrollToFit, scrollToStation, useNarrow, useWide } from '../hooks.js'
 import { shortCompany } from '../text.js'
-import KairoOrb from './KairoOrb.jsx'
 
 // `line` is what Kairo says (facts from the project READMEs and résumé only); `target` is the
 // element the clock looks at. One stop per project (its tourLine in data.js), so a new project joins the
@@ -55,11 +54,11 @@ export default function Tour({ onEnd }) {
   const wide = useWide()
 
   // An effect event, because only a new step scrolls: turning the phone (`narrow`) must not.
-  const show = useEffectEvent(({ id, card, head, fit, target }) => {
+  const show = useEffectEvent(({ id, card, head, fit, target, line }) => {
     if (narrow && head) scrollToFit(head, fit)
     else if (card && !narrow) scrollToCard(card)
     else scrollToStation(id)
-    window.dispatchEvent(new CustomEvent('kairo-tour', { detail: { target } }))
+    window.dispatchEvent(new CustomEvent('kairo-tour', { detail: { target, line } }))
   })
   useEffect(() => show(STEPS[step]), [step])
   useEffect(() => () => window.dispatchEvent(new Event('kairo-tour-end')), [])
@@ -102,12 +101,11 @@ export default function Tour({ onEnd }) {
           />
         ))}
       </div>
-      {/* Kairo: the orb on a computer; elsewhere the clock flies into this slot (useTourDock.js). */}
-      <span className="tour-kairo" aria-hidden="true">
-        {wide && <KairoOrb size={52} density={0.3} ticks={false} />}
-      </span>
-      {/* The tour's only live region: the step, and Kairo's line, in a box as tall as the longest line, so
-          the bar never changes height. */}
+      {/* On phones and tablets Kairo the clock flies into this slot (useTourDock.js). */}
+      {!wide && <span className="tour-kairo" aria-hidden="true" />}
+      {/* The tour's only live region: the step and Kairo's line. On a computer the line shows in the
+          bubble beside Kairo; elsewhere it is here, in a box as tall as the longest one, so the bar never
+          changes height. */}
       <div className="tour-say" aria-live="polite">
         <p className="tour-text">
           <strong>{STEPS[step].label}</strong>{' '}
@@ -115,14 +113,18 @@ export default function Tour({ onEnd }) {
             {step + 1} of {STEPS.length}
           </span>
         </p>
-        <div className="tour-lines">
-          <p className="tour-line">{STEPS[step].line}</p>
-          {STEPS.map((s, i) => (
-            <p key={i} className="tour-line tour-sizer" aria-hidden="true">
-              {s.line}
-            </p>
-          ))}
-        </div>
+        {wide ? (
+          <p className="sr-only">{STEPS[step].line}</p>
+        ) : (
+          <div className="tour-lines">
+            <p className="tour-line">{STEPS[step].line}</p>
+            {STEPS.map((s, i) => (
+              <p key={i} className="tour-line tour-sizer" aria-hidden="true">
+                {s.line}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
       <div className="tour-actions">
         <button type="button" className="chip" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>

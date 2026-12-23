@@ -691,6 +691,17 @@ html.has-cursor textarea {
   font-weight: 500;
   line-height: 1.2;
   color: var(--amber);
+  position: relative;
+}
+.role-text {
+  display: inline-block;
+}
+/* The dots it opens up into under the mouse; RoleDots.jsx leaves 14px round the text for them. */
+.role-dots {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  pointer-events: none;
 }
 .hero-quote {
   max-width: 44ch;

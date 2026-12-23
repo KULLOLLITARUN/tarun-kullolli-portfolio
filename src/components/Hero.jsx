@@ -9,6 +9,7 @@ import { LIGHT } from '../orb/orbTheme.js'
 import KairoOrb from './KairoOrb.jsx'
 import Mascot from './Mascot.jsx'
 import OrbGather from './OrbGather.jsx'
+import RoleDots from './RoleDots.jsx'
 
 // "AI Engineer at Quintesys, Bangalore"
 const ROLE = `${currentJob.title} at ${shortCompany(currentJob.org)}, ${profile.location.split(',')[0]}`
@@ -129,6 +130,7 @@ function HeroOrb({ visible, reduce, heroRef, onFail }) {
 export default function Hero({ onTour }) {
   const ref = useRef(null)
   const nameRef = useRef(null)
+  const roleRef = useRef(null)
   const [particles, setParticles] = useState(canRunParticles)
   const reduce = useReducedMotion()
   const wide = useWide()
@@ -253,7 +255,10 @@ export default function Hero({ onTour }) {
           </p>
         </div>
         <p className="hero-role">
-          <SplitText text={ROLE} />
+          <span ref={roleRef} className="role-text">
+            <SplitText text={ROLE} />
+          </span>
+          {particles && resolved && !reduce ? <RoleDots textRef={roleRef} /> : null}
         </p>
         <p className="hero-quote">
           <SplitText text={profile.tagline} />

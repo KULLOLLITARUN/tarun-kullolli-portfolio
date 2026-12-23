@@ -431,6 +431,22 @@ try {
       }
       check(got === `${name} 6`, `cursor: frames ${sel} and names it (${got})`)
     }
+    // The job title opens into dots under the mouse and closes again behind it.
+    await page.waitForSelector('.role-dots', { state: 'attached', timeout: 30000 })
+    const holed = (want) =>
+      page
+        .waitForFunction((w) => !!document.querySelector('.role-text').style.maskImage === w, want, { timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        )
+    await page.waitForFunction(
+      () => getComputedStyle([...document.querySelectorAll('.role-text .char')].at(-1)).opacity === '1',
+    )
+    await page.hover('.role-text')
+    const opened = await holed(true)
+    await page.mouse.move(640, 790)
+    check(opened && (await holed(false)), 'job title: opens into dots under the mouse and closes again')
     await ctx.close()
   }
 

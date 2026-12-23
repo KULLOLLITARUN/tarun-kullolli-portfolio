@@ -83,8 +83,24 @@ function Precompile({ onDone }) {
   return null
 }
 
+// A browser short of graphics memory can take the canvas away, and it then paints solid white behind the
+// page. Hide it at once and tell the hero, which removes the scene: the page keeps its dark background.
+function WatchContext({ onLost }) {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    const canvas = gl.domElement
+    const lost = () => {
+      canvas.style.visibility = 'hidden'
+      onLost()
+    }
+    canvas.addEventListener('webglcontextlost', lost)
+    return () => canvas.removeEventListener('webglcontextlost', lost)
+  }, [gl, onLost])
+  return null
+}
+
 // The particle sky behind the page and the name that forms in it (desktop and tablet; Hero.jsx decides).
-export default function ParticleScene({ split, resolved, nameAnchor, reduce, wide, onFormed, onSwept }) {
+export default function ParticleScene({ split, resolved, nameAnchor, reduce, wide, onFormed, onSwept, onLost }) {
   const ndc = usePointer()
   const [compiled, setCompiled] = useState(false)
   const [onCompiled] = useState(() => () => setCompiled(true))
@@ -95,6 +111,7 @@ export default function ParticleScene({ split, resolved, nameAnchor, reduce, wid
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       frameloop={compiled ? 'always' : 'never'}
     >
+      <WatchContext onLost={onLost} />
       <AdaptiveResolution />
       <Precompile onDone={onCompiled} />
       <StarField ndc={ndc} wide={wide} reduce={reduce} split={split} />

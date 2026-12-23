@@ -144,7 +144,7 @@ function Slab({ src, radius, pointer, reduce, onReady }) {
   )
 }
 
-export default function ShotStage({ src, radius, hostRef, reduce, onReady }) {
+export default function ShotStage({ src, radius, hostRef, reduce, onReady, onLost }) {
   // Pointer position over the screenshot, -1..1 on each axis; read every frame, never a React state.
   const pointer = useRef({ x: 0, y: 0, active: false })
   const invalidateRef = useRef(null)
@@ -187,6 +187,8 @@ export default function ShotStage({ src, radius, hostRef, reduce, onReady }) {
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
         onCreated={(state) => {
           invalidateRef.current = state.invalidate
+          // Taken away by the browser, the canvas would paint white: bring the plain image back.
+          state.gl.domElement.addEventListener('webglcontextlost', onLost)
         }}
       >
         <Suspense fallback={null}>

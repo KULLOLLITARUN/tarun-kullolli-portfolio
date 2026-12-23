@@ -10,6 +10,9 @@ import KairoOrb from './KairoOrb.jsx'
 import Mascot from './Mascot.jsx'
 import OrbGather from './OrbGather.jsx'
 
+// "AI Engineer at Quintesys, Bangalore"
+const ROLE = `${currentJob.title} at ${shortCompany(currentJob.org)}, ${profile.location.split(',')[0]}`
+
 // Three.js loads after the text has painted, so recruiters see content first.
 const ParticleScene = lazy(() => import('./ParticleScene.jsx'))
 
@@ -24,12 +27,12 @@ function canRunParticles() {
   return hasWebGL()
 }
 
-// Particles trace the real typeface, so wait (briefly) for Geist.
+// Particles trace the real typeface, so wait (briefly) for the name's font.
 function useFontsReady() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     let alive = true
-    const load = document.fonts?.load ? document.fonts.load('600 100px Geist') : Promise.resolve()
+    const load = document.fonts?.load ? document.fonts.load("600 100px 'Archivo Wide'") : Promise.resolve()
     Promise.race([load, new Promise((r) => setTimeout(r, 1500))])
       .catch(() => {})
       .then(() => alive && setReady(true))
@@ -48,11 +51,7 @@ function SplitText({ text }) {
       <span className="sr-only split-sr">{text}</span>
       {text.split(' ').map((word, w) => (
         <Fragment key={w}>
-          {w > 0 && (
-            <span className="word-gap" aria-hidden="true">
-              {' '}
-            </span>
-          )}
+          {w > 0 && <span aria-hidden="true"> </span>}
           <span className="word" aria-hidden="true">
             {[...word].map((ch, i) => (
               <span className="char" key={i}>
@@ -130,7 +129,7 @@ function HeroOrb({ visible, reduce, heroRef, onFail }) {
 export default function Hero({ onTour }) {
   const ref = useRef(null)
   const nameRef = useRef(null)
-  const [particles] = useState(canRunParticles)
+  const [particles, setParticles] = useState(canRunParticles)
   const reduce = useReducedMotion()
   const wide = useWide()
   const fontsReady = useFontsReady()
@@ -143,6 +142,12 @@ export default function Hero({ onTour }) {
   const [split, setSplit] = useState(() => reduce || !particles)
   // Phase 3 ("resolved"): the particles hand over to the crisp, solid name.
   const [resolved, setResolved] = useState(() => reduce || !particles)
+  // The browser took the graphics away: carry on without particles, with everything already in place.
+  const onLost = useCallback(() => {
+    setParticles(false)
+    setSplit(true)
+    setResolved(true)
+  }, [])
   // The pause between the golden sweep and moving the name aside; cleared if the hero goes away first.
   const splitTimer = useRef()
   useEffect(() => () => clearTimeout(splitTimer.current), [])
@@ -174,18 +179,6 @@ export default function Hero({ onTour }) {
     const t = setTimeout(() => setSplit(true), 7000)
     return () => clearTimeout(t)
   }, [])
-
-  useEffect(() => {
-    if (reduce) return
-    const a = animate(ref.current.querySelectorAll('.hud'), {
-      opacity: [0, 1],
-      translateY: [-8, 0],
-      delay: stagger(120, { start: 300 }),
-      duration: 900,
-      ease: 'outExpo',
-    })
-    return () => a.revert()
-  }, [reduce])
 
   useEffect(() => {
     if (!split || reduce) return
@@ -236,17 +229,14 @@ export default function Hero({ onTour }) {
                 splitTimer.current = setTimeout(() => setSplit(true), 2400)
               }}
               onSwept={() => setResolved(true)}
+              onLost={onLost}
             />
           </Suspense>
         ) : null}
       </div>
 
-      <p className="hud">
-        {currentJob.title} at {shortCompany(currentJob.org)}, {profile.location.split(',')[0]}
-      </p>
-
       <h1 id="hero-title" className="sr-only">
-        {profile.name}, {profile.role}
+        {profile.name}, {ROLE}
       </h1>
 
       <div className="hero-left">
@@ -261,7 +251,7 @@ export default function Hero({ onTour }) {
             ))}
         </p>
         <p className="hero-role">
-          <SplitText text={profile.role} />
+          <SplitText text={ROLE} />
         </p>
         <p className="hero-quote">
           <SplitText text={profile.tagline} />

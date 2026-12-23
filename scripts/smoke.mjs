@@ -151,7 +151,7 @@ try {
       lit > 0 && note.includes(`uses ${lit} `),
       `skills: picking a project lights the skills it uses (${note.trim()})`,
     )
-    check((await page.locator('.sky-lines line.is-lit').count()) === lit, 'skills: one lit line per skill')
+    check((await page.locator('.sky-lines path.is-lit').count()) === lit, 'skills: one lit line per skill')
     await page.locator('.sky-note a').click()
     await page.waitForSelector('#project-detail')
     check(page.url().endsWith('/work/markpull'), 'skills: its link opens the case study')
@@ -315,10 +315,11 @@ try {
   // Accessibility of the other states: the command menu, an open case study, recruiter mode and
   // the phone-only Day theme.
   const scan = async (page, name) => {
-    // The hero's HUD lines fade in from opacity 0 after the page loads; scanned mid-fade their text
+    // The hero's lines fade in from opacity 0 after the page loads; scanned mid-fade their text
     // is nearly invisible and axe reports a contrast failure that isn't real.
     await page.waitForFunction(
-      () => [...document.querySelectorAll('.hud')].every((e) => Number(getComputedStyle(e).opacity) >= 0.99),
+      () =>
+        [...document.querySelectorAll('.hero-links.reveal')].every((e) => Number(getComputedStyle(e).opacity) >= 0.99),
       null,
       { timeout: 10000 },
     )
@@ -407,6 +408,28 @@ try {
     check((await page.locator('.theme-picker').count()) === 1, 'desktop: a click on the orb opens the colour picker')
     const cursor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-links a')).cursor)
     check(cursor !== 'none', `desktop: the normal mouse pointer (${cursor})`)
+    await ctx.close()
+  }
+
+  // A browser short of graphics memory takes the canvas away and paints it white: the scene must go,
+  // leaving the dark page with the name and the cards in place.
+  {
+    const { ctx, page } = await open(browser, { width: 1280, height: 800 })
+    const canvas = page.locator('.hero-canvas canvas')
+    await canvas.waitFor({ timeout: 30000 })
+    await page.waitForTimeout(1500)
+    await canvas.evaluate((c) => c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    await page.waitForTimeout(2500)
+    check((await canvas.count()) === 0, 'graphics lost: the star scene is removed')
+    const seen = await page.evaluate(() =>
+      ['.hero-name', '.hero-links', '#experiments .holo-card'].map((s) =>
+        Number(getComputedStyle(document.querySelector(s)).opacity),
+      ),
+    )
+    check(
+      seen.every((o) => o > 0.9),
+      `graphics lost: the name, buttons and cards still show (${seen})`,
+    )
     await ctx.close()
   }
 

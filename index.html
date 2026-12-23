@@ -10,6 +10,7 @@
     <!-- fonts.css is imported from main.jsx, so without this the font is only found after the
          JS runs and ~940 elements restyle mid-intro when it lands. This is the face the first
          screen uses (latin-ext is left to load on demand). -->
+    <link rel="preload" href="/src/fonts/archivo-wide-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>Tarun Kullolli | AI Engineer, LLM and RAG, Bangalore</title>
     <meta
@@ -24,7 +25,7 @@
     <meta property="og:title" content="Tarun Kullolli, AI Engineer" />
     <meta
       property="og:description"
-      content="AI Engineer at Quintesys. I build AI tools you can check: answers with sources, and data marked on the page it came from."
+      content="AI Engineer at Quintesys. I build AI tools that show their work: where an answer came from, and how to check it."
     />
     <meta property="og:image" content="__SITE__og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -37,7 +38,7 @@
     <meta name="twitter:title" content="Tarun Kullolli, AI Engineer" />
     <meta
       name="twitter:description"
-      content="AI Engineer at Quintesys. I build AI tools you can check: answers with sources, and data marked on the page it came from."
+      content="AI Engineer at Quintesys. I build AI tools that show their work: where an answer came from, and how to check it."
     />
     <meta name="twitter:image" content="__SITE__og.jpg" />
   </head>

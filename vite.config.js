@@ -21,11 +21,14 @@ function structuredDataTag() {
 
 // Puts a plain-HTML copy of the content (server/staticContent.js) inside <div id="root"> so crawlers
 // that do not run JavaScript still see the page. React replaces it on load.
+// The dev server loads the styles late, so there it would flash as black text on white: it gets a dark page.
 function staticContentTag() {
   return {
     name: 'static-content',
-    transformIndexHtml: (html) =>
-      html.replace('<div id="root"></div>', () => `<div id="root">${staticContentHtml()}</div>`),
+    transformIndexHtml: (html, { server }) =>
+      server
+        ? [{ tag: 'style', children: 'html { background: #000 }', injectTo: 'head' }]
+        : html.replace('<div id="root"></div>', () => `<div id="root">${staticContentHtml()}</div>`),
   }
 }
 

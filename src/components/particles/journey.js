@@ -69,6 +69,8 @@ export function createJourney() {
       // ── The cards.
       const cards = all('#experiments .holo-card', MAX_CARDS)
       const cardRects = cards.map((el) => rectOf(el.querySelector('.holo') || el))
+      // Under an open case study the cards cannot be seen, but closing it shows them at once.
+      const covered = cards[0]?.parentElement.inert
       const landing = cards.length ? rectOf(document.getElementById('experiments')).top - LANDING : 0
       let cardsDone = 0
       let cardsLeave = 0
@@ -91,6 +93,7 @@ export function createJourney() {
         // During the intro (`waiting`) they stay hidden until its particles are free.
         let shown = waiting && !snap ? 0 : 1
         if (on) shown = smoothstep(0.65, 0.97, travel[i]) * stay(progress.timeline, r, c.height)
+        if (covered) shown = 1
         const opacity = String(+shown.toFixed(3))
         const filter = shown >= 1 ? 'none' : `blur(${+((1 - shown) * 8).toFixed(1)}px)`
         if (card.style.opacity !== opacity || card.style.filter !== filter)

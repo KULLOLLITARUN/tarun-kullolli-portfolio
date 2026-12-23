@@ -182,12 +182,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Nav
-        recruiter={recruiter}
-        onToggleRecruiter={() => setRecruiter((r) => !r)}
-        onPalette={() => setPaletteOpen(true)}
-        onTour={startTour}
-      />
+      <Nav recruiter={recruiter} onToggleRecruiter={() => setRecruiter((r) => !r)} onTour={startTour} />
       <main id="main">
         {recruiter ? (
           <RecruiterView onCopyEmail={copyEmail} />

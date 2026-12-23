@@ -31,8 +31,8 @@ const setFont = (ctx, font, spacing) => {
 // it has moved aside). `delay` runs 0…1 from left to right, so the name is written as they land.
 export function namePoints(words, maxPoints) {
   const size = 220
-  const font = `600 ${size}px Geist, system-ui, sans-serif`
-  const spacing = size * 0.04
+  const font = `600 ${size}px 'Archivo Wide', system-ui, sans-serif`
+  const spacing = size * 0.01
   const ruler = document.createElement('canvas').getContext('2d')
   setFont(ruler, font, spacing)
   const sampled = words.map((word) => {
@@ -81,8 +81,8 @@ export function namePoints(words, maxPoints) {
 // they map straight onto the element's box. Font settings mirror .contact-title.
 export function wordPoints(text) {
   const size = 200
-  const font = `300 ${size}px Geist, system-ui, sans-serif`
-  const spacing = size * -0.03
+  const font = `600 ${size}px 'Archivo Wide', system-ui, sans-serif`
+  const spacing = size * -0.01
   const ruler = document.createElement('canvas').getContext('2d')
   setFont(ruler, font, spacing)
   const m = ruler.measureText(text)

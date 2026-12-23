@@ -6,7 +6,7 @@
 export const profile = {
   name: 'Tarun Kullolli',
   role: 'AI Engineer',
-  tagline: 'I build AI tools you can check: answers with sources, and data marked on the page it came from.',
+  tagline: 'I build AI tools that show their work: where an answer came from, and how to check it.',
   summary:
     'AI Engineer at Quintesys with a full-stack foundation in Django, React and Node. ' +
     'Builds LLM-powered systems (agentic RAG, self-healing extraction pipelines, developer tooling) ' +

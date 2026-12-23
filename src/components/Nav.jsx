@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data.js'
 
-// Ctrl+K on Windows/Linux, ⌘K on Apple devices.
-const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
-
 const LINKS = [
   ['#experiments', 'Work'],
   ['#acts', 'Career'],
   ['#system', 'Skills'],
   ['#contact', 'Contact'],
 ]
+
+const AWAY_PX = 24 // scrolled this far one way before the bar hides or returns
 
 function Switch({ recruiter, onToggle, className = '', children }) {
   return (
@@ -28,7 +27,7 @@ function Switch({ recruiter, onToggle, className = '', children }) {
   )
 }
 
-export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour }) {
+export default function Nav({ recruiter, onToggleRecruiter, onTour }) {
   // The menu sheet for screens too narrow for the section links (the burger button).
   const [open, setOpen] = useState(false)
   const header = useRef(null)
@@ -60,6 +59,39 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
 
   const close = () => setOpen(false)
 
+  // At the top of the page the bar is clear, so the stars run to the edge. It turns solid once the page
+  // moves under it, and shows the name once the big one has scrolled away. Scrolling down slides the bar
+  // out of the way; scrolling up brings it back.
+  const [atTop, setAtTop] = useState(() => window.scrollY < 8)
+  const [bigName, setBigName] = useState(!recruiter)
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    let turn = window.scrollY // where the scrolling last changed direction
+    let last = turn
+    let down = false
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y !== last && y > last !== down) {
+        down = y > last
+        turn = last
+      }
+      last = y
+      // A few pixels of wobble are not a decision to scroll.
+      if (y < header.current.offsetHeight) setAway(false)
+      else if (Math.abs(y - turn) > AWAY_PX) setAway(down)
+      setAtTop(y < 8)
+      const name = document.querySelector('.hero-name')
+      setBigName(!!name && name.getBoundingClientRect().bottom > header.current.offsetHeight)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [recruiter])
+
   // Highlight the link of the section that crosses a band near the middle of the screen.
   const [active, setActive] = useState('')
   useEffect(() => {
@@ -81,11 +113,10 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
   }, [recruiter])
 
   return (
-    <header className="nav" ref={header}>
-      <a href="#top" className="wordmark">
-        Tarun Kullolli<span className="sr-only">, back to top</span>
-      </a>
-
+    <header
+      className={`nav${atTop ? ' is-top' : ''}${bigName ? ' has-big-name' : ''}${away && !open ? ' is-away' : ''}`}
+      ref={header}
+    >
       {!recruiter && (
         <nav aria-label="Sections" className="nav-links">
           {LINKS.map(([href, label]) => (
@@ -95,6 +126,10 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
           ))}
         </nav>
       )}
+
+      <a href="#top" className="wordmark">
+        Tarun Kullolli<span className="sr-only">, back to top</span>
+      </a>
 
       <div className="nav-actions">
         <Switch recruiter={recruiter} onToggle={onToggleRecruiter} className="nav-switch">
@@ -107,15 +142,6 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
         <a className="chip chip-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Resume
         </a>
-        <button
-          type="button"
-          className="icon-btn kbd-btn"
-          onClick={onPalette}
-          aria-label={`Open command menu, ${IS_APPLE ? '⌘K' : 'Ctrl K'}`}
-          title={`Command menu (${IS_APPLE ? '⌘K' : 'Ctrl+K'})`}
-        >
-          <span aria-hidden="true">{IS_APPLE ? '⌘K' : 'Ctrl K'}</span>
-        </button>
         <button
           ref={burger}
           type="button"

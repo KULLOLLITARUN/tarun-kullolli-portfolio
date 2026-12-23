@@ -57,6 +57,7 @@
   --white-08: rgba(255, 255, 255, 0.8);
 
   --font-print: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+  --font-wide: 'Archivo Wide', 'Arial Black', var(--font);
   --font: 'Geist', 'Geist Fallback', system-ui, -apple-system, sans-serif;
 
   --fs-xs: 0.75rem;
@@ -65,7 +66,6 @@
   --fs-lg: 1.25rem;
   --fs-xl: clamp(1.5rem, 1.2rem + 1vw, 1.75rem);
   --fs-2xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-  --fs-3xl: clamp(2.5rem, 1.5rem + 4.5vw, 5rem);
 
   --s-1: 4px;
   --s-2: 8px;
@@ -261,48 +261,97 @@ summary,
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: var(--s-4);
   height: 72px;
   padding: 0 var(--gutter);
+  transition: translate 280ms var(--ease);
+}
+/* Away while the page scrolls down, unless the keyboard is in it. */
+.nav.is-away:not(:has(:focus-visible)) {
+  translate: 0 -100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none;
+  }
+}
+/* The dark strip is its own layer, so it can fade in once the page moves under the bar. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--nav-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
+  transition: opacity var(--t-med);
+}
+.nav.is-top::before {
+  opacity: 0;
 }
 .wordmark {
+  grid-column: 2;
   text-transform: uppercase;
-  font-weight: 500;
-  font-size: var(--fs-lg);
-  letter-spacing: 0.18em;
+  font-family: var(--font-wide);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    opacity var(--t-med),
+    visibility var(--t-med);
+}
+/* The big name is on screen: once is enough. */
+.has-big-name .wordmark {
+  visibility: hidden;
+  opacity: 0;
 }
 .nav-links {
   display: flex;
-  gap: var(--s-1);
+  gap: var(--s-5);
 }
 .nav-links a {
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
+  position: relative;
+  padding: var(--s-2) 0;
   font-weight: 500;
   color: var(--nav-text);
   text-decoration: none;
-  transition:
-    color var(--t-fast),
-    background var(--t-fast);
+  transition: color var(--t-fast);
+}
+/* A line under the section on screen. */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  background: var(--amber);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--t-med) var(--ease);
 }
 .nav-links a:hover,
 .nav-links a[aria-current] {
   color: var(--text);
-  background: var(--wash);
+}
+.nav-links a[aria-current]::after {
+  scale: 1;
 }
 .nav-actions {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--s-2);
+}
+/* Resume is the one solid button; the switch needs no box. */
+.nav-switch,
+.nav-switch:hover {
+  border-color: transparent;
+  background: none;
 }
 .switch-track {
   position: relative;
@@ -348,19 +397,24 @@ summary,
     border-color var(--t-fast),
     transform 160ms var(--ease);
 }
-.icon-btn.kbd-btn {
-  width: auto;
-  padding: 0 var(--s-3);
-  font-size: var(--fs-xs);
-}
 .icon-btn:hover {
   color: var(--text);
   border-color: var(--line-strong);
 }
 
 @media (max-width: 1024px) {
+  .nav {
+    grid-template-columns: 1fr auto;
+  }
   .nav-links {
     display: none;
+  }
+  .wordmark {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .nav-actions {
+    grid-column: 2;
   }
 }
 @media (max-width: 640px) {
@@ -369,7 +423,6 @@ summary,
   }
   .wordmark {
     font-size: 13px;
-    letter-spacing: 0.12em;
   }
   .nav-actions .chip {
     padding: 0 var(--s-2);
@@ -386,7 +439,7 @@ summary,
   }
   .wordmark {
     font-size: 11.5px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
   }
   .nav-actions {
     gap: 6px;
@@ -421,15 +474,7 @@ summary,
   z-index: -1;
   pointer-events: none;
 }
-.hud {
-  position: absolute;
-  top: 96px;
-  left: var(--gutter);
-  z-index: 2;
-  font-size: var(--fs-sm);
-  color: var(--nav-text);
-}
-/* Left column: name, role, pitch and links share one left edge (aligned with the HUD). */
+/* Left column: name, role, pitch and links share one left edge (aligned with the menu). */
 .hero-left {
   position: absolute;
   left: 0;
@@ -451,16 +496,17 @@ summary,
   pointer-events: none;
   background: radial-gradient(ellipse 62% 58% at 34% 52%, var(--black-072), var(--black-035) 55%, transparent 78%);
 }
-/* Same metrics as the particle sampler (Geist 600, 0.04em tracking, 0.98 leading)
+/* Same metrics as the particle sampler (Archivo Wide 600, 0.01em tracking, 0.98 leading)
    so the particles land exactly on these letters before dissolving. */
 .hero-name {
   display: inline-flex;
   flex-direction: column;
   margin: 0 0 var(--s-3);
+  font-family: var(--font-wide);
   font-weight: 600;
-  font-size: clamp(48px, 6.4vw, 124px);
+  font-size: clamp(48px, 6vw, 116px);
   line-height: 0.98;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--text);
   opacity: 0;
   transition: opacity 1600ms var(--ease);
@@ -511,13 +557,6 @@ summary,
   display: inline-block;
   white-space: nowrap;
 }
-/* The gap between the animated words is a real space, so copied text reads "AI Engineer", not
-   "AIEngineer". */
-.word-gap {
-  display: inline-block;
-  width: 0.28em;
-  white-space: pre;
-}
 /* The screen-reader copy of split text stays out of a copy-paste (the visible words carry it). */
 .split-sr {
   user-select: none;
@@ -553,7 +592,6 @@ summary,
 }
 
 /* Elements start hidden only when the anime.js intro will run. */
-.js .intro .hud,
 .js .intro .hero-role .char,
 .js .intro .hero-quote .char,
 .js .intro .reveal {
@@ -905,24 +943,9 @@ summary,
 .chat-chips::-webkit-scrollbar {
   display: none;
 }
-/* Laptops and up: a mouse user must be able to reach every chip, so no hidden scrollbar. Tall
-   screens wrap them onto a second row; on short ones that row would squeeze Kairo's greeting, so the
-   row stays and shows a thin scrollbar instead. Phones keep the swipeable row. */
+/* Laptops and up: a mouse user must be able to reach every chip, so they wrap onto a second row.
+   Phones keep the swipeable row. */
 @media (min-width: 900px) {
-  .chat-chips {
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-  }
-  .chat-chips::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-  }
-  .chat-chips::-webkit-scrollbar-thumb {
-    border-radius: 3px;
-    background: var(--line-strong);
-  }
-}
-@media (min-width: 900px) and (min-height: 760px) {
   .chat-chips {
     flex-wrap: wrap;
     overflow-x: visible;
@@ -1013,7 +1036,6 @@ summary,
     --kairo-h: 180px;
     min-height: 846px;
   }
-  .hud,
   .tour-link {
     display: none;
   }
@@ -1029,7 +1051,7 @@ summary,
     font-size: 12vw;
   }
   .hero-role {
-    font-size: var(--fs-lg);
+    font-size: min(var(--fs-lg), 5vw); /* one line, down to the smallest phones */
   }
   .hero-quote {
     max-width: 36ch;
@@ -1143,10 +1165,10 @@ summary,
   );
 }
 .section-head h2 {
-  font-size: var(--fs-2xl);
-  font-weight: 400;
+  font-family: var(--font-wide);
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
 }
 .section-lede {
   margin-top: var(--s-4);
@@ -1178,6 +1200,8 @@ summary,
 .act {
   --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
   --sky: var(--glass-rgb);
+}
+.holo-card {
   position: relative;
   scroll-margin-top: 96px;
   perspective: 1200px;
@@ -1762,9 +1786,9 @@ summary,
 }
 .act h3 {
   margin-top: var(--s-2);
-  font-size: var(--fs-xl);
+  font-size: 1.375rem; /* the longest title fits on one line on a laptop */
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 .act-period {
   font-size: var(--fs-sm);
@@ -1882,8 +1906,7 @@ summary,
 .sky-map {
   position: relative;
   display: grid;
-  grid-template-columns: auto auto auto;
-  justify-content: space-between;
+  grid-template-columns: 1fr 220px 1fr;
   row-gap: var(--s-6);
 }
 .sky-lines {
@@ -1894,18 +1917,19 @@ summary,
   overflow: visible;
   pointer-events: none;
 }
-.sky-lines line {
+.sky-lines path {
+  fill: none;
   stroke: rgb(var(--glass-soft-rgb));
-  stroke-width: 1;
-  opacity: 0.3;
+  stroke-width: 1.25;
+  opacity: 0.45;
   transition: opacity 200ms var(--ease);
 }
-.is-picking .sky-lines line {
-  opacity: 0.07;
+.is-picking .sky-lines path {
+  opacity: 0.08;
 }
-.sky-lines line.is-lit {
+.sky-lines path.is-lit {
   stroke: var(--amber);
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   opacity: 0.9;
 }
 .sky-projects {
@@ -1913,28 +1937,28 @@ summary,
   grid-area: 1 / 2;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
+  justify-content: space-between;
+  padding: var(--s-6) 0 var(--s-2);
 }
 .sky-project {
   position: relative;
-  padding: var(--s-3) var(--s-5);
+  padding: 18px var(--s-4);
   border: 1px solid rgba(var(--glass-soft-rgb), 0.55);
   border-radius: var(--r-sm);
   background: linear-gradient(180deg, rgba(var(--glass-soft-rgb), 0.16), rgba(var(--glass-soft-rgb), 0.05)), var(--bg);
-  box-shadow: 0 0 18px rgba(var(--glass-rgb), 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    /* the slab's thickness, like the project cards */ 2px 2px 0 rgba(var(--glass-soft-rgb), 0.26),
+    4px 4px 0 rgba(var(--glass-soft-rgb), 0.15),
+    0 0 22px rgba(var(--glass-rgb), 0.2);
   color: var(--text);
   font: inherit;
+  font-size: var(--fs-lg);
   font-weight: 500;
   cursor: pointer;
   transition:
     border-color 200ms var(--ease),
     box-shadow 200ms var(--ease);
-}
-.sky-project:nth-child(odd) {
-  translate: -14px 0;
-}
-.sky-project:nth-child(even) {
-  translate: 14px 0;
 }
 .sky-project.is-lit {
   border-color: var(--amber);
@@ -1949,10 +1973,12 @@ summary,
 }
 .sky-side.is-left {
   grid-area: 1 / 1;
+  justify-self: start;
   text-align: right;
 }
 .sky-side.is-right {
   grid-area: 1 / 3;
+  justify-self: end;
 }
 .sky-side h3 {
   margin-bottom: var(--s-2);
@@ -1961,8 +1987,8 @@ summary,
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: 5px 0;
-  color: var(--text-2);
+  padding: 6px 0;
+  color: var(--text);
   transition:
     color 200ms var(--ease),
     opacity 200ms var(--ease);
@@ -1970,33 +1996,15 @@ summary,
 .is-left .sky-skill {
   flex-direction: row-reverse;
 }
-/* Uneven, like stars rather than a list. */
-.is-left .sky-skill:nth-child(3n + 1) {
-  margin-right: 34px;
-}
-.is-left .sky-skill:nth-child(3n) {
-  margin-right: 14px;
-}
-.is-right .sky-skill:nth-child(3n + 1) {
-  margin-left: 30px;
-}
-.is-right .sky-skill:nth-child(3n) {
-  margin-left: 12px;
-}
-.sky-skill:not([style*='--n: 0']) {
-  color: var(--text);
-}
 .sky-star {
   flex: none;
   width: calc(5px + var(--n) * 2.5px);
+  margin-inline: calc(8px - (5px + var(--n) * 2.5px) / 2); /* the centres line up */
   aspect-ratio: 1;
   border-radius: 50%;
   background: rgb(var(--glass-pale-rgb));
   box-shadow: 0 0 calc(var(--n) * 6px) calc(var(--n) * 1px) rgba(var(--glass-rgb), 0.75);
   transition: background 200ms var(--ease);
-}
-[style*='--n: 0'] .sky-star {
-  background: var(--text-3);
 }
 .is-picking .sky-skill:not(.is-lit) {
   opacity: 0.45;
@@ -2008,6 +2016,12 @@ summary,
 .sky-note {
   grid-area: 2 / 1 / 3 / -1;
   text-align: center;
+  color: var(--text-2);
+}
+.sky-also {
+  margin-top: var(--s-3);
+  text-align: center;
+  font-size: var(--fs-sm);
   color: var(--text-2);
 }
 .sky-note a {
@@ -2029,10 +2043,21 @@ summary,
     margin-bottom: var(--s-4);
   }
   .sky-project {
-    padding-inline: var(--s-3);
+    padding: var(--s-3);
+    font-size: var(--fs-md);
   }
-  .sky-project:nth-child(n) {
-    translate: none;
+  .sky-projects {
+    padding: 0;
+  }
+  .sky-star {
+    margin-inline: 0;
+  }
+  .sky-also {
+    margin-top: var(--s-5);
+    text-align: left;
+  }
+  .sky-side.is-right {
+    justify-self: stretch;
   }
   .sky-side.is-left {
     margin-bottom: var(--s-6);
@@ -2044,16 +2069,15 @@ summary,
     gap: var(--s-2);
     margin-top: var(--s-3);
   }
-  .sky-side .sky-skill:nth-child(n) {
+  .sky-side .sky-skill {
     flex-direction: row;
     gap: var(--s-2);
-    margin: 0;
     padding: 6px var(--s-3);
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
     font-size: var(--fs-sm);
   }
-  .sky-side .sky-skill.is-lit:nth-child(n) {
+  .sky-side .sky-skill.is-lit {
     border-color: var(--amber);
   }
   .sky-note {
@@ -2113,10 +2137,11 @@ summary,
 .contact-title {
   max-width: 14ch;
   margin: 0 auto;
-  font-size: var(--fs-3xl);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-family: var(--font-wide);
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 .contact-title em {
   font-style: normal;
@@ -2191,9 +2216,9 @@ summary,
   gap: var(--s-4);
 }
 .rv-head h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-family: var(--font-wide);
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  font-weight: 600;
 }
 .rv-role {
   color: var(--text-2);

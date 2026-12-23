@@ -9,7 +9,7 @@ import { fragment, orbFragment, MAX_CALM, orbVertex, starVertex } from './shader
 import { MATERIAL, useUniforms } from './useUniforms.js'
 
 const TEXT =
-  '.hero-left, .hud, .section-head, .act-panel, #system .panel, .contact-title, .contact-row, .contact-links, .footer'
+  '.hero-left, .section-head, .act-panel, #system .panel, .contact-title, .contact-row, .contact-links, .footer'
 const calmUniforms = () => ({
   uScroll: { value: 0 },
   uAspect: { value: 1 },

@@ -2,15 +2,20 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { experiments, projectsWith, skills } from '../data.js'
 import { projectSlug } from '../projectSlug.js'
 
-const groups = skills.filter((g) => g.items.length)
-// The first and the last group on the left of the projects, the others on the right.
+// On the map: the skills a project shows. The others are named in one line under it.
+const groups = skills
+  .map((g) => ({ ...g, items: g.items.filter((name) => projectsWith(name).length) }))
+  .filter((g) => g.items.length)
+const others = skills.flatMap((g) => g.items).filter((name) => !projectsWith(name).length)
+// The first group on the left of the projects, the others on the right.
 const SIDES = [
-  ['left', groups.filter((_, i) => i === 0 || i === groups.length - 1)],
-  ['right', groups.slice(1, -1)],
+  ['left', groups.slice(0, 1)],
+  ['right', groups.slice(1)],
 ]
 const all = groups.flatMap((g) => g.items)
 const usedBy = (project) => all.filter((name) => projectsWith(name).includes(project))
 const pairs = all.flatMap((name) => projectsWith(name).map((e) => [name, e.title]))
+const PORT = 7 // px between the ends of two lines on a project's edge
 
 // The skills as a star chart: a line joins a skill to each project that uses it, and the more projects
 // use it, the larger its star. Pointing at either end, or picking a project, lights its lines. On phones
@@ -29,13 +34,27 @@ export default function SkillMap() {
         new Map([...map.current.querySelectorAll(`[data-${kind}]`)].map((el) => [el.dataset[kind], el]))
       const stars = find('star')
       const projects = find('project')
+      const ends = pairs.map(([skill, project]) => {
+        const a = stars.get(skill).getBoundingClientRect()
+        const b = projects.get(project).getBoundingClientRect()
+        const left = a.left < b.left
+        return {
+          skill,
+          project,
+          left,
+          x1: a.left + a.width / 2 - o.left,
+          y1: a.top + a.height / 2 - o.top,
+          x2: (left ? b.left : b.right) - o.left,
+          y2: b.top + b.height / 2 - o.top,
+        }
+      })
+      // Each line meets the project's edge at its own point, in the order of the stars.
       setLines(
-        pairs.map(([skill, project]) => {
-          const a = stars.get(skill).getBoundingClientRect()
-          const b = projects.get(project).getBoundingClientRect()
-          const x1 = a.left + a.width / 2 - o.left
-          const x2 = (a.left < b.left ? b.left : b.right) - o.left
-          return { skill, project, x1, y1: a.top + a.height / 2 - o.top, x2, y2: b.top + b.height / 2 - o.top }
+        ends.map((l) => {
+          const same = ends.filter((m) => m.project === l.project && m.left === l.left).sort((m, n) => m.y1 - n.y1)
+          const y2 = l.y2 + (same.indexOf(l) - (same.length - 1) / 2) * PORT
+          const mid = (l.x1 + l.x2) / 2
+          return { ...l, d: `M${l.x1} ${l.y1}C${mid} ${l.y1} ${mid} ${y2} ${l.x2} ${y2}` }
         }),
       )
     }
@@ -60,8 +79,8 @@ export default function SkillMap() {
         onPointerLeave={() => setPointed(null)}
       >
         <svg className="sky-lines" aria-hidden="true">
-          {lines.map(({ skill: s, project: p, ...at }) => (
-            <line key={s + p} {...at} className={lit(p === project || s === skill).trim()} />
+          {lines.map(({ skill: s, project: p, d }) => (
+            <path key={s + p} d={d} className={lit(p === project || s === skill).trim()} />
           ))}
         </svg>
         <div className="sky-projects" role="group" aria-label="Light up the skills a project uses">
@@ -87,7 +106,7 @@ export default function SkillMap() {
               <a href={`#project/${projectSlug(chosen)}`}>Read the case study</a>
             </>
           ) : (
-            'The brighter the star, the more projects use it. Pick a project to see its constellation.'
+            'The brighter the star, the more projects use it. Pick a project to see the skills behind it.'
           )}
         </p>
         {SIDES.map(([side, list]) => (
@@ -103,17 +122,13 @@ export default function SkillMap() {
                         key={name}
                         className={`sky-skill${lit(litSkill(name))}`}
                         style={{ '--n': projects.length }}
-                        onPointerEnter={(ev) =>
-                          ev.pointerType === 'mouse' && projects.length && setPointed({ skill: name })
-                        }
+                        onPointerEnter={(ev) => ev.pointerType === 'mouse' && setPointed({ skill: name })}
                         onPointerLeave={() => setPointed(null)}
                       >
                         <span className="sky-star" data-star={name} aria-hidden="true" />
                         <span>
                           {name}
-                          {projects.length > 0 && (
-                            <span className="sr-only">, used in {projects.map((e) => e.title).join(', ')}</span>
-                          )}
+                          <span className="sr-only">, used in {projects.map((e) => e.title).join(', ')}</span>
                         </span>
                       </li>
                     )
@@ -124,6 +139,7 @@ export default function SkillMap() {
           </div>
         ))}
       </div>
+      {others.length > 0 && <p className="sky-also">Also worked with: {others.join(', ')}.</p>}
     </div>
   )
 }

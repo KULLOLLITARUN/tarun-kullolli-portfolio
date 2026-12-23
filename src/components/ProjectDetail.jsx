@@ -17,6 +17,7 @@ function Shot({ shot: s, stage }) {
   const reduce = useReducedMotion()
   const [lit, setLit] = useState(false)
   const ready = useCallback(() => setLit(true), [])
+  const lost = useCallback(() => setLit(false), [])
   // The window can shrink below 900px with the case study open, which removes the slab: show the
   // image again, and wait for a new slab to draw before hiding it if the window grows back.
   if (!stage && lit) setLit(false)
@@ -48,7 +49,7 @@ function Shot({ shot: s, stage }) {
         )}
         {stage && (
           <Suspense fallback={null}>
-            <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} />
+            <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} onLost={lost} />
           </Suspense>
         )}
       </div>

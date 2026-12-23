@@ -127,7 +127,7 @@ export function scrollToFit(head, fit = head) {
   const f = document.querySelector(fit) ?? h
   if (!h) return
   const y = window.scrollY
-  const navBottom = document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 72
+  const navBottom = document.querySelector('.nav')?.offsetHeight ?? 72 // its place even while it is slid away
   const barTop = document.querySelector('.tour')?.offsetTop ?? window.innerHeight
   const hr = h.getBoundingClientRect()
   const fr = f.getBoundingClientRect()

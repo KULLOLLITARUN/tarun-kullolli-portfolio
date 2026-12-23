@@ -1,3 +1,11 @@
+/* Archivo at its widest (125%), one weight, basic Latin only (8 KB): the name and the section titles. */
+@font-face {
+  font-family: 'Archivo Wide';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./archivo-wide-600.woff2) format('woff2');
+}
 /* Geist (SIL Open Font License, see OFL.txt), self-hosted so no third-party
    stylesheet blocks the first paint. Latin subsets only; other characters fall back. */
 @font-face {

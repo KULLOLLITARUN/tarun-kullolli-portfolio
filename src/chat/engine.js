@@ -1,15 +1,23 @@
 // Offline résumé assistant: matches the question to an intent and answers from data.js.
 // Used when the live model (/api/chat) is unavailable; it also supplies follow-up chips and links.
 import { acts, certifications, currentJob, education, experiments, profile, skills } from '../data.js'
-import { isRealLink } from '../links.js'
+import { isRealLink, projectLinks } from '../links.js'
 import { projectSlug } from '../projectSlug.js'
-import { SITE_GUIDE } from './siteGuide.js'
+import { GUIDE } from './siteGuide.js'
+import { countWord, shortCompany } from '../text.js'
 
 const first = profile.name.split(' ')[0]
-const jobs = acts.filter((a) => a.name !== 'Next' && a.name !== 'Foundations')
+const before = acts.filter((a) => a !== currentJob && a.name !== 'Next' && a.name !== 'Foundations').at(-1)
+// 'Jul 2025 – Present' → 'July 2025'
+const since = new Date(`1 ${currentJob.period.split(' – ')[0]}`).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+})
+const NOW = `He's an AI engineer at ${shortCompany(currentJob.org)}, since ${since}. ${currentJob.chat}`
 const allSkills = skills.flatMap((g) => g.items)
 
 // An action is a link (href) or a button that fires a window event the page listens for (event).
+const GO = (arg, label) => ({ label, command: { do: 'section', arg } })
 const START_TOUR = { label: 'Start the tour', event: 'start-tour' }
 const caseStudy = (e) => ({ label: `Open ${e.title} case study`, href: `#project/${projectSlug(e)}` })
 
@@ -137,6 +145,19 @@ const PROJECT_KEYS = experiments.map((e) => {
   return [title, ...words, ...(e.keywords || []).filter((k) => !COMMON_WORDS.has(k))]
 })
 
+// The one line of the site guide that a question is about, or a short overview.
+const GUIDE_WORDS = [
+  ['colours', ['colour', 'color', 'theme', 'dark mode']],
+  ['recruiter', ['recruiter mode']],
+  ['command', ['command', 'shortcut', 'ctrl']],
+  ['kairo', ['kairo', 'mascot', 'clock', 'alarm']],
+]
+function guideFor(q) {
+  const about = GUIDE_WORDS.find(([, words]) => hits(q, words))
+  if (about) return GUIDE[about[0]]
+  return 'You can open his projects as case studies, see his career and skills, or take the tour, which is about a minute. You can also ask me to open a project, copy his email or change the colours.'
+}
+
 const INTENTS = [
   {
     id: 'greet',
@@ -150,7 +171,7 @@ const INTENTS = [
     id: 'thanks',
     words: ['thanks', 'thank', 'great', 'cool', 'awesome', 'nice'],
     answer: () => ({
-      text: `You're welcome! If ${first} looks like a fit, the quickest way to reach him is email.`,
+      text: "You're welcome. Email is the quickest way to reach him.",
       actions: contactActions,
     }),
   },
@@ -158,7 +179,7 @@ const INTENTS = [
     id: 'about',
     words: ['who', 'about', 'yourself', 'introduce', 'summary', 'background', 'tell me', 'profile', 'overview'],
     answer: () => ({
-      text: `${profile.name}: ${profile.summary}`,
+      text: `${first} is an ${profile.summary.replace('. Builds ', '. He builds ')}`,
       followUps: ['Where does he work now?', 'What projects has he built?', 'What are his skills?'],
     }),
   },
@@ -183,11 +204,11 @@ const INTENTS = [
       'employment',
       'years',
     ],
-    answer: () => ({
-      text: [
-        `${first}'s experience:`,
-        ...jobs.map((j) => `• ${j.title} at ${j.org} (${j.period}). ${j.points.join(' ')}`),
-      ].join('\n'),
+    answer: (q) => ({
+      text: hits(q, ['now', 'current', 'currently'])
+        ? NOW
+        : `${NOW}\nBefore that he was a ${before.title} at ${before.org} (${before.period}).`,
+      actions: [GO('career', 'See his career')],
       followUps: ['What projects has he built?', 'What are his skills?', 'How can I contact him?'],
     }),
   },
@@ -206,11 +227,8 @@ const INTENTS = [
       'github',
     ],
     answer: () => ({
-      text: [
-        `${first} has built ${experiments.length} project${experiments.length === 1 ? '' : 's'}:`,
-        ...experiments.map((e) => `• ${e.title}: ${e.subtitle} (${e.result}).`),
-        'Ask about any one for details.',
-      ].join('\n'),
+      text: `He has built ${countWord(experiments.length)} projects on his own: ${list(experiments.map((e) => e.title))}. The code for all of them is on GitHub.`,
+      actions: [GO('work', 'See his work')],
       followUps: experiments.slice(0, 3).map((e) => `Tell me about ${e.title}`),
     }),
   },
@@ -230,10 +248,7 @@ const INTENTS = [
       'strong',
     ],
     answer: () => ({
-      text: [
-        `${first}'s skills:`,
-        ...skills.filter((g) => g.items.length).map((g) => `• ${g.group}: ${g.items.join(', ')}`),
-      ].join('\n'),
+      text: [...skills.filter((g) => g.items.length).map((g) => `${g.group}: ${g.items.join(', ')}.`)].join('\n'),
       followUps: ['Does he know Django?', 'What about AI / ML?', 'What projects has he built?'],
     }),
   },
@@ -256,7 +271,7 @@ const INTENTS = [
       const ai = skills.find((g) => /ai|ml/i.test(g.group))?.items || []
       return {
         text: ai.length
-          ? `${first} is focused on AI engineering. His AI / ML toolkit: ${ai.join(', ')}.`
+          ? `He works mostly with: ${ai.join(', ')}.`
           : `${first} works as an ${currentJob?.title || profile.role}${currentJob ? ` at ${currentJob.org}` : ''}. His AI projects: ${list(experiments.map((e) => `${e.title} (${e.subtitle})`))}.`,
         actions: undefined,
         followUps: ['What are his skills?', 'Where does he work now?', 'How can I contact him?'],
@@ -397,8 +412,8 @@ const INTENTS = [
       'clock',
       'alarm',
     ],
-    answer: () => ({
-      text: ['Here’s what you can do on this site:', ...SITE_GUIDE.map((line) => `• ${line}`)].join('\n'),
+    answer: (q) => ({
+      text: guideFor(q),
       actions: [START_TOUR],
       followUps: ['What projects has he built?', 'What does he do now?', 'How can I contact him?'],
     }),
@@ -425,18 +440,14 @@ export function answer(question) {
   if (pIndex >= 0 && !hits(q, ['projects'])) {
     const e = experiments[pIndex]
     return {
-      text: [
-        `${e.title}: ${e.subtitle}.`,
-        e.description,
-        `Stack: ${e.stack.join(', ')}.`,
-        `Result: ${e.result}.`,
-        isRealLink(e.links?.live) && `Live demo: ${e.links.live}`,
-      ]
-        .filter(Boolean)
-        .join('\n'),
+      text: `${e.tourLine} It's built with ${list(e.stack.slice(0, 3))}.`,
       actions: [
         caseStudy(e),
-        ...(isRealLink(e.links?.code) ? [{ label: 'View code', href: e.links.code, external: true }] : []),
+        ...projectLinks(e).map(([kind, href]) => ({
+          label: kind === 'live' ? 'Live demo' : 'View code',
+          href,
+          external: true,
+        })),
       ],
       followUps: experiments
         .filter((x) => x !== e)
@@ -464,7 +475,7 @@ export function answer(question) {
   if (best) return best.answer(q)
 
   return {
-    text: `I only know what's on ${first}'s resume, so I'm not sure about that one. Try asking about his experience, projects, skills or education.`,
+    text: "That's not on his resume, so I don't know. You could ask him by email.",
     followUps: STARTER_CHIPS,
     actions: contactActions.slice(0, 1),
     miss: true, // nothing matched: the mascot's mood reacts to repeated misses

@@ -163,10 +163,9 @@ function assemble(btn, onDone) {
 // A small rocket that appears only while the Contact section is on screen and flies you back up.
 function RocketTop() {
   const [show, setShow] = useState(false)
-  const [launch, setLaunch] = useState(false)
   const [forming, setForming] = useState(false)
   const btnRef = useRef(null)
-  const launchTimer = useRef(null)
+  const launching = useRef(0) // the timer while a rocket is in the air, else 0
   // Each time the rocket arrives (not on launch), build it from particles.
   useEffect(() => {
     if (!show || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
@@ -190,23 +189,21 @@ function RocketTop() {
     io.observe(el)
     return () => {
       io.disconnect()
-      clearTimeout(launchTimer.current)
+      clearTimeout(launching.current)
     }
   }, [])
   return createPortal(
     <button
       type="button"
       ref={btnRef}
-      className={`rocket-top${show ? ' is-on' : ''}${launch ? ' is-launch' : ''}${forming ? ' is-forming' : ''}`}
-      data-cursor="launch"
+      className={`rocket-top${show ? ' is-on' : ''}${forming ? ' is-forming' : ''}`}
       onClick={(e) => {
-        if (launch) return // already launching: no second rocket
+        if (launching.current) return // already launching: no second rocket
         spray(e.currentTarget)
         e.currentTarget.blur() // it is about to be hidden; don't leave focus on a hidden button
-        setShow(false) // the rocket has left: hide it now so the cursor lets go of it
-        setLaunch(true)
+        setShow(false) // the rocket has left: hide it now at once
         scrollToId('top', 0.9)
-        launchTimer.current = setTimeout(() => setLaunch(false), 1300)
+        launching.current = setTimeout(() => (launching.current = 0), 1300)
       }}
       aria-label="Back to top"
       tabIndex={show ? 0 : -1}
@@ -266,22 +263,23 @@ export function ContactLinks({ onCopyEmail }) {
 export default function Contact({ onCopyEmail }) {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
-      <p className="kicker mono">04 / Contact</p>
-      <h2 id="contact-title" className="contact-title">
-        Let’s build something <em>intelligent</em>.
-      </h2>
-      <div className="contact-row">
-        <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
-          Download resume
-        </a>
-        <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
-          Word (.docx)
-        </a>
-        <a className="btn" href={`mailto:${profile.email}`}>
-          Email me
-        </a>
+      <div className="contact-copy">
+        <h2 id="contact-title" className="contact-title">
+          Got a <em>minute</em>?
+        </h2>
+        <div className="contact-row">
+          <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+            Download resume
+          </a>
+          <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+            Word (.docx)
+          </a>
+          <a className="btn" href={`mailto:${profile.email}`}>
+            Email me
+          </a>
+        </div>
+        <ContactLinks onCopyEmail={onCopyEmail} />
       </div>
-      <ContactLinks onCopyEmail={onCopyEmail} />
       <RocketTop />
     </section>
   )

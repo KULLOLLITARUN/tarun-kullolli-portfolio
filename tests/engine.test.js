@@ -38,6 +38,16 @@ describe('offline engine', () => {
     expect(a.text).toMatch(/isn't on his resume/)
   })
 
+  it('says first what he does now, and adds the past only when asked about experience', () => {
+    const now = answer('What does he do now?').text
+    expect(now).toBe(
+      "He's an AI engineer at Quintesys, since July 2025. He builds AI software in a production team. The client work is confidential.",
+    )
+    const all = answer('What is his experience?').text
+    expect(all.startsWith(now)).toBe(true)
+    expect(all).toContain('Besant Technologies')
+  })
+
   it('gives contact details with action links', () => {
     const a = answer('How can I contact him?')
     expect(a.text).toContain(profile.email)
@@ -49,12 +59,13 @@ describe('offline engine', () => {
   })
 
   it('explains how to use the site', () => {
-    expect(answer('What can I do here?').text).toMatch(/what you can do on this site/)
-    expect(answer('How do I change the colours?').text).toMatch(/what you can do on this site/)
+    expect(answer('What can I do here?').text).toMatch(/take the tour/)
+    expect(answer('How do I change the colours?').text).toMatch(/^Colours: click Kairo/)
+    expect(answer('What is recruiter mode?').text).toMatch(/^Recruiter mode/)
   })
 
   it('prefers a question about Tarun over the site guide on a tie', () => {
-    expect(answer('What tools does he use?').text).not.toMatch(/on this site/)
+    expect(answer('What tools does he use?').text).not.toMatch(/take the tour/)
     expect(answer('How do I contact him?').text).toContain(profile.email)
   })
 

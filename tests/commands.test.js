@@ -87,7 +87,7 @@ group('offline recognition', () => {
   it('finds sections, the tour, recruiter mode, email and colours', () => {
     expect(detect('take me to his skills')).toEqual({ do: 'section', arg: 'skills' })
     expect(detect('go to contact')).toEqual({ do: 'section', arg: 'contact' })
-    expect(detect('show me his career timeline')).toEqual({ do: 'section', arg: 'journey' })
+    expect(detect('show me his career timeline')).toEqual({ do: 'section', arg: 'career' })
     expect(detect('start the tour')).toEqual({ do: 'tour' })
     expect(detect('switch to recruiter mode')).toEqual({ do: 'recruiter' })
     expect(detect('copy his email')).toEqual({ do: 'email' })

@@ -68,8 +68,17 @@ try {
   {
     const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 })
     check(await page.locator('.nav-links').isVisible(), 'desktop: section links visible')
+    check((await page.locator('.mascot, .tl-tick').count()) === 0, 'desktop: Kairo is the orb, no clock')
     check(!(await page.locator('.nav-burger').isVisible()), 'desktop: burger hidden')
     await page.waitForTimeout(1500)
+    await page.evaluate(() => window.dispatchEvent(new Event('start-tour')))
+    await page.waitForSelector('.tour .tour-kairo canvas')
+    check(await page.locator('.tour-line').first().isVisible(), 'desktop: the tour bar shows the orb and its line')
+    check(
+      !(await page.locator('.mascot-bubble').isVisible()),
+      'desktop: no speech bubble over the page during the tour',
+    )
+    await page.keyboard.press('Escape')
     check(errors.length === 0, `desktop: no console errors ${errors[0] ?? ''}`)
     await ctx.close()
   }
@@ -86,6 +95,10 @@ try {
     await page.waitForSelector('.tour')
     await page.waitForSelector('.mascot.is-touring')
     check((await page.locator('.nav-sheet').count()) === 0, 'phone: tour starts and closes the menu')
+    check(
+      (await page.locator('.kairo-orb-hero, .chat-orb, .tour canvas').count()) === 0,
+      'phone: Kairo is the clock, no orb',
+    )
     // On phones Kairo stands in the tour bar and says its line there; the bubble stays hidden.
     await page.waitForSelector('.tour-line:not(.tour-sizer)')
     check(
@@ -116,14 +129,63 @@ try {
     await page.goto(`${URL}#project/${slug}`, { waitUntil: 'load' })
     await page.waitForSelector('.pd-demo', { timeout: 15000 })
     await page.click('.demo-controls .chip:nth-child(2)') // pause
-    const at = async () => (await page.textContent('.demo-line .mono')).trim()
-    // Step back to the start, then forward once: the counter must go from 01 to 02.
-    for (let i = 0; i < 12 && !(await at()).startsWith('01/'); i++)
+    const at = async () => (await page.textContent('.demo-count')).trim()
+    // Step back to the start, then forward once: the counter must go from 1 to 2.
+    for (let i = 0; i < 12 && !(await at()).startsWith('Step 1 '); i++)
       await page.click('.demo-controls .chip:nth-child(1)')
-    check((await at()).startsWith('01/'), `${slug}: walk-through renders (step 01)`)
+    check((await at()).startsWith('Step 1 '), `${slug}: walk-through renders (step 1)`)
     await page.click('.demo-controls .chip:nth-child(3)')
-    check((await at()).startsWith('02/'), `${slug}: Next moves to step 02`)
+    check((await at()).startsWith('Step 2 '), `${slug}: Next moves to step 2`)
     check(errors.length === 0, `${slug}: no errors ${errors[0] ?? ''}`)
+    await ctx.close()
+  }
+
+  // A card grows into its case study (src/morph.js) and closing it goes back to the same place.
+  {
+    const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 })
+    await page.evaluate(() => {
+      const start = document.startViewTransition?.bind(document)
+      window.morphs = start ? 0 : 'unsupported'
+      if (start) document.startViewTransition = (update) => (window.morphs++, start(update))
+      window.scrollTo(0, document.getElementById('experiments').getBoundingClientRect().top + window.scrollY - 60)
+    })
+    await page.waitForTimeout(500)
+    const place = () => page.evaluate(() => Math.round(window.scrollY))
+    const before = await place()
+    await page.locator('.holo-open').first().click()
+    await page.waitForSelector('#project-detail')
+    await page.waitForFunction(() => !document.documentElement.classList.contains('is-morphing'))
+    await page.click('.pd-close')
+    await page.waitForSelector('#project-detail', { state: 'detached' })
+    await page.waitForFunction(() => !document.documentElement.classList.contains('is-morphing'))
+    const [after, morphs] = [await place(), await page.evaluate(() => window.morphs)]
+    check(morphs === 2, `case study: grows out of its card and back into it (${morphs})`)
+    check(Math.abs(after - before) <= 1, `case study: closing returns to the same place (${before}, ${after})`)
+    check(
+      await page.evaluate(() => document.activeElement?.classList.contains('holo-open')),
+      'case study: closing puts focus back on its card',
+    )
+    check(errors.length === 0, `case study: no console errors ${errors[0] ?? ''}`)
+    await ctx.close()
+  }
+
+  // Phone: a tap on a screenshot opens it full screen, and Back closes only the screenshot.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true })
+    const page = await ctx.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto(`${URL}#project/archiva`, { waitUntil: 'load' })
+    await page.tap('.pd-zoom')
+    await page.waitForSelector('.pswp--open img')
+    check(true, 'phone: a tap opens the screenshot full screen')
+    await page.goBack()
+    await page.waitForSelector('.pswp', { state: 'detached' })
+    check(
+      (await page.locator('#project-detail').count()) === 1,
+      'phone: Back closes the screenshot, not the case study',
+    )
+    check(errors.length === 0, `phone screenshot: no errors ${errors[0] ?? ''}`)
     await ctx.close()
   }
 
@@ -146,6 +208,18 @@ try {
       'chat: offline answer offers "Open Archiva case study"',
     )
     check((await page.locator('.msg-note').count()) === 1, 'chat: says once that the answer is offline')
+    // A long answer is read from its first line, not its last.
+    await page.fill('#chat-input', 'What are his skills?')
+    await page.press('#chat-input', 'Enter')
+    await page.waitForFunction(() =>
+      /PostgreSQL, MySQL/.test(document.querySelector('.chat-log').lastElementChild.textContent),
+    )
+    await page.waitForTimeout(300)
+    const off = await page.evaluate(() => {
+      const el = document.querySelector('.chat-log')
+      return Math.round(el.lastElementChild.getBoundingClientRect().top - el.getBoundingClientRect().top)
+    })
+    check(off >= 0 && off <= 60, `chat: a long answer starts at its first line (${off}px down)`)
     await page.fill('#chat-input', 'Start the tour')
     await page.press('#chat-input', 'Enter')
     await page.waitForSelector('.tour', { timeout: 8000 })
@@ -242,7 +316,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
     const page = await ctx.newPage()
     await page.goto(URL, { waitUntil: 'load' })
-    await page.waitForSelector('.mascot.is-visible', { timeout: 30000 })
+    await page.waitForSelector('.mascot-key', { timeout: 30000 })
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
     const before = await theme()
     await page.focus('.mascot-key')
@@ -276,24 +350,14 @@ try {
     await ctx.close()
   }
 
-  // The custom cursor boxes what it hovers and names its type: Kairo is "alarm", nav items are
-  // "link", and the label is a plain word (no made-up confidence number).
+  // On a computer the orb itself opens the colour picker, under the normal mouse pointer.
   {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
-    const page = await ctx.newPage()
-    await page.goto(URL, { waitUntil: 'load' })
-    await page.waitForSelector('.mascot.is-visible', { timeout: 30000 })
-    const hoverLabel = async (selector) => {
-      const b = await page.locator(selector).first().boundingBox()
-      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-      await page.waitForSelector('.cursor-box.is-locked', { timeout: 3000 })
-      return page.textContent('.cursor-label')
-    }
-    check((await hoverLabel('.mascot-hit')) === 'alarm', 'cursor: locks onto Kairo and labels it "alarm"')
-    await page.mouse.move(5, 400) // off any target
-    await page.waitForFunction(() => !document.querySelector('.cursor-box.is-locked'))
-    const link = await hoverLabel('.nav-links a')
-    check(link === 'section', `cursor: a nav link is labelled "section" with no number ("${link}")`)
+    const { ctx, page } = await open(browser, { width: 1280, height: 800 })
+    await page.waitForSelector('.mascot-key', { timeout: 30000 })
+    await page.click('.mascot-key')
+    check((await page.locator('.theme-picker').count()) === 1, 'desktop: a click on the orb opens the colour picker')
+    const cursor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-links a')).cursor)
+    check(cursor !== 'none', `desktop: the normal mouse pointer (${cursor})`)
     await ctx.close()
   }
 

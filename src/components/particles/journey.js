@@ -8,9 +8,11 @@ const LEAVE_AT = 0.3
 // …and each flight lasts at least this many screens of scrolling.
 const MIN_FLIGHT = 0.25
 
-// How much of an element is still shown while its particles leave for the next section. Keep in step
-// with pre2, keep2 and keep3 in the shader.
-const stay = (next) => 1 - smoothstep(0, 0.05, next)
+// How much of an element is still shown while its particles leave for the next section (keep in step with
+// pre2, keep2 and keep3 in the shader). On a tall screen the next section can begin before this one has
+// been read, so it also stays until its bottom edge (`rect`) nears LEAVE_AT.
+const stay = (next, rect, height) =>
+  Math.max(1 - smoothstep(0, 0.05, next), smoothstep(LEAVE_AT, LEAVE_AT + 0.1, rect.bottom / height))
 
 const all = (selector, max) => [...document.querySelectorAll(selector)].slice(0, max)
 const rectOf = (el) => el.getBoundingClientRect()
@@ -21,12 +23,19 @@ const rectOf = (el) => el.getBoundingClientRect()
 export function createJourney() {
   const travel = new Array(MAX_CARDS).fill(0) // each card's own leg
   const progress = { timeline: 0, skills: 0, contact: 0 } // the later legs
+  // After a jump (hooks.js jumpTo) everything is put in place at once, not flown there.
+  let jumped = false
+  const onJump = () => (jumped = true)
+  window.addEventListener('page-jump', onJump)
 
   return {
+    dispose: () => window.removeEventListener('page-jump', onJump),
     // `later` collects the style changes: writing one and then measuring makes the browser redo the
     // page layout each time, so everything is measured first and written at the end of the frame.
     update(u, { on, dt, canvas: c, viewport, later }) {
       const scroll = window.scrollY
+      const snap = jumped
+      jumped = false
       const w = (px) => (px / c.width) * viewport.width
       const h = (px) => (px / c.height) * viewport.height
       const x = (px) => ((px - c.left) / c.width - 0.5) * viewport.width
@@ -40,6 +49,7 @@ export function createJourney() {
       }
       // Momentum: the particles ease toward the scroll position instead of tracking it rigidly.
       const follow = (cur, goal, speed) => {
+        if (snap) return goal
         const next = approach(cur, goal, dt, speed)
         return Math.abs(goal - next) < 0.0005 ? goal : next
       }
@@ -69,7 +79,7 @@ export function createJourney() {
         u.uLate.value[i] = r.top > cardRects[0].top + cardRects[0].height / 2 ? 1 : 0 // below the first row
         setBox(u.uRects.value[i], r)
 
-        const shown = on ? smoothstep(0.7, 0.95, travel[i]) * stay(progress.timeline) : 1
+        const shown = on ? smoothstep(0.7, 0.95, travel[i]) * stay(progress.timeline, r, c.height) : 1
         const opacity = String(+shown.toFixed(3))
         const filter = shown >= 1 ? 'none' : `blur(${+((1 - shown) * 8).toFixed(1)}px)`
         if (card.style.opacity !== opacity || card.style.filter !== filter)
@@ -81,6 +91,7 @@ export function createJourney() {
       // ── The timeline: a line with a dot per act, along the top on a wide screen and down the left
       // on a phone, plus the outline of each act's panel.
       const timeline = document.querySelector('#acts .acts')
+      let actRects = []
       let goal = 0
       let timelineDone = 0
       let timelineLeave = 0
@@ -88,6 +99,7 @@ export function createJourney() {
         const line = rectOf(timeline)
         const acts = [...timeline.children].slice(0, 4)
         const rects = acts.map(rectOf)
+        actRects = rects
         const vertical = rects.length > 1 && Math.abs(rects[1].left - rects[0].left) < 2
         if (vertical) u.uLine.value.set(x(line.left), y(line.top), x(line.left), y(line.bottom))
         else u.uLine.value.set(x(line.left), y(line.top), x(line.right), y(line.top))
@@ -110,8 +122,8 @@ export function createJourney() {
       progress.timeline = follow(progress.timeline, goal, 3.5)
       u.uTl.value = progress.timeline
       if (timeline) {
-        const out = stay(progress.skills)
-        setVar(timeline, '--tl', moving ? (smoothstep(0.85, 1, progress.timeline) * out).toFixed(3) : '')
+        const lineOut = actRects.length ? stay(progress.skills, actRects.at(-1), c.height) : 1
+        setVar(timeline, '--tl', moving ? (smoothstep(0.85, 1, progress.timeline) * lineOut).toFixed(3) : '')
         const { x: x0, y: y0, z: x1, w: y1 } = u.uLine.value
         const length = Math.hypot(x1 - x0, y1 - y0) || 1
         ;[...timeline.children].forEach((act, i) => {
@@ -121,6 +133,7 @@ export function createJourney() {
             const dot = u.uDots.value[i]
             const along = Math.min(1, Math.hypot(dot.x - x0, dot.y - y0) / length)
             const from = Math.min(0.85, 0.65 + 0.3 * along)
+            const out = stay(progress.skills, actRects[i], c.height)
             shown = (smoothstep(from, Math.min(1, from + 0.15), progress.timeline) * out).toFixed(3)
           }
           setVar(act, '--reveal', shown)
@@ -128,12 +141,13 @@ export function createJourney() {
       }
 
       // ── The skill panels, traced one after another. Each gets particles in proportion to its outline.
-      const panels = all('#system .glass-panel', MAX_PANELS)
+      const panels = all('#system .panel', MAX_PANELS)
+      const panelRects = panels.map(rectOf)
       goal = 0
       let skillsDone = 0
       let skillsLeave = 0
       if (panels.length && timeline && cards.length) {
-        const rects = panels.map(rectOf)
+        const rects = panelRects
         const outline = rects.map((r) => 2 * (r.width + r.height))
         const total = outline.reduce((a, b) => a + b, 0) || 1
         let share = 0
@@ -153,7 +167,8 @@ export function createJourney() {
       panels.forEach((panel, i) => {
         // Like the acts, once its outline is traced (f3 in the shader).
         const from = Math.min(0.85, 0.5 + (0.4 * i) / panels.length)
-        const shown = smoothstep(from, Math.min(1, from + 0.15), progress.skills) * stay(progress.contact)
+        const shown =
+          smoothstep(from, Math.min(1, from + 0.15), progress.skills) * stay(progress.contact, panelRects[i], c.height)
         setVar(panel, '--reveal', moving ? shown.toFixed(3) : '')
       })
 
@@ -192,6 +207,6 @@ export function clearJourney() {
   })
   document.querySelector('#acts .acts')?.style.removeProperty('--tl')
   document
-    .querySelectorAll('#acts .act, #system .glass-panel, .contact-title em, #contact .contact-row .btn')
+    .querySelectorAll('#acts .act, #system .panel, .contact-title em, #contact .contact-row .btn')
     .forEach((el) => el.style.removeProperty('--reveal'))
 }

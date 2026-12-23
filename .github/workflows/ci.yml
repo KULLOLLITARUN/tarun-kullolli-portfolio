@@ -1,4 +1,4 @@
-# Runs lint, a formatting check, the tests, a production build and a browser smoke test on every push
+# Runs lint, a check for unused code, a formatting check, the tests, a production build and a browser smoke test on every push
 # and pull request.
 name: CI
 
@@ -18,6 +18,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Unused files, exports and packages (Knip, knip.json).
+      - run: npm run unused
       # Formatting is checked too (Prettier, .prettierrc.json); `npm run format` fixes it.
       - run: npm run format:check
       - run: npm test

@@ -3,19 +3,18 @@ import { useReducedMotion } from '../hooks.js'
 
 const STEP_MS = 2400
 const END_HOLD_MS = 3200
-const pad = (n) => String(n).padStart(2, '0')
 
 // A step's side label: a branch outcome, or where a retry goes back to.
-const sideLabel = (s) => s.branch || (s.loop && `↺ retry from ${s.loop}`)
+const sideLabel = (s) => s.branch || (s.loop && `Retries from ${s.loop}`)
 
 // A step's words: its number, stage, line and side label.
 function StepText({ n, total, step, label }) {
   return (
     <>
-      <span className="mono amber">
-        {pad(n)}/{pad(total)}
-      </span>{' '}
-      <strong>{step.stage}</strong> <span className="dim">— {step.line}</span>
+      <span className="demo-count">
+        Step {n} of {total}
+      </span>
+      <strong>{step.stage}.</strong> {step.line}
       {label && (
         <>
           {' '}
@@ -36,14 +35,11 @@ export default function ProjectDemo({ title, demo }) {
   const { steps, notes = [] } = demo
   const stages = [...new Set(steps.map((s) => s.stage))]
   const [i, setI] = useState(0)
-  const [playing, setPlaying] = useState(!reduce)
+  const [wantsPlay, setPlaying] = useState(true)
+  const playing = wantsPlay && !reduce
   const [inView, setInView] = useState(false)
   const root = useRef(null)
   const last = steps.length - 1
-  // Reduced motion switched on while the page is open: stop playing (the button then reads Play).
-  useEffect(() => {
-    if (reduce) setPlaying(false)
-  }, [reduce])
   const step = steps[i]
   const now = stages.indexOf(step.stage)
   // The side label is shown in the step line, so it reads with its step wherever the chips wrap,
@@ -59,21 +55,21 @@ export default function ProjectDemo({ title, demo }) {
   }, [])
 
   useEffect(() => {
-    if (!playing || !inView || reduce) return
+    if (!playing || !inView) return
     const t = setTimeout(() => setI((n) => (n >= last ? 0 : n + 1)), i === last ? END_HOLD_MS : STEP_MS)
     return () => clearTimeout(t)
-  }, [i, playing, inView, reduce, last])
+  }, [i, playing, inView, last])
 
   // Kairo's chat can ask for the walk-through (Experiments.jsx): play it from the start. Under
-  // reduced motion it never plays by itself, so it just shows step 01.
+  // reduced motion it never plays by itself, so it just shows step 1.
   useEffect(() => {
     const onPlay = () => {
       setI(0)
-      setPlaying(!reduce)
+      setPlaying(true)
     }
     window.addEventListener('demo-play', onPlay)
     return () => window.removeEventListener('demo-play', onPlay)
-  }, [reduce])
+  }, [])
 
   const go = (n) => {
     setPlaying(false)
@@ -82,12 +78,12 @@ export default function ProjectDemo({ title, demo }) {
 
   return (
     <section id="pd-demo" ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
-      <h4 className="pd-label mono">How it works</h4>
+      <h4 className="pd-label">How it works</h4>
 
       <ol className="demo-nodes" aria-hidden="true">
         {stages.map((s, k) => (
           <li key={s} className={k < now ? 'done' : k === now ? 'now' : ''}>
-            <span className="mono">{String(k + 1).padStart(2, '0')}</span> {s}
+            {s}
           </li>
         ))}
       </ol>
@@ -113,23 +109,25 @@ export default function ProjectDemo({ title, demo }) {
         <button type="button" className="chip" onClick={() => go(i - 1)} disabled={i === 0}>
           Back
         </button>
-        <button
-          type="button"
-          className="chip"
-          onClick={() => {
-            if (!playing && i === last) setI(0)
-            setPlaying((p) => !p)
-          }}
-        >
-          {playing ? 'Pause' : i === last ? 'Replay' : 'Play'}
-        </button>
+        {!reduce && (
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              if (!playing && i === last) setI(0)
+              setPlaying((p) => !p)
+            }}
+          >
+            {playing ? 'Pause' : i === last ? 'Replay' : 'Play'}
+          </button>
+        )}
         <button type="button" className="chip" onClick={() => go(i + 1)} disabled={i === last}>
           Next
         </button>
       </div>
 
       {notes.length > 0 && (
-        <ul className="demo-notes mono">
+        <ul className="demo-notes">
           {notes.map((t) => (
             <li key={t}>{t}</li>
           ))}

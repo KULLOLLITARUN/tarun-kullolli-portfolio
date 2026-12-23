@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import NameField from './particles/NameField.jsx'
+import { createQualityGovernor } from '../orb/adaptiveQuality.js'
 import ShootingStars from './particles/ShootingStars.jsx'
 import StarField from './particles/StarField.jsx'
 
@@ -26,23 +27,34 @@ function usePointer() {
   return ndc
 }
 
-// On a machine that cannot keep up, lower the render resolution a step at a time (never below 1x)
-// until frames are back under about 24 ms. A fast machine never sees it; it only ever steps down.
+const MAX_DPR = 1.75
+const WINDOW_S = 1.5
+const SLOW_MS = 24
+
+// On a machine that cannot keep up, the render resolution goes down a step at a time (never below 1x),
+// and back up once frames have been fast for a while, so one slow moment does not leave the dots soft.
 function AdaptiveResolution() {
   const setDpr = useThree((s) => s.setDpr)
   const gl = useThree((s) => s.gl)
-  const acc = useRef({ t: 0, n: 0 })
+  const state = useRef({ t: 0, n: 0, now: 0, full: 0, governor: null })
   useFrame((_, delta) => {
-    const a = acc.current
-    if (delta > 0.25) return // a stall (tab switch, resume), not a sustained load
-    a.t += delta
-    a.n++
-    if (a.t < 1.5) return
-    const avg = a.t / a.n
-    a.t = 0
-    a.n = 0
-    const cur = gl.getPixelRatio()
-    if (avg > 0.024 && cur > 1) setDpr(Math.max(1, Math.round((cur - 0.25) * 100) / 100))
+    const s = state.current
+    const full = Math.min(MAX_DPR, Math.max(1, window.devicePixelRatio)) // changes with the monitor or zoom
+    if (s.full !== full) Object.assign(s, { full, governor: createQualityGovernor(1 / full, SLOW_MS) })
+    s.now += delta * 1000
+    // Longer than that is a stall (tab switch, resume), not a sustained load.
+    if (delta <= 0.25) {
+      s.t += delta
+      s.n++
+    }
+    if (s.t >= WINDOW_S) {
+      s.governor.update((s.t / s.n) * 1000, s.now)
+      s.t = 0
+      s.n = 0
+    }
+    // Checked every frame: re-rendering the Canvas sets the resolution back to its own.
+    const want = Math.max(1, Math.round(full * s.governor.quality * 100) / 100)
+    if (gl.getPixelRatio() !== want) setDpr(want)
   })
   return null
 }
@@ -79,13 +91,13 @@ export default function ParticleScene({ split, resolved, nameAnchor, reduce, wid
   return (
     <Canvas
       camera={{ position: [0, 0, 10], fov: 35 }}
-      dpr={[1, 1.75]}
+      dpr={[1, MAX_DPR]}
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       frameloop={compiled ? 'always' : 'never'}
     >
       <AdaptiveResolution />
       <Precompile onDone={onCompiled} />
-      <StarField ndc={ndc} wide={wide} reduce={reduce} />
+      <StarField ndc={ndc} wide={wide} reduce={reduce} split={split} />
       {!reduce && <ShootingStars />}
       <NameField
         key={`name-${wide}`}

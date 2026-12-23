@@ -1,3 +1,5 @@
+import { flowNoise } from './flowNoise.js'
+
 // Sizes shared by the shaders and the code that feeds them.
 export const MAX_CARDS = 8
 export const MAX_PANELS = 8
@@ -76,18 +78,21 @@ varying float vForce;
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 vec3 toLocal(vec3 w) { return (w - uGroupPos) / uGroupScale; }
 
+${flowNoise}
 // One leg of the journey (world space): a curve that bows out to one side by a random amount
-// (bow = how far, as a share of the screen width) with flowing turbulence mid-flight.
+// (bow = how far, as a share of the screen width), carried by slow swirls mid-flight: wide ones, and
+// smaller ones inside them.
 vec3 flowPath(vec3 a, vec3 b, float e, float bow, float turb) {
   float side = aOff.x < 0.0 ? -1.0 : 1.0;
   vec3 ctrl = vec3(mix(b.x, side * uView.x * bow, abs(aOff.x)), (a.y + b.y) * 0.5, aOff.z * 1.2 * bow / 0.3);
   float it = 1.0 - e;
   vec3 p = it * it * a + 2.0 * it * e * ctrl + e * e * b;
-  p += vec3(
-    sin(p.y * 1.3 + uTime * 0.8 + aRand * 6.28),
-    cos(p.x * 1.1 - uTime * 0.7 + aRand * 3.0),
-    sin(uTime * 0.5 + aRand * 9.0)
-  ) * turb * sin(e * 3.14159);
+  vec2 wide;
+  vec2 fine;
+  flowNoise(p.xy * 0.32, uTime * 0.45, wide);
+  flowNoise(p.xy * 0.85 + 17.0, -uTime * 0.7, fine);
+  vec2 swirl = vec2(wide.y, -wide.x) * 0.75 + vec2(fine.y, -fine.x) * 0.22;
+  p += vec3(swirl * (0.75 + 0.5 * aRand), sin(uTime * 0.5 + aRand * 9.0)) * turb * sin(e * 3.14159);
   return p;
 }
 
@@ -102,27 +107,6 @@ vec2 rectPoint(vec4 b, float u) {
   if (d < b.z + b.w) return vec2(r, t - (d - b.z));
   if (d < 2.0 * b.z + b.w) return vec2(r - (d - b.z - b.w), btm);
   return vec2(l, btm + (d - 2.0 * b.z - b.w));
-}
-
-// A point on the outline of a pill-shaped button (rect with fully rounded ends); u = 0…1.
-vec2 pillPoint(vec4 b, float u) {
-  float rad = min(b.z, b.w) * 0.5;
-  float straight = max(0.0, b.z - 2.0 * rad);
-  float arc = 3.14159 * rad;
-  float d = u * (2.0 * straight + 2.0 * arc);
-  float l = b.x - straight * 0.5;
-  float r = b.x + straight * 0.5;
-  if (d < straight) return vec2(l + d, b.y + rad);
-  d -= straight;
-  if (d < arc) {
-    float a = 1.5708 - d / rad;
-    return vec2(r + cos(a) * rad, b.y + sin(a) * rad);
-  }
-  d -= arc;
-  if (d < straight) return vec2(r - d, b.y - rad);
-  d -= straight;
-  float a2 = -1.5708 - d / rad;
-  return vec2(l + cos(a2) * rad, b.y + sin(a2) * rad);
 }
 
 // Where this particle lands on the timeline (h = its position along the line, 0 = start):
@@ -229,11 +213,11 @@ void main() {
     if (e3 > 0.0) pathW = flowPath(from3, skW, e3, 0.18, 0.18);
 
     // Leg 4, skill panels → Contact finale: ~50% of all particles (a subset of the skills ones).
-    // 70% form the highlighted word ("intelligent"), 30% trace the two buttons, word first.
+    // 70% form the highlighted word ("minute"), 30% trace the two buttons, word first.
     vec3 ctW = vec3(uWord.x + aWord.x * uWord.z, uWord.y - aWord.y * uWord.w, 0.0);
     if (kind > 0.5) {
       vec4 bb = (fract(aRand * 7.1) > 0.5 && uBtnCount > 1.5) ? uBtn[1] : uBtn[0];
-      ctW = vec3(pillPoint(bb, fract(aRand * 13.3 + aOff.x * 3.3)), 0.0);
+      ctW = vec3(rectPoint(bb, fract(aRand * 13.3 + aOff.x * 3.3)), 0.0);
     }
     float t4 = clamp((uCt - kind * 0.2 - aRand * 0.1) / 0.5, 0.0, 1.0) * cont4;
     e4 = t4 * t4 * (3.0 - 2.0 * t4);
@@ -315,6 +299,23 @@ void main() {
 }
 `
 
+// Stars and lights fade out behind text: uCalm holds boxes on screen (centre x,y + half size, in -1…1).
+export const MAX_CALM = 4
+const calm = /* glsl */ `
+uniform vec4 uCalm[${MAX_CALM}];
+uniform float uAspect;
+float behindText(vec4 clip) {
+  vec2 at = clip.xy / clip.w;
+  float shown = 1.0;
+  for (int i = 0; i < ${MAX_CALM}; i++) {
+    if (uCalm[i].z <= 0.0) continue;
+    vec2 d = max(abs(at - uCalm[i].xy) - uCalm[i].zw, 0.0) * vec2(uAspect, 1.0);
+    shown = min(shown, smoothstep(0.0, 0.2, length(d)));
+  }
+  return mix(0.06, 1.0, shown);
+}
+`
+
 export const starVertex = /* glsl */ `
 uniform float uTime;
 uniform float uScroll;
@@ -325,6 +326,7 @@ attribute float aRand;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vForce;
+${calm}
 void main() {
   vec3 pos = position;
   pos.y += sin(uTime * 0.12 + aRand * 20.0) * 0.12;
@@ -334,7 +336,7 @@ void main() {
   float big = step(0.985, aRand) * 3.5;
   gl_PointSize = uSize * uPixelRatio * (0.5 + aRand + big) / -mv.z;
   vColor = aColor;
-  vAlpha = (0.4 + 0.6 * (0.5 + 0.5 * sin(uTime * (0.6 + aRand * 1.8) + aRand * 90.0))) * (0.5 + 0.5 * aRand);
+  vAlpha = (0.4 + 0.6 * (0.5 + 0.5 * sin(uTime * (0.6 + aRand * 1.8) + aRand * 90.0))) * (0.5 + 0.5 * aRand) * behindText(gl_Position);
   vForce = 0.0;
 }
 `
@@ -348,6 +350,7 @@ attribute vec3 aColor;
 attribute float aRand;
 varying vec3 vColor;
 varying float vAlpha;
+${calm}
 void main() {
   vec3 pos = position;
   pos.x += cos(uTime * 0.06 + aRand * 17.0) * 0.2;
@@ -357,7 +360,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uSize * uPixelRatio * (2.5 + aRand * aRand * 9.0) / -mv.z;
   vColor = aColor;
-  vAlpha = (0.55 + 0.45 * sin(uTime * (0.3 + aRand * 0.5) + aRand * 50.0)) * (0.45 + 0.45 * aRand);
+  vAlpha = (0.55 + 0.45 * sin(uTime * (0.3 + aRand * 0.5) + aRand * 50.0)) * (0.45 + 0.45 * aRand) * behindText(gl_Position);
 }
 `
 

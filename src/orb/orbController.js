@@ -212,7 +212,7 @@ export const orbController = {
     // resting strength while the orb was still hidden. Start it from nothing, or the page shows a
     // blue haze at the reveal that fades down before the orb's core ignites.
     this.light = 0
-    window.dispatchEvent(new Event('orb-wake')) // TourParticles gathers the name's particles into the orb
+    window.dispatchEvent(new Event('orb-wake')) // OrbGather gathers the name's particles into the orb
   },
   /** One soft ring from the heart through the shell, at most TYPING.maxPerSec per second. */
   pulse() {

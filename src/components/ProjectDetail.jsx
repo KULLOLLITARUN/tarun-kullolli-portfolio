@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { hasWebGL } from '../device.js'
 import { scrollToId, useMediaQuery, useReducedMotion } from '../hooks.js'
 import { projectLinks } from '../links.js'
+import { openZoom } from '../zoom.js'
 import { StackFlow } from './Holo.jsx'
 import ProjectDemo from './ProjectDemo.jsx'
 
@@ -20,10 +21,31 @@ function Shot({ shot: s, stage }) {
   // image again, and wait for a new slab to draw before hiding it if the window grows back.
   if (!stage && lit) setLit(false)
   const shown = stage && lit
+  const zooming = useRef(false)
+  const zoom = async (ev) => {
+    if (zooming.current) return // a second tap while the viewer loads
+    zooming.current = true
+    try {
+      await openZoom(s, ev.currentTarget)
+    } catch {
+      /* the viewer could not be loaded: the image on the page is still there */
+    }
+    zooming.current = false
+  }
+  const image = <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
   return (
     <figure className={`pd-shot${stage ? ' has-stage' : ''}${shown ? ' is-lit' : ''}`}>
       <div ref={frame} className="pd-shot-frame">
-        <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
+        {stage ? (
+          image
+        ) : (
+          <button type="button" className="pd-zoom" onClick={zoom} aria-label={`Zoom in: ${s.alt}`}>
+            {image}
+            <svg className="pd-zoom-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM12.6 12.6 17 17M8.5 6v5M6 8.5h5" />
+            </svg>
+          </button>
+        )}
         {stage && (
           <Suspense fallback={null}>
             <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} />
@@ -46,7 +68,7 @@ function retryLoop(e) {
 function Section({ label, children, className = '', id }) {
   return (
     <section id={id} className={`pd-sec ${className}`}>
-      <h4 className="pd-label mono">{label}</h4>
+      <h4 className="pd-label">{label}</h4>
       {children}
     </section>
   )
@@ -67,28 +89,28 @@ const Bullets = ({ items }) => (
 )
 
 // Detailed card for one project, shown in place of the project grid.
-// Story (what and why) on the left, evidence (metric, architecture, stack) on the right.
-// Sections without content in data.js are hidden.
-export default function ProjectDetail({ project: e, index, onClose }) {
+// Story (what, why and how) on the left, evidence (metric, results, architecture, stack) on the right.
+// Sections without content in data.js are hidden. `instant`: its card is growing into it (morph.js), so
+// it is put in place at once, without its own opening animation.
+export default function ProjectDetail({ project: e, index, instant, onClose }) {
   const title = useRef(null)
-  const n = String(index + 1).padStart(2, '0')
   const links = projectLinks(e)
   const m = e.metric
   const results = e.results?.length ? e.results : [e.result].filter(Boolean)
-  const meta = [e.year, e.role].filter(Boolean)
+  const meta = [e.year, e.role].filter(Boolean).join(', ')
   const stage = useMediaQuery('(min-width: 900px)') && hasWebGL()
 
   // Bring the card into view and move focus to its title (for keyboard and screen readers).
   useEffect(() => {
-    scrollToId('project-detail')
+    scrollToId('project-detail', instant ? 0 : undefined)
     title.current?.focus({ preventScroll: true })
-  }, [index])
+  }, [index, instant])
 
   useEffect(() => {
     // Esc belongs to whatever is on top (command menu, theme picker, tour, phone menu), not to the project behind it.
     const onKey = (ev) => {
       if (ev.key !== 'Escape' || ev.defaultPrevented) return
-      if (document.querySelector('.palette, .theme-picker, .tour, .nav-sheet')) return
+      if (document.querySelector('.palette, .theme-picker, .tour, .nav-sheet, .pswp')) return
       onClose()
     }
     window.addEventListener('keydown', onKey)
@@ -96,14 +118,8 @@ export default function ProjectDetail({ project: e, index, onClose }) {
   }, [onClose])
 
   return (
-    <article id="project-detail" className="holo pd" aria-labelledby="pd-title">
+    <article id="project-detail" className={`holo pd${instant ? ' is-instant' : ''}`} aria-labelledby="pd-title">
       <header className="pd-head">
-        <p className="holo-top mono">
-          <span className="amber">EXP {n}</span> <span aria-hidden="true">//</span> {e.code}
-          {meta.map((t) => (
-            <span key={t}> · {t}</span>
-          ))}
-        </p>
         <div className="pd-actions">
           <button type="button" className="pd-close" onClick={onClose} aria-label="Close project">
             <span aria-hidden="true">✕</span>
@@ -112,7 +128,8 @@ export default function ProjectDetail({ project: e, index, onClose }) {
         <h3 id="pd-title" ref={title} tabIndex={-1}>
           {e.title}
         </h3>
-        {e.subtitle && <p className="holo-sub">{e.subtitle}</p>}
+        {e.subtitle && <p className="pd-sub">{e.subtitle}</p>}
+        {meta && <p className="pd-meta">{meta}</p>}
       </header>
 
       {e.shots?.map((s) => (
@@ -136,28 +153,25 @@ export default function ProjectDetail({ project: e, index, onClose }) {
               <Bullets items={e.approach} />
             </Section>
           )}
+        </div>
+
+        <aside className="pd-evidence" aria-label="Evidence">
+          {m?.value && (
+            <p className="pd-metric">
+              <span className="pd-value">{m.value}</span> <span className="pd-value-label">{m.label}</span>
+            </p>
+          )}
           {results.length > 0 && (
             // Kairo's chat can open a case study at its results (Experiments.jsx).
             <Section label="Results" id="pd-results">
               <Bullets items={results} />
             </Section>
           )}
-        </div>
-
-        <aside className="pd-evidence" aria-label="Evidence">
-          {m?.value && (
-            <div className="holo-metric pd-metric">
-              <p>
-                <span className="holo-value">{m.value}</span>
-                <span className="holo-mlabel mono">{m.label}</span>
-              </p>
-            </div>
-          )}
           <Section label={e.architecture ? 'Architecture' : 'Built with'} className="pd-arch">
             <StackFlow stack={e.architecture || e.stack} seed={index} ordered={!!e.architecture} loop={retryLoop(e)} />
           </Section>
           <Section label="Stack" className="pd-stack">
-            <p className="mono">{e.stack.join(' · ')}</p>
+            <p>{e.stack.join(', ')}</p>
           </Section>
         </aside>
       </div>
@@ -175,9 +189,9 @@ export default function ProjectDetail({ project: e, index, onClose }) {
           </a>
         ))}
         <button type="button" className="btn pd-ask" onClick={() => askKairo(`Tell me about ${e.title}`)}>
-          Ask Kairo about this <span aria-hidden="true">↑</span>
+          Ask Kairo about this
         </button>
-        <span className="pd-hint mono">Esc to close</span>
+        <span className="pd-hint">Esc to close</span>
       </footer>
     </article>
   )

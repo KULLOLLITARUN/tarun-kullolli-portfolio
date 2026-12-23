@@ -1,31 +1,26 @@
 import { acts } from '../data.js'
-import { countWord } from '../text.js'
+import { useWide } from '../hooks.js'
 import SectionHead from './SectionHead.jsx'
 import TimelineTick from './TimelineTick.jsx'
 
 export default function Acts() {
+  const wide = useWide()
   return (
     <section id="acts" className="section" aria-labelledby="acts-title">
-      <SectionHead index="02" kicker="The Acts" id="acts-title" title={`Career in ${countWord(acts.length)} acts`}>
-        From computer science fundamentals to full-stack development, and now AI engineering in production.
+      <SectionHead id="acts-title" title="Career">
+        A computer science degree, a full-stack internship, and AI engineering at Quintesys since July 2025.
       </SectionHead>
 
-      {/* The particle scene draws this timeline (#acts .acts); a mini Kairo walks along it. */}
+      {/* The particle scene draws this timeline (#acts .acts). On phones and tablets a mini Kairo walks
+          along it; on a computer Kairo is the orb. */}
       <div className="acts-wrap">
         <ol className="acts" style={{ '--acts': acts.length }}>
-          {acts.map((a, i) => {
+          {acts.map((a) => {
             const now = /present/i.test(a.period)
             return (
-              <li key={a.act} className={`act${now ? ' is-now' : ''}`}>
-                {now && <span className="act-now mono">Now</span>}
+              <li key={a.title} className={`act${now ? ' is-now' : ''}`}>
                 <div className="act-panel">
-                  <span className="act-num" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <p className="mono label">
-                    <span className="amber">ACT {a.act}</span> <span className="dim">//</span> {a.name.toUpperCase()}
-                  </p>
-                  <p className="act-period mono dim">{a.period}</p>
+                  <p className="act-period">{a.period}</p>
                   <h3>{a.title}</h3>
                   <p className="act-org">{a.org}</p>
                   <ul>
@@ -38,7 +33,7 @@ export default function Acts() {
             )
           })}
         </ol>
-        <TimelineTick />
+        {!wide && <TimelineTick />}
       </div>
     </section>
   )

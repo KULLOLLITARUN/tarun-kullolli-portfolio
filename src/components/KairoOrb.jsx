@@ -1142,6 +1142,7 @@ export default function KairoOrb({
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const still = () => draw(C.dt)
     if (reduce) {
+      C.wake() // the still frame shows the orb awake, whichever orb is drawn first
       C.tick(performance.now())
       still() // one static frame, drawn again only when the colours change
       window.addEventListener('theme-change', still)

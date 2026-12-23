@@ -7,7 +7,7 @@ export const THEMES = [
   {
     id: 'night',
     name: 'Night',
-    accent: [245, 181, 68], // amber: highlights, kicker text, the finale word
+    accent: [245, 181, 68], // amber: highlights, the main buttons, the finale word
     accentHi: [255, 200, 97], // primary button hover
     accentPale: [255, 244, 214], // shimmer on the name
     glass: [125, 211, 252], // cyan: glass cards, the particle river
@@ -18,7 +18,7 @@ export const THEMES = [
     tickA: [56, 189, 248], // Kairo's body, light → dark
     tickB: [29, 78, 216],
     shoe: [245, 158, 11],
-    kicker: [96, 165, 250], // section labels ("03 / SYSTEM INDEX")
+    kicker: [96, 165, 250], // a second star colour, and recruiter mode's headings
   },
   {
     id: 'dawn',

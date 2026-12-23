@@ -5,10 +5,8 @@
 
 export const profile = {
   name: 'Tarun Kullolli',
-  // Lines the particle field forms in the hero (desktop / mobile).
-  particleText: { wide: ['TARUN KULLOLLI'], narrow: ['TARUN', 'KULLOLLI'] },
   role: 'AI Engineer',
-  tagline: 'Building intelligent, full-stack AI applications — from model to interface.',
+  tagline: 'I build AI tools you can check: answers with sources, and data marked on the page it came from.',
   summary:
     'AI Engineer at Quintesys with a full-stack foundation in Django, React and Node. ' +
     'Builds LLM-powered systems (agentic RAG, self-healing extraction pipelines, developer tooling) ' +
@@ -25,12 +23,14 @@ export const profile = {
 }
 
 // PROJECTS — real projects only; every fact comes from the project's own README.
-// Each one renders as an "EXP" card. Links set to '#' are hidden.
-// result = the one-line outcome on the card.
+// Each one is a card in Work; the first is the large one. Links set to '#' are hidden.
+// card = what it does in plain words, on the card; subtitle = the technical version, in the case study
+// and in search results. result = the one-line outcome on the card. The card's picture is the first
+// screenshot (shots); without one it lists `proof`: [['What was tested', 'What came out'], ...].
 //
 // Clicking a card opens its detailed card. These optional fields fill it
 // (any you leave out are simply hidden):
-//   year: '2025', role: 'Solo build',
+//   year: '2025', role: 'solo build',
 //   overview: 'What it is and who it is for (defaults to description).',
 //   problem: 'What was hard or worth solving.',
 //   approach: ['Key decision 1', 'Key decision 2', 'Key decision 3'],
@@ -40,15 +40,15 @@ export const profile = {
 //   shots: [{ src: '/projects/x.webp', width: 1600, height: 726, alt: 'What it shows', caption: 'Optional' }],
 //          (real screenshots in /public/projects, shown at the top of the detailed card)
 //   tourLine: 'The sentence Kairo says about it on the guided tour (required: one tour stop per project).'
-// Each project gets a shareable link: #project/<title-in-lowercase-with-dashes>.
+// Each project gets a page and shareable link: /work/<title-in-lowercase-with-dashes>.
 // Optional: slug: '...' overrides that, aliases: ['old-slug'] keeps links from an earlier name working.
 export const experiments = [
   {
-    code: 'RAG',
     title: 'Archiva',
+    card: "Ask your own documents a question. It shows its sources, and says so when the answer isn't there.",
     subtitle: 'Self-healing agentic RAG over your own documents',
     year: '2026',
-    role: 'Solo build · AI-assisted',
+    role: 'solo build, AI-assisted',
     description:
       'Self-hosted document Q&A system (FastAPI + React) that answers strictly from the loaded documents, using hybrid retrieval, cross-encoder reranking and a self-healing reflection loop that retries and repairs its own failures before returning an answer.',
     problem:
@@ -70,7 +70,7 @@ export const experiments = [
       'Ingests .txt, .pdf, .docx, .md, .csv and .html; tables are kept as structured rows',
       'Answers stream over SSE with source citations',
     ],
-    metric: { value: '523', label: 'Tests in CI · LLM calls mocked' },
+    metric: { value: '523', label: 'tests in CI, with every LLM call mocked' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -101,7 +101,7 @@ export const experiments = [
         },
         { stage: 'Answer', line: 'The answer streams with source citations.' },
       ],
-      notes: ['Repeat questions (semantic cache, cosine ≥ 0.97) skip the LLM', '523 tests in CI · LLM calls mocked'],
+      notes: ['Repeat questions (semantic cache, cosine ≥ 0.97) skip the LLM', '523 tests in CI, LLM calls mocked'],
     },
     architecture: ['Rewrite', 'Retrieve', 'Rerank', 'Generate', 'Reflect', 'Heal'],
     shots: [
@@ -120,11 +120,11 @@ export const experiments = [
     },
   },
   {
-    code: 'ANALYZER',
     title: 'PBIP Sentinel',
+    card: 'Finds problems in Power BI projects before they ship.',
     subtitle: 'Static analysis & CI quality gate for Power BI projects',
     year: '2026',
-    role: 'Solo build · AI-assisted',
+    role: 'solo build, AI-assisted',
     description:
       'Static analysis engine, CI/CD quality gate and developer studio for Power BI Projects (.pbip). Audits semantic models (TMDL/TMSL), DAX and report layouts (PBIR) with evidence-backed health scoring.',
     problem:
@@ -145,7 +145,7 @@ export const experiments = [
       '384 automated tests passing in about 8 seconds',
       'Live in-browser studio that runs fully client-side, kept honest by 34 parity tests against the Python engine',
     ],
-    metric: { value: '94/94', label: 'Flagged issues confirmed correct · 11 real models' },
+    metric: { value: '94/94', label: 'flagged issues confirmed correct, across 11 real models' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -190,13 +190,18 @@ export const experiments = [
     },
   },
   {
-    code: 'AGENT',
     title: 'Markpull',
+    card: 'Say what you want from a web page in plain words. Every record it finds is marked on the page.',
+    proof: [
+      ['Books to Scrape', '20 of 20 books'],
+      ['Hacker News', '30 of 30 stories'],
+      ['“Load more” page', '48 products, not 12'],
+    ],
     slug: 'markpull',
     aliases: ['agentic-web-scraper'], // the old share link keeps working
     subtitle: 'Plain-English web extraction, with every record marked on the page',
     year: '2026',
-    role: 'Solo build · AI-assisted',
+    role: 'solo build, AI-assisted',
     description:
       'Point it at a web page, say what you want in plain words, and get clean structured data back. It shows a picture of the page with every record it found marked and numbered, and exports cards, a table, JSON, CSV or Excel.',
     problem:
@@ -217,7 +222,7 @@ export const experiments = [
       'Naukri job search, a JavaScript app with cookie banners: a full page of jobs, with a mark on each job card',
       'Honest about gaps: notes say when text was cut off, a backup model answered, or a page returned far fewer records than the others',
     ],
-    metric: { value: '30/30', label: 'Hacker News stories · every link matches' },
+    metric: { value: '30/30', label: 'Hacker News stories, every link matches' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -258,11 +263,11 @@ export const experiments = [
     },
   },
   {
-    code: 'SCAN',
     title: 'AegisScan',
+    card: 'A security scanner that checks code with fixed rules first, then with an LLM.',
     subtitle: 'Hybrid security scanner: static analysis plus LLM review',
     year: '2026',
-    role: 'Solo build · AI-assisted',
+    role: 'solo build, AI-assisted',
     description:
       'A security and optimization scanner that combines Bandit, Semgrep and GitLeaks with structured LLM reasoning on Groq, to find vulnerabilities, secrets and performance anti-patterns in a codebase. It runs as a CLI, a CI gate and a web dashboard.',
     problem:
@@ -283,7 +288,7 @@ export const experiments = [
       'Hosted mode takes a folder upload or a public Git URL, behind an access token with scan limits',
       'States its limits up front: the benchmark corpus is self-authored, and no LLM run has been recorded yet',
     ],
-    metric: { value: '382', label: 'Automated tests · 4 live-provider tests opt-in' },
+    metric: { value: '382', label: 'automated tests, plus 4 opt-in live-provider tests' },
     architecture: ['Ingest', 'Static', 'Redact', 'LLM', 'Correlate', 'Report'],
     shots: [
       {
@@ -302,10 +307,9 @@ export const experiments = [
   },
 ]
 
-// Career told in acts.
+// Career, oldest first. `chat` is what Kairo adds when asked what he does now.
 export const acts = [
   {
-    act: 'I',
     name: 'Foundations',
     period: '2020 – 2024',
     title: 'B.E. Computer Science',
@@ -313,7 +317,6 @@ export const acts = [
     points: ['Core computer science: data structures, databases, software engineering.'],
   },
   {
-    act: 'II',
     name: 'Training',
     period: 'Jun 2024 – Mar 2025',
     title: 'Full Stack Developer Intern',
@@ -325,13 +328,13 @@ export const acts = [
     ],
   },
   {
-    act: 'III',
     name: 'Production',
     period: 'Jul 2025 – Present',
     title: 'AI Engineer',
     org: 'Quintesys Pvt. Ltd',
     // Client work is under NDA: keep this entry general.
     points: ['Building AI software in a production team.', 'Client work is confidential, so it isn’t detailed here.'],
+    chat: 'He builds AI software in a production team. The client work is confidential.',
   },
 ]
 
@@ -339,7 +342,7 @@ export const acts = [
 export const currentJob = acts.find((a) => /present/i.test(a.period))
 
 // Groups with no items are hidden automatically.
-// The first group is the headline skill set (shown larger). Only list what the projects back up.
+// Only list what the projects back up.
 export const skills = [
   {
     group: 'AI / ML',

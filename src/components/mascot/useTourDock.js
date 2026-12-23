@@ -1,63 +1,56 @@
 import { useEffect, useState } from 'react'
-import { dockPose, dockSide } from '../../kairoMotion.js'
-import { isNarrow } from '../../theme.js'
+import { tourBarShift } from '../../hooks.js'
 
-// The guided tour (Tour.jsx): Kairo flies out of the hero, parks in the corner above the tour bar,
-// looks at each step's element and says its line. Returns where it is parked ({ side, h, x, y }, or
-// null in the hero) and whether it is just taking off, when it must not be transitioned yet.
-export function useTourDock({ svg, kairo, reduce, say }) {
+// The guided tour (Tour.jsx) on phones and tablets: Kairo the clock flies out of the hero into its slot
+// in the tour bar and looks at each step's element. Returns where it is parked ({ h, x, y }, or null in
+// the hero) and whether it is just taking off, when it must not be transitioned yet. The orb stays put.
+export function useTourDock({ svg, kairo, reduce, say, orb }) {
   const [dock, setDock] = useState(null)
   const [takeoff, setTakeoff] = useState(false)
 
   useEffect(() => {
     let touring = false
-    let side = 'right'
     let timer = 0
 
-    const park = (to) => {
-      // On phones it stands in the tour bar's own slot, always on the right.
-      const slot = isNarrow() && document.querySelector('.tour-kairo')
-      if (slot) {
-        const r = slot.getBoundingClientRect()
-        const h = Math.round(Math.min(r.height, r.width / 0.8))
-        side = 'right'
-        return { side, h, x: Math.round(r.left + (r.width - h * 0.8) / 2), y: Math.round(r.bottom - h) }
-      }
-      side = to
-      const bar = document.querySelector('.tour')?.offsetHeight ?? 90
-      return { side, ...dockPose(window.innerWidth, window.innerHeight, bar, side) }
+    const park = () => {
+      const r = document.querySelector('.tour-kairo')?.getBoundingClientRect()
+      if (!r) return
+      const h = Math.round(Math.min(r.height, r.width / 0.8, 110))
+      setDock({
+        h,
+        x: Math.round(r.left + (r.width - h * 0.8) / 2),
+        y: Math.round(r.bottom - tourBarShift() - h),
+      })
     }
 
-    const onStep = ({ detail: { line, target } }) => {
-      const el = target ? document.querySelector(target) : null
-      const box = el?.getBoundingClientRect()
-      const to = dockSide(box ? box.left + box.width / 2 : null, window.innerWidth)
+    const onStep = ({ detail: { target } }) => {
+      say(null) // the tour bar does the talking
+      if (orb) return
       kairo.current.tour(true)
-      if (touring || reduce) setDock(park(to))
+      if (touring || reduce) park()
       else {
         const from = svg.current.parentElement.getBoundingClientRect()
-        setDock({ side: to, h: from.height, x: from.left, y: from.top })
+        setDock({ h: from.height, x: from.left, y: from.top })
         setTakeoff(true)
         timer = setTimeout(() => {
           setTakeoff(false)
-          setDock(park(to))
+          park()
         }, 60)
       }
       touring = true
-      kairo.current.lookAt(el)
+      kairo.current.lookAt(target ? document.querySelector(target) : null)
       kairo.current.hop()
-      say(line, 600000) // until the next step replaces it, or the tour ends
     }
     const onEnd = () => {
+      if (!touring) return
       touring = false
       clearTimeout(timer)
       setTakeoff(false)
       setDock(null)
       kairo.current.tour(false)
-      say(null)
     }
     // Also after a resize has re-rendered the bar for the new width (Tour.jsx).
-    const onLayout = () => touring && setDock(park(side))
+    const onLayout = () => touring && park()
 
     window.addEventListener('kairo-tour', onStep)
     window.addEventListener('kairo-tour-end', onEnd)
@@ -70,7 +63,7 @@ export function useTourDock({ svg, kairo, reduce, say }) {
       window.removeEventListener('resize', onLayout)
       window.removeEventListener('kairo-tour-layout', onLayout)
     }
-  }, [svg, kairo, reduce, say])
+  }, [svg, kairo, reduce, say, orb])
 
   return { dock, takeoff }
 }

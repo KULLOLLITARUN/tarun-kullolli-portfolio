@@ -11,7 +11,7 @@ export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export const projectPath = (p) => `work/${projectSlug(p)}`
-export const projectUrl = (p) => `${SITE}${projectPath(p)}`
+const projectUrl = (p) => `${SITE}${projectPath(p)}`
 
 const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n - 1))}…`)
 
@@ -26,7 +26,7 @@ export function projectMeta(p) {
   }
 }
 
-export function projectStaticHtml(p) {
+function projectStaticHtml(p) {
   const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
   const links = [
     isRealLink(p.links?.code) && `<a href="${esc(p.links.code)}">Source code</a>`,
@@ -48,7 +48,7 @@ export function projectStaticHtml(p) {
   )
 }
 
-export function projectJsonLd(p) {
+function projectJsonLd(p) {
   const d = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',

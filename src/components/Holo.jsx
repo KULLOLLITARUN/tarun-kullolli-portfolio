@@ -33,10 +33,6 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
   return (
     <>
       <svg className="holo-flow" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        {/* faint grid */}
-        {Array.from({ length: 7 }, (_, i) => (
-          <line key={`g${i}`} className="holo-grid" x1={i * 40} y1="0" x2={i * 40} y2={H} />
-        ))}
         {pts.slice(1).map((p, i) => {
           const a = pts[i]
           const mx = (a.x + p.x) / 2
@@ -55,7 +51,7 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
             <path d={back} />
             <Arrow x={to.x} y={to.y + 13} deg={-90} className="holo-loop-arrow" />
             <text x={(from.x + to.x) / 2} y={backMid + 8} textAnchor="middle">
-              ↺ retry
+              retry
             </text>
           </g>
         )}

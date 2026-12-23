@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-export default function CommandPalette({ open, onClose, actions }) {
+// Mounted only while it is open (App.jsx), so it always starts empty, on the first command.
+export default function CommandPalette({ onClose, actions }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef(null)
-  const returnFocus = useRef(null)
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -12,15 +12,10 @@ export default function CommandPalette({ open, onClose, actions }) {
   }, [query, actions])
 
   useEffect(() => {
-    if (!open) return
-    returnFocus.current = document.activeElement
-    setQuery('')
-    setActive(0)
-    requestAnimationFrame(() => input.current?.focus())
-    return () => returnFocus.current?.focus?.()
-  }, [open])
-
-  if (!open) return null
+    const before = document.activeElement
+    input.current.focus()
+    return () => before?.focus?.()
+  }, [])
 
   const run = (a) => {
     onClose()
@@ -87,11 +82,11 @@ export default function CommandPalette({ open, onClose, actions }) {
               onClick={() => run(a)}
             >
               <span>{a.label}</span>
-              <span className="mono dim">{a.hint}</span>
+              <span className="palette-hint">{a.hint}</span>
             </li>
           ))}
         </ul>
-        <p className="palette-foot mono dim">↑↓ navigate · Enter select · Esc close</p>
+        <p className="palette-foot">Arrow keys to move, Enter to choose, Esc to close</p>
       </div>
     </div>
   )

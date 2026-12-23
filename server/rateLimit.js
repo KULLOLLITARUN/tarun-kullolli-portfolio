@@ -7,14 +7,14 @@
 // never written next to a question.
 import { createHash } from 'node:crypto'
 
-export const WINDOW_MS = 10 * 60 * 1000
-export const MAX_PER_WINDOW = 25
-export const DEFAULT_DAILY_CAP = 1000 // placeholder: set GROQ_DAILY_CAP to ~80% of Groq's real limit
+const WINDOW_MS = 10 * 60 * 1000
+const MAX_PER_WINDOW = 25
+const DEFAULT_DAILY_CAP = 1000 // placeholder: set GROQ_DAILY_CAP to ~80% of Groq's real limit
 
 const hitsByIp = new Map()
 
 // Per-instance fallback.
-export function memoryLimited(ip) {
+function memoryLimited(ip) {
   const now = Date.now()
   const recent = (hitsByIp.get(ip) || []).filter((t) => now - t < WINDOW_MS)
   recent.push(now)
@@ -23,7 +23,7 @@ export function memoryLimited(ip) {
   return recent.length > MAX_PER_WINDOW
 }
 
-export const dailyCap = (env) => {
+const dailyCap = (env) => {
   const n = Number(env.GROQ_DAILY_CAP)
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_DAILY_CAP
 }

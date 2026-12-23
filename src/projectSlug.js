@@ -1,4 +1,4 @@
-// URL-friendly id for a project, used in #project/<slug> links (and by Kairo's "Open case study" action).
+// URL-friendly id for a project, used in its address, /work/<slug>.
 export const projectSlug = (e) =>
   e.slug ||
   e.title

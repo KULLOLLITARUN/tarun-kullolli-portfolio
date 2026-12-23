@@ -9,8 +9,8 @@ import { projectSlug } from '../projectSlug.js'
 import { THEMES, availableThemes } from '../theme.js'
 import { hasWord, hits, normalize, PROJECT_KEYS } from './engine.js'
 
-export const SECTIONS = { work: 'experiments', journey: 'acts', skills: 'system', contact: 'contact' }
-const SECTION_NAMES = { work: 'his work', journey: 'his journey', skills: 'his skills', contact: 'Contact' }
+export const SECTIONS = { work: 'experiments', career: 'acts', skills: 'system', contact: 'contact' }
+const SECTION_NAMES = { work: 'his work', career: 'his career', skills: 'his skills', contact: 'Contact' }
 const SLUGS = experiments.map(projectSlug)
 const hasDemo = (slug) => !!experiments[SLUGS.indexOf(slug)]?.demo
 const titleOf = (slug) => experiments[SLUGS.indexOf(slug)]?.title
@@ -92,7 +92,7 @@ export function detect(question) {
     return { do: 'open', arg }
   }
   if (hits(q, ['work', 'projects', 'case studies'])) return { do: 'section', arg: 'work' }
-  if (hits(q, ['journey', 'experience', 'timeline', 'career'])) return { do: 'section', arg: 'journey' }
+  if (hits(q, ['journey', 'experience', 'timeline', 'career'])) return { do: 'section', arg: 'career' }
   if (hits(q, ['skills', 'tools', 'tech stack'])) return { do: 'section', arg: 'skills' }
   if (hits(q, ['contact', 'get in touch', 'reach him'])) return { do: 'section', arg: 'contact' }
   return null

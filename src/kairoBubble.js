@@ -10,7 +10,7 @@ export function helloWanted(search, seen, narrow = false) {
 }
 
 // Lines for the hero elements Kairo reacts to (tagged data-kairo in Hero.jsx and Chat.jsx).
-export const CUES = {
+const CUES = {
   work: 'Projects are just below',
   tour: "I'll show you around",
   chat: "Go ahead, I'm listening",

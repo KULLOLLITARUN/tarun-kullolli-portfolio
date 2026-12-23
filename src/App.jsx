@@ -12,18 +12,18 @@ import RecruiterView from './components/RecruiterView.jsx'
 import PrintResume from './components/PrintResume.jsx'
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'))
 const Tour = lazy(() => import('./components/Tour.jsx'))
-import Cursor from './components/Cursor.jsx'
 import { applyTheme, availableThemes, recruiterTheme, setTheme, storedTheme } from './theme.js'
 import { recruiterFromSearch } from './urlFlags.js'
 import { SECTIONS } from './chat/commands.js'
 
+const TOAST_FADE_MS = 150 // .toast in styles.css
 const forceRecruiter = recruiterFromSearch(window.location.search)
 
 export default function App() {
   const [recruiter, setRecruiter] = useStoredFlag('recruiter-mode', forceRecruiter)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [touring, setTouring] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState(null) // { text, leaving }
   const [printing, setPrinting] = useState(false)
   const toastTimer = useRef()
   const scrollTimer = useRef()
@@ -56,9 +56,12 @@ export default function App() {
   }, [])
 
   const notify = useCallback((msg) => {
-    setToast(msg)
     clearTimeout(toastTimer.current)
-    toastTimer.current = setTimeout(() => setToast(''), 2400)
+    setToast({ text: msg })
+    toastTimer.current = setTimeout(() => {
+      setToast({ text: msg, leaving: true })
+      toastTimer.current = setTimeout(() => setToast(null), TOAST_FADE_MS)
+    }, 2400)
   }, [])
 
   // Time-of-day themes (Kairo's alarm): recruiter mode stays on the plain Night colours, except
@@ -83,7 +86,7 @@ export default function App() {
     }
   }, [notify])
 
-  // Sections only exist in lab view, so leave recruiter mode before scrolling.
+  // Sections only exist on the full site, so leave recruiter mode before scrolling.
   const goTo = useCallback(
     (id) => {
       setRecruiter(false)
@@ -105,7 +108,7 @@ export default function App() {
   }, [startTour])
 
   // Kairo's chat acts on the page when asked (src/chat/commands.js). Case studies are opened by
-  // Experiments.jsx, which only exists in lab view: from recruiter mode, switch back and ask again.
+  // Experiments.jsx, which only exists on the full site: from recruiter mode, switch back and ask again.
   // Recruiter mode read through a ref: switching it must not tear down the listener (and its timer)
   // in the middle of a request.
   const recruiterRef = useRef(recruiter)
@@ -134,9 +137,9 @@ export default function App() {
 
   const actions = useMemo(
     () => [
-      { id: 'experiments', label: 'Go to Experiments', hint: 'Projects', run: () => goTo('experiments') },
-      { id: 'acts', label: 'Go to Acts', hint: 'Experience', run: () => goTo('acts') },
-      { id: 'system', label: 'Go to System Index', hint: 'Skills', run: () => goTo('system') },
+      { id: 'experiments', label: 'Go to Work', hint: 'Projects', run: () => goTo('experiments') },
+      { id: 'acts', label: 'Go to Career', hint: 'Experience', run: () => goTo('acts') },
+      { id: 'system', label: 'Go to Skills', hint: 'Education, certifications', run: () => goTo('system') },
       { id: 'contact', label: 'Go to Contact', hint: 'Reach out', run: () => goTo('contact') },
       {
         id: 'resume',
@@ -152,10 +155,10 @@ export default function App() {
       },
       { id: 'print', label: 'Print resume page', hint: 'Save as PDF', run: () => window.print() },
       { id: 'email', label: 'Copy email address', hint: profile.email, run: copyEmail },
-      { id: 'tour', label: 'Start auto tour', hint: '60 seconds', run: startTour },
+      { id: 'tour', label: 'Take the tour', hint: '60 seconds', run: startTour },
       {
         id: 'mode',
-        label: recruiter ? 'Switch to lab view' : 'Switch to recruiter mode',
+        label: recruiter ? 'Switch to full site' : 'Switch to recruiter mode',
         hint: 'View',
         run: () => setRecruiter((r) => !r),
       },
@@ -176,7 +179,6 @@ export default function App() {
 
   return (
     <>
-      <Cursor />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -210,10 +212,10 @@ export default function App() {
 
       <Suspense fallback={null}>
         {touring && !recruiter && <Tour onEnd={() => setTouring(false)} />}
-        {paletteOpen && <CommandPalette open onClose={() => setPaletteOpen(false)} actions={actions} />}
+        {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} actions={actions} />}
       </Suspense>
       <div className="toast" role="status" aria-live="polite">
-        {toast && <span>{toast}</span>}
+        {toast && <span className={toast.leaving ? 'is-leaving' : undefined}>{toast.text}</span>}
       </div>
     </>
   )

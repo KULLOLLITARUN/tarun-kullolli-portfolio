@@ -55,13 +55,13 @@ export function useSpeech({ visible, reduce, kairo }) {
       const line = cueText(id, heard)
       if (!reduce) {
         // A mouse or the keyboard holds its gaze until it leaves; a tap has no leaving.
-        kairo.current.lookAt(el, e.pointerType === 'touch' ? performance.now() + 2500 : Infinity)
+        kairo.current?.lookAt(el, e.pointerType === 'touch' ? performance.now() + 2500 : Infinity)
         // Once each: moving over the link's child nodes fires this again, and the line may still be
         // waiting for a free bubble.
         if (line && !reacted.has(id)) {
           reacted.add(id)
-          if (id === 'tour') kairo.current.hop()
-          if (id === 'chat') kairo.current.nod()
+          if (id === 'tour') kairo.current?.hop()
+          if (id === 'chat') kairo.current?.nod()
         }
       }
       if (line && !speaking.current) {
@@ -72,7 +72,7 @@ export function useSpeech({ visible, reduce, kairo }) {
     const onCueEnd = (e) => {
       const el = e.target.closest?.('[data-kairo]')
       // Moving between children of the same element is not leaving it.
-      if (el && !el.contains(e.relatedTarget)) kairo.current.lookAway(el)
+      if (el && !el.contains(e.relatedTarget)) kairo.current?.lookAway(el)
     }
     document.addEventListener('pointerover', onCue)
     document.addEventListener('focusin', onCue)

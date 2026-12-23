@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import KairoOrb from '../components/KairoOrb.jsx'
+import { useReducedMotion, useWide } from '../hooks.js'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
 import { asAction, asksToAct, check, describe, detect, DO_TAG, readTag } from './commands.js'
@@ -10,14 +11,12 @@ import { createLiveGate } from './liveGate.js'
 const OFF_TOPIC = /^\s*\[off-topic\]\s*/i
 // Used if the model sends the tag with nothing after it.
 const OFF_TOPIC_REPLY = 'That’s outside what I can help with. Ask me about Tarun’s experience, projects or skills.'
-import { useReducedMotion } from '../hooks.js'
-
 let nextId = 1
 // Once the live model fails (out of quota, down), answer offline for a while instead of waiting on it each time.
 const liveGate = createLiveGate()
 const THINKING = 'Kairo is thinking…'
 const STILL_THINKING = 'Still thinking, one moment…'
-const OFFLINE_NOTE = 'The live assistant is busy right now, so this answer comes straight from his résumé.'
+const OFFLINE_NOTE = 'The live assistant is busy right now, so this answer comes straight from his resume.'
 const ACT_DELAY_MS = 500 // Kairo says what it is doing, then the page moves
 // Run one of Kairo's page commands (App.jsx, Experiments.jsx and ProjectDemo.jsx listen).
 const run = (command) => window.dispatchEvent(new CustomEvent('kairo-do', { detail: command }))
@@ -61,11 +60,6 @@ function Message({ m }) {
   const text = m.shown ?? m.text
   return (
     <li className={`msg msg-${m.from}`}>
-      {m.from === 'bot' && (
-        <span className="msg-who mono" aria-hidden="true">
-          KAIRO
-        </span>
-      )}
       <div className="msg-text">
         {text.split('\n').map((line, i) => (
           <p key={i}>{line}</p>
@@ -75,11 +69,11 @@ function Message({ m }) {
             {m.actions.map((a) =>
               a.command ? (
                 <button key={a.label} type="button" onClick={() => run(a.command)}>
-                  {a.label} <span aria-hidden="true">→</span>
+                  {a.label}
                 </button>
               ) : a.event ? (
                 <button key={a.label} type="button" onClick={() => window.dispatchEvent(new Event(a.event))}>
-                  {a.label} <span aria-hidden="true">→</span>
+                  {a.label}
                 </button>
               ) : (
                 <a
@@ -88,7 +82,8 @@ function Message({ m }) {
                   {...(a.download ? { download: 'Tarun-Kullolli-Resume.pdf' } : {})}
                   {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                 >
-                  {a.label} <span aria-hidden="true">→</span>
+                  {a.label}
+                  {a.external && <span aria-hidden="true"> ↗</span>}
                 </a>
               ),
             )}
@@ -112,8 +107,8 @@ export default function Chat({ visible }) {
   const noted = useRef(false) // the offline note is shown once per visit
   const log = useRef(null)
   const timers = useRef([])
-  const askRef = useRef(null)
   const reduce = useReducedMotion()
+  const wide = useWide()
 
   // Each time the chat opens, the orbs wake up from a dim point.
   useEffect(() => {
@@ -128,9 +123,17 @@ export default function Chat({ visible }) {
       .catch(() => {})
   }, [])
 
+  // Follow the conversation down, but stop with the first line of an answer at the top of the box, so a
+  // long one is read from its beginning.
   useEffect(() => {
     const el = log.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (messages.length < 2) return
+    const answer = messages.at(-1).from === 'bot' ? el.lastElementChild : null
+    const pad = parseFloat(getComputedStyle(el).paddingTop)
+    const top = answer
+      ? el.scrollTop + answer.getBoundingClientRect().top - el.getBoundingClientRect().top - pad
+      : el.scrollHeight
+    if (top > el.scrollTop) el.scrollTop = top
   }, [messages])
 
   useEffect(
@@ -262,15 +265,14 @@ export default function Chat({ visible }) {
     ended = true
     startTyping()
   }
-  askRef.current = { ask, busy }
 
   // "Ask Kairo about this project" buttons elsewhere on the page.
+  const askFromPage = useEffectEvent((question) => {
+    if (busy) setInput(question)
+    else ask(question)
+  })
   useEffect(() => {
-    const onAsk = (e) => {
-      const { ask, busy } = askRef.current
-      if (busy) setInput(e.detail)
-      else ask(e.detail)
-    }
+    const onAsk = (e) => askFromPage(e.detail)
     window.addEventListener('ask-kairo', onAsk)
     return () => window.removeEventListener('ask-kairo', onAsk)
   }, [])
@@ -278,14 +280,16 @@ export default function Chat({ visible }) {
   return (
     <section className={`chat${visible ? ' is-visible' : ''}`} aria-label="Resume assistant" inert={!visible}>
       <div className="chat-light" aria-hidden="true" />
-      <header className="chat-head mono">
-        <span>
-          <span className="chat-orb-slot">
-            <KairoOrb size={30} density={0.2} ticks={false} paused={!visible} className="chat-orb" />
-          </span>{' '}
-          KAIRO <span className="dim">{'// Assistant'}</span>
-        </span>
-        <span className="dim small">{mode === 'offline' ? 'Offline mode' : 'Ask about my resume'}</span>
+      <header className="chat-head">
+        <strong>
+          {wide && (
+            <span className="chat-orb-slot">
+              <KairoOrb size={30} density={0.2} ticks={false} paused={!visible} className="chat-orb" />
+            </span>
+          )}
+          Kairo
+        </strong>
+        <span className="dim">{mode === 'offline' ? 'Offline mode' : 'Ask about my resume'}</span>
       </header>
 
       <ol className="chat-log" ref={log} data-lenis-prevent>
@@ -294,13 +298,12 @@ export default function Chat({ visible }) {
         ))}
         {busy && messages.at(-1)?.from === 'user' && (
           <li className="msg msg-bot typing" aria-hidden="true">
-            <span className="msg-who mono">KAIRO</span>
             <span className="dots">
               <i />
               <i />
               <i />
             </span>
-            <span className="typing-label mono">{wait ? STILL_THINKING : THINKING}</span>
+            <span className="typing-label">{wait ? STILL_THINKING : THINKING}</span>
           </li>
         )}
       </ol>
@@ -312,7 +315,7 @@ export default function Chat({ visible }) {
         <ul className="chat-chips" aria-label="Suggested questions">
           {chips.map((c) => (
             <li key={c}>
-              <button type="button" data-cursor="ask" onClick={() => ask(c)} disabled={busy}>
+              <button type="button" onClick={() => ask(c)} disabled={busy}>
                 {c}
               </button>
             </li>

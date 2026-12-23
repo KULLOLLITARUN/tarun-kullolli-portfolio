@@ -33,66 +33,31 @@
   --shoe-rgb: 245, 158, 11;
   --amber: rgb(var(--accent-rgb));
   --kicker-rgb: 96, 165, 250;
-  --blue: rgb(var(--kicker-rgb)); /* section labels */
+  --blue: rgb(var(--kicker-rgb)); /* recruiter mode's headings */
+  /* Projects, career and skills sit on flat panels; the chat and the menus float above the page. */
+  --panel: color-mix(in srgb, rgb(var(--glass-deep-rgb)) 16%, #08090c);
+  --float: rgba(6, 6, 8, 0.82);
+  --tint: rgba(255, 255, 255, 0.08);
+  --shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
   --focus: var(--amber);
 
   /* Colour values used by the components, named once here. */
   --black: #05060a;
   --black-035: rgba(0, 0, 0, 0.35);
   --black-045: rgba(0, 0, 0, 0.45);
-  --black-05: rgba(0, 0, 0, 0.5);
   --black-06: rgba(0, 0, 0, 0.6);
   --black-07: rgba(0, 0, 0, 0.7);
   --black-072: rgba(0, 0, 0, 0.72);
-  --black-08: rgba(0, 0, 0, 0.8);
-  --c-050506: #050506;
-  --c-0c0c0e: #0c0c0e;
-  --c-10-10-12-088: rgba(10, 10, 12, 0.88);
   --rocket-bg: rgba(10, 10, 14, 0.82);
   --rocket-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-  --c-10-10-12-097: rgba(10, 10, 12, 0.97);
-  --c-10-20-42-092: rgba(10, 20, 42, 0.92);
-  --c-11-21-44-092: rgba(11, 21, 44, 0.92);
-  --c-15-23-42-03: rgba(15, 23, 42, 0.3);
-  --c-16-30-58-096: rgba(16, 30, 58, 0.96);
-  --c-18-32-62-095: rgba(18, 32, 62, 0.95);
-  --c-4ade80: #4ade80;
-  --c-6-6-8-072: rgba(6, 6, 8, 0.72);
-  --c-6-6-8-082: rgba(6, 6, 8, 0.82);
-  --c-6-6-8-086: rgba(6, 6, 8, 0.86);
   --c-666666: #666;
-  --c-74-222-128-0: rgba(74, 222, 128, 0);
-  --c-74-222-128-06: rgba(74, 222, 128, 0.6);
-  --c-8-12-24-096: rgba(8, 12, 24, 0.96);
-  --c-8-14-28-095: rgba(8, 14, 28, 0.95);
-  --c-9d9da6: #9d9da6;
-  --c-96-165-250: rgb(96, 165, 250);
-  --c-a1a1aa: #a1a1aa;
-  --c-d4d4d8: #d4d4d8;
-  --c-f0f9ff: #f0f9ff;
-  --c-f4f4f5: #f4f4f5;
-  --c-f8fdff: #f8fdff;
   --white: #fbfcff;
-  --white-004: rgba(255, 255, 255, 0.04);
-  --white-006: rgba(255, 255, 255, 0.06);
-  --white-008: rgba(255, 255, 255, 0.08);
   --white-01: rgba(255, 255, 255, 0.1);
   --white-012: rgba(255, 255, 255, 0.12);
-  --white-014: rgba(255, 255, 255, 0.14);
-  --white-024: rgba(255, 255, 255, 0.24);
-  --white-032: rgba(255, 255, 255, 0.32);
   --white-08: rgba(255, 255, 255, 0.8);
-  --white-085: rgba(255, 255, 255, 0.85);
-  --white-055: rgba(255, 255, 255, 0.55);
-  --white-07: rgba(255, 255, 255, 0.7);
-  --white-022: rgba(255, 255, 255, 0.22);
-  --white-03: rgba(255, 255, 255, 0.3);
-  --white-028: rgba(255, 255, 255, 0.28);
-  --white-1: rgba(255, 255, 255, 1);
 
   --font-print: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
   --font: 'Geist', 'Geist Fallback', system-ui, -apple-system, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
@@ -112,7 +77,7 @@
   --s-8: 64px;
   --s-9: 96px;
 
-  --r-sm: 6px;
+  --r-sm: 6px; /* buttons, fields, panels */
   --r-md: 12px;
   --r-pill: 9999px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -178,9 +143,6 @@ summary,
 [role='option'] {
   touch-action: manipulation;
 }
-kbd {
-  font-family: var(--mono);
-}
 ::selection {
   background: var(--amber);
   color: var(--on-amber);
@@ -190,24 +152,14 @@ kbd {
   outline-offset: 3px;
   border-radius: var(--r-sm);
 }
-.mono {
-  font-family: var(--mono);
-}
-.amber {
-  color: var(--amber);
-}
 .dim {
   color: var(--text-3);
 }
 /* Digits of equal width, so counters and metrics don't shift as they change. */
-.demo-line .mono,
-.tour-text .mono,
-.demo-nodes .mono,
-.holo-value {
+.demo-count,
+.tour-count,
+.pd-value {
   font-variant-numeric: tabular-nums;
-}
-.small {
-  font-size: var(--fs-xs);
 }
 .sr-only {
   position: absolute;
@@ -235,126 +187,16 @@ kbd {
   transform: none;
 }
 
-/* ── Reticle cursor (fine pointers only) ────────────────── */
-html.has-cursor,
-html.has-cursor * {
-  cursor: none !important;
-}
-html.has-cursor input,
-html.has-cursor textarea {
-  cursor: text !important;
-}
-.cursor-box,
-.cursor-core,
-.cursor-spark {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 200;
-  pointer-events: none;
-  transition: opacity var(--t-med);
-}
-/* Corner brackets: a detection box that snaps around interactive elements. */
-.cursor-box {
-  transform-origin: center;
-}
-.cursor-box i {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border: 0 solid var(--white-085);
-  transition:
-    transform var(--t-fast),
-    border-color var(--t-fast);
-}
-.cursor-box .tl {
-  transform-origin: 0 0;
-  left: 0;
-  top: 0;
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-}
-.cursor-box .tr {
-  transform-origin: 100% 0;
-  right: 0;
-  top: 0;
-  border-top-width: 1.5px;
-  border-right-width: 1.5px;
-}
-.cursor-box .bl {
-  transform-origin: 0 100%;
-  left: 0;
-  bottom: 0;
-  border-bottom-width: 1.5px;
-  border-left-width: 1.5px;
-}
-.cursor-box .br {
-  transform-origin: 100% 100%;
-  right: 0;
-  bottom: 0;
-  border-bottom-width: 1.5px;
-  border-right-width: 1.5px;
-}
-.cursor-box.is-locked i {
-  transform: scale(1.5);
-  border-color: var(--amber);
-}
-.cursor-label {
-  position: absolute;
-  left: -1px;
-  bottom: calc(100% + 4px);
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: var(--amber);
-  color: var(--on-amber);
-  font-family: var(--font);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-  transition:
-    opacity var(--t-fast),
-    transform var(--t-fast);
-}
-.js .cursor-label {
-  opacity: 0;
-  transform: translateY(3px);
-}
-.cursor-box.is-locked .cursor-label {
-  opacity: 1;
-  transform: none;
-}
-.cursor-box.label-below .cursor-label {
-  bottom: auto;
-  top: calc(100% + 4px);
-}
-.cursor-core {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 10px 2px rgba(var(--accent-rgb), 0.7);
-}
-.cursor-spark {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: rgb(var(--glass-rgb));
-  box-shadow: 0 0 6px rgba(var(--glass-rgb), 0.8);
-}
-.cursor-box.is-hidden,
-.cursor-core.is-hidden,
-.cursor-spark.is-hidden {
-  opacity: 0 !important;
-}
-
 /* ── Buttons & chips ────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--s-2);
   min-height: 44px;
   padding: 0 var(--s-5);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text);
   font-size: var(--fs-sm);
@@ -376,14 +218,18 @@ html.has-cursor textarea {
 .icon-btn:active {
   transform: scale(0.97);
 }
-.btn-primary {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--on-text);
-}
-.btn-primary:hover {
+/* The one main button: solid accent. */
+.btn-primary,
+.chip.chip-primary {
   background: var(--amber);
   border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 600;
+}
+.btn-primary:hover,
+.chip.chip-primary:hover {
+  background: rgb(var(--accent-hi-rgb));
+  border-color: rgb(var(--accent-hi-rgb));
 }
 .chip {
   display: inline-flex;
@@ -410,11 +256,6 @@ html.has-cursor textarea {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.chip-primary {
-  background: var(--text);
-  color: var(--on-text);
-  border-color: var(--text);
-}
 
 /* ── Nav ────────────────────────────────────────────────── */
 .nav {
@@ -439,17 +280,13 @@ html.has-cursor textarea {
   text-decoration: none;
   white-space: nowrap;
 }
-.wordmark [aria-hidden] {
-  color: var(--amber);
-  margin: 0 0.15em;
-}
 .nav-links {
   display: flex;
   gap: var(--s-1);
 }
 .nav-links a {
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--nav-text);
@@ -495,19 +332,6 @@ html.has-cursor textarea {
 .switch[aria-checked='true'] .switch-dot {
   transform: translateX(12px);
   background: var(--on-amber);
-}
-/* Primary call to action: the only amber-filled control in the nav. */
-.chip-cta {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--on-amber);
-  font-weight: 600;
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.35);
-}
-.chip-cta:hover {
-  background: rgb(var(--accent-hi-rgb));
-  border-color: rgb(var(--accent-hi-rgb));
-  box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.55);
 }
 .icon-btn {
   display: grid;
@@ -603,35 +427,9 @@ html.has-cursor textarea {
   top: 96px;
   left: var(--gutter);
   z-index: 2;
-  font-size: var(--fs-xs);
-}
-.hud p {
-  line-height: 1.9;
-}
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
+  font-size: var(--fs-sm);
   color: var(--nav-text);
 }
-.pulse {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-4ade80);
-  box-shadow: 0 0 0 0 var(--c-74-222-128-06);
-  animation: pulse 2s infinite;
-}
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 8px var(--c-74-222-128-0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 var(--c-74-222-128-0);
-  }
-}
-
 /* Left column: name, role, pitch and links share one left edge (aligned with the HUD). */
 .hero-left {
   position: absolute;
@@ -698,9 +496,9 @@ html.has-cursor textarea {
   }
 }
 .hero-role {
-  font-family: var(--mono);
-  font-size: var(--fs-lg);
-  letter-spacing: 0.35em;
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--amber);
 }
 .hero-quote {
@@ -714,16 +512,12 @@ html.has-cursor textarea {
   display: inline-block;
   white-space: nowrap;
 }
-/* The gap between the animated words is a real space, so copied text reads "AI ENGINEER", not
-   "AIENGINEER". Its box is the 0.6em gap the words used to keep with a margin. */
+/* The gap between the animated words is a real space, so copied text reads "AI Engineer", not
+   "AIEngineer". */
 .word-gap {
   display: inline-block;
-  width: 0.6em;
-  white-space: pre;
-}
-/* The tagline is in Geist, not mono: a normal word space. */
-.hero-quote .word-gap {
   width: 0.28em;
+  white-space: pre;
 }
 /* The screen-reader copy of split text stays out of a copy-paste (the visible words carry it). */
 .split-sr {
@@ -736,68 +530,9 @@ html.has-cursor textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3) var(--s-6);
+  gap: var(--s-3);
   margin-top: var(--s-3);
 }
-.scroll-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-xs);
-  color: var(--text);
-  text-decoration: none;
-}
-.scroll-cue:hover {
-  color: var(--amber);
-}
-.tour-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: var(--fs-xs);
-  color: var(--nav-text);
-  cursor: pointer;
-  transition: color var(--t-fast);
-}
-.tour-link:hover {
-  color: var(--text);
-}
-/* Laptops and up: the two hero links become real buttons (solid amber + outline). */
-@media (min-width: 900px) {
-  .hero-links {
-    gap: var(--s-3) var(--s-4);
-    margin-top: var(--s-4);
-  }
-  .scroll-cue,
-  .tour-link {
-    padding: 12px 22px;
-    border: 1px solid var(--amber);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-sm, var(--fs-xs));
-    transition:
-      background var(--t-fast),
-      color var(--t-fast),
-      box-shadow var(--t-fast);
-  }
-  .scroll-cue {
-    background: var(--amber);
-    color: var(--on-amber);
-    font-weight: 600;
-  }
-  .scroll-cue:hover {
-    color: var(--on-amber);
-    box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55);
-  }
-  .tour-link {
-    background: transparent;
-    color: var(--text);
-  }
-  .tour-link:hover {
-    background: rgba(var(--accent-rgb), 0.12);
-    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.3);
-  }
-}
-
 /* Right half: the chat sits under the particle face */
 .hero-right {
   position: absolute;
@@ -915,8 +650,8 @@ html.has-cursor textarea {
   border-radius: 50%;
   pointer-events: none;
 }
-/* With the orb as the avatar the focus ring is a circle round the whole orb (about 0.56 of the
-   box's height in radius, centred on the orb), and the bubble sits just outside the orb's left rim. */
+/* The orb's own button: a circle round the whole orb (about 0.56 of the box's height in radius, centred
+   on the orb). The bubble sits just outside the orb's left rim. */
 .mascot-key.is-orb {
   inset: auto;
   left: 50%;
@@ -924,8 +659,14 @@ html.has-cursor textarea {
   height: 112.5%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
 }
-.mascot-bubble-anchor.is-orb:not(.is-touring) .mascot-bubble {
+.mascot-bubble-anchor.is-orb .mascot-bubble {
+  top: 12%;
+  right: calc(121% + 14px);
+}
+.mascot-bubble {
   top: 12%;
   right: calc(121% + 14px);
 }
@@ -941,9 +682,9 @@ html.has-cursor textarea {
   padding: var(--s-2) var(--s-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
-  background: var(--c-6-6-8-082);
+  background: var(--float);
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px var(--black-05);
+  box-shadow: var(--shadow);
   font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text);
@@ -963,7 +704,7 @@ html.has-cursor textarea {
   height: 10px;
   border-top: 1px solid var(--line-strong);
   border-right: 1px solid var(--line-strong);
-  background: var(--c-6-6-8-082);
+  background: var(--float);
   transform: rotate(45deg);
 }
 .mascot-bubble button {
@@ -1006,9 +747,9 @@ html.has-cursor textarea {
   max-height: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
-  background: var(--c-6-6-8-072);
+  background: var(--float);
   backdrop-filter: blur(10px);
-  box-shadow: 0 20px 60px var(--black-06);
+  box-shadow: var(--shadow);
   transition:
     opacity 700ms var(--ease) 1500ms,
     transform 700ms var(--ease) 1500ms,
@@ -1031,6 +772,9 @@ html.has-cursor textarea {
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
   border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.chat-head .dim {
   font-size: var(--fs-xs);
 }
 /* The avatar is 30px but the header line is about 19px tall: the slot takes only the line's height and
@@ -1051,7 +795,6 @@ html.has-cursor textarea {
 }
 .chat-log {
   flex: 0 1 auto;
-  min-height: min(190px, 22vh);
   min-height: 0;
   overflow-y: auto;
   padding: var(--s-4);
@@ -1068,10 +811,6 @@ html.has-cursor textarea {
   font-size: var(--fs-sm);
   line-height: 1.55;
 }
-.msg-who {
-  font-size: 12px;
-  color: var(--amber);
-}
 .msg-text {
   display: grid;
   gap: var(--s-1);
@@ -1085,7 +824,7 @@ html.has-cursor textarea {
 .msg-user .msg-text {
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md) var(--r-md) 2px var(--r-md);
-  background: var(--white-01);
+  background: var(--tint);
 }
 .msg-actions {
   display: flex;
@@ -1162,7 +901,7 @@ html.has-cursor textarea {
   padding: 0 var(--s-4) var(--s-3);
   overflow-x: auto;
   scrollbar-width: none;
-  mask-image: linear-gradient(to right, var(--black) 85%, transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent);
 }
 .chat-chips::-webkit-scrollbar {
   display: none;
@@ -1173,7 +912,7 @@ html.has-cursor textarea {
 @media (min-width: 900px) {
   .chat-chips {
     scrollbar-width: thin;
-    scrollbar-color: var(--white-032) transparent;
+    scrollbar-color: var(--line-strong) transparent;
   }
   .chat-chips::-webkit-scrollbar {
     display: block;
@@ -1181,7 +920,7 @@ html.has-cursor textarea {
   }
   .chat-chips::-webkit-scrollbar-thumb {
     border-radius: 3px;
-    background: var(--white-032);
+    background: var(--line-strong);
   }
 }
 @media (min-width: 900px) and (min-height: 760px) {
@@ -1197,23 +936,20 @@ html.has-cursor textarea {
 .chat-chips button {
   white-space: nowrap;
   padding: 6px var(--s-3);
-  border: 1px solid var(--white-032);
-  border-radius: var(--r-pill);
-  background: var(--white-006);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--wash);
   font-size: var(--fs-xs);
-  color: var(--c-d4d4d8);
+  color: var(--nav-text);
   cursor: pointer;
   transition:
     border-color var(--t-fast),
     color var(--t-fast),
-    background var(--t-fast),
-    box-shadow var(--t-fast);
+    background var(--t-fast);
 }
 .chat-chips button:hover:not(:disabled) {
   border-color: var(--amber);
   color: var(--text);
-  background: rgba(var(--accent-rgb), 0.1);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.3);
 }
 .chat-chips button:disabled {
   opacity: 0.4;
@@ -1232,7 +968,7 @@ html.has-cursor textarea {
   padding: 0 var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: var(--white-004);
+  background: var(--wash);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
@@ -1248,14 +984,14 @@ html.has-cursor textarea {
   width: 40px;
   border: 0;
   border-radius: var(--r-sm);
-  background: var(--text);
-  color: var(--on-text);
+  background: var(--amber);
+  color: var(--on-amber);
   font-size: var(--fs-lg);
   cursor: pointer;
   transition: background var(--t-fast);
 }
 .chat-send:hover:not(:disabled) {
-  background: var(--amber);
+  background: rgb(var(--accent-hi-rgb));
 }
 .chat-send:disabled {
   opacity: 0.35;
@@ -1269,12 +1005,17 @@ html.has-cursor textarea {
   color: var(--text-3);
 }
 
-/* ── Hero: narrow screens stack name → face → chat ──────── */
+/* ── Hero: narrow screens stack name → Kairo → chat ─────── */
+/* The chat box fills the bottom of the hero at a fixed height (--chat-h), so an answer never moves the
+   page, and Kairo stands on it. The hero is as tall as these need, not as the screen. */
 @media (max-width: 899px) {
   .hero {
-    min-height: max(100svh, 880px);
+    --chat-h: 318px;
+    --kairo-h: 180px;
+    min-height: 846px;
   }
-  .hud {
+  .hud,
+  .tour-link {
     display: none;
   }
   .hero-left {
@@ -1282,79 +1023,82 @@ html.has-cursor textarea {
     width: 100%;
     align-items: center;
     text-align: center;
-    gap: var(--s-3);
-  }
-  /* The name, the role and the one-line pitch stay, plus the "See my work" link; the tour
-     button is hidden. */
-  .hero-left > :not(.hero-name, .hero-role, .hero-quote, .hero-links) {
-    display: none;
-  }
-  .hero-links {
-    margin-top: 0;
-  }
-  .tour-link {
-    display: none;
+    gap: var(--s-2);
   }
   .hero-name {
     margin-bottom: 0;
     font-size: 12vw;
   }
   .hero-role {
-    font-size: var(--fs-md);
-    letter-spacing: 0.3em;
-    margin-right: -0.3em; /* the last letter's trailing space would push the centred text off-centre */
+    font-size: var(--fs-lg);
   }
   .hero-quote {
-    max-width: 34ch;
+    max-width: 36ch;
     font-size: var(--fs-md);
-    line-height: 1.6;
+    line-height: 1.5;
   }
-  /* Kairo and the chat sit lower than on desktop to make room for the role and pitch above. */
+  /* The links are one plain link here; its tappable area is larger than it looks. */
+  .hero-links {
+    margin-top: 0;
+  }
+  .scroll-cue {
+    min-height: 0;
+    margin: -10px -14px;
+    padding: 10px 14px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .scroll-cue:hover {
+    background: none;
+    color: var(--amber);
+  }
   .mascot,
   .mascot-bubble-anchor {
     left: 50%;
-    bottom: 380px; /* its feet rest on the chat panel, which is a fixed height (below) */
-    height: 190px;
+    bottom: calc(var(--chat-h) + var(--s-4));
+    height: var(--kairo-h);
   }
   .mascot-bubble {
     max-width: 130px;
     right: 78%;
   }
-  /* The chat panel keeps a fixed height so its message area shows about three lines of
-     Kairo's greeting instead of being squeezed to two. */
   .hero-right {
-    top: calc(100% - 380px);
+    top: auto;
+    bottom: 0;
     width: 100%;
-    bottom: var(--s-4);
-    padding: 0 var(--s-4);
+    height: calc(var(--chat-h) + var(--s-3));
+    padding: 0 var(--s-4) var(--s-3);
   }
-  .chat-head .small {
-    display: none;
+  .chat {
+    height: 100%;
+  }
+  .chat-log {
+    flex: 1 1 auto;
   }
 }
-
-/* Short phones (about 640-720px tall): the hero fits the screen so the chat input is on the
-   first screen, with a smaller name and Kairo. */
+/* Tablets: a bigger name leaves room for a bigger Kairo. */
+@media (min-width: 641px) and (max-width: 899px) {
+  .hero {
+    --kairo-h: 220px;
+    min-height: 980px;
+  }
+}
+/* Short phones (about 640-720px tall): a smaller name and Kairo. */
 @media (max-width: 899px) and (max-height: 720px) {
   .hero {
-    /* A little taller than the screen: the chat panel keeps enough height to show Kairo's whole
-       greeting, and the input row sits at the bottom edge of the first screen. */
-    min-height: max(calc(100svh + 100px), 700px);
+    --chat-h: 296px;
+    --kairo-h: 120px;
+    min-height: 716px;
   }
   .hero-left {
     top: 68px;
-    gap: var(--s-2);
   }
   .hero-name {
     font-size: 10vw;
-  }
-  .mascot,
-  .mascot-bubble-anchor {
-    bottom: 358px; /* just above the chat panel, which starts 356px from the bottom */
-    height: 120px;
-  }
-  .hero-right {
-    top: calc(100% - 356px);
   }
 }
 
@@ -1368,11 +1112,6 @@ html.has-cursor textarea {
   }
   .chat-send {
     width: 44px;
-  }
-  /* The "See my work" link keeps its look; only its tappable area grows. */
-  .scroll-cue {
-    padding: 10px 14px;
-    margin: -10px -14px;
   }
 }
 
@@ -1404,15 +1143,6 @@ html.has-cursor textarea {
     transparent
   );
 }
-.kicker {
-  font-size: var(--fs-xs);
-  color: var(--blue);
-  margin-bottom: var(--s-4);
-  /* A soft halo in the page colour keeps small text legible over dense particles. */
-  text-shadow:
-    0 0 8px var(--bg),
-    0 0 2px var(--bg);
-}
 .section-head h2 {
   font-size: var(--fs-2xl);
   font-weight: 400;
@@ -1427,23 +1157,7 @@ html.has-cursor textarea {
     0 0 10px var(--bg),
     0 0 3px var(--bg);
 }
-.label {
-  font-size: var(--fs-xs);
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-.tags li {
-  padding: 2px var(--s-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-xs);
-  color: var(--text-2);
-}
-
-/* Experiments: compact holographic glass slabs (clear glass, bright cyan edges, visible thickness) */
+/* Work: flat cards, each with its screenshot. The first project is the large one. */
 /* While the particle scene drives them, cards start hidden; JS sets opacity as they form. */
 .can-assemble #experiments .holo-card {
   opacity: 0;
@@ -1451,299 +1165,155 @@ html.has-cursor textarea {
 .holo-grid-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 64px var(--s-6);
-  padding-bottom: var(--s-8);
-}
-/* Phones: 96px above and below every section left a quarter to a third of the screen empty between
-   sections (192-256px on a 844px-tall screen). Desktop keeps the larger spacing. */
-@media (max-width: 640px) {
-  .section {
-    padding-block: var(--s-8);
-  }
-  /* Room for the last card's glow. */
-  .holo-grid-list {
-    padding-bottom: var(--s-6);
-  }
-}
-/* Four projects: two by two, so none is left alone on a row. */
-@media (min-width: 760px) {
-  .holo-grid-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: var(--s-5);
 }
 .holo-card {
-  --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
-  --sky: var(--glass-rgb);
   position: relative;
   scroll-margin-top: 96px;
-  perspective: 1200px;
-  animation: holo-float 8s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -1.6s);
-}
-@keyframes holo-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-/* Cyan light cast under each slab. */
-.holo-card::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -34px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(var(--sky), 0.32), rgba(var(--sky), 0.08) 55%, transparent 72%);
-  filter: blur(6px);
-  pointer-events: none;
 }
 .holo {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 30%;
-  --gy: 0%;
-  --edge: 0.6;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
-  min-height: 236px;
   height: 100%;
-  padding: var(--s-5);
-  border: 1px solid rgba(var(--ice), var(--edge));
-  border-radius: 6px;
-  /* Clear glass: a faint white-cyan tint, brighter at the top, over a dark wash so the stars blurred
-     behind stay behind the text. */
-  background:
-    linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06)),
-    color-mix(in srgb, var(--bg) 55%, transparent);
-  backdrop-filter: blur(5px) saturate(160%);
-  -webkit-backdrop-filter: blur(5px) saturate(160%);
-  box-shadow:
-    /* top highlight + soft glow just inside the edges */
-    inset 0 1px 0 var(--white-055),
-    inset 0 0 24px rgba(var(--sky), 0.2),
-    /* slab thickness: stacked offsets extrude a visible side edge to the right and bottom */ 1px 1px 0
-      rgba(var(--ice), 0.34),
-    2px 2px 0 rgba(var(--ice), 0.26),
-    3px 3px 0 rgba(var(--ice), 0.2),
-    4px 4px 0 rgba(var(--ice), 0.15),
-    5px 5px 0 rgba(var(--ice), 0.11),
-    6px 6px 0 rgba(var(--ice), 0.08),
-    /* outer glow */ 0 0 22px rgba(var(--sky), 0.24);
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  /* Only the tilt is eased: the hover glow and the focus ring appear instantly. */
-  transition: transform 450ms var(--ease);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  transition: border-color var(--t-fast);
 }
-.holo:hover,
-.holo:focus-within {
-  --edge: 0.95;
-  box-shadow:
-    inset 0 1px 0 var(--white-07),
-    inset 0 0 30px rgba(var(--sky), 0.3),
-    1px 1px 0 rgba(var(--ice), 0.45),
-    2px 2px 0 rgba(var(--ice), 0.34),
-    3px 3px 0 rgba(var(--ice), 0.26),
-    4px 4px 0 rgba(var(--ice), 0.2),
-    5px 5px 0 rgba(var(--ice), 0.14),
-    6px 6px 0 rgba(var(--ice), 0.1),
-    0 0 36px rgba(var(--sky), 0.42);
-  transition: transform 120ms linear;
+.holo-card .holo:hover,
+.holo-card .holo:focus-within {
+  border-color: var(--text-3);
 }
-/* Light glare that follows the pointer. */
-.holo-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(circle at var(--gx) var(--gy), var(--white-014), transparent 45%);
-}
-/* Card content: near-white title, everything else pale cyan; soft dark shadow keeps it
-   readable over bright stars seen through the glass. */
-.holo-top {
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.8);
-}
-/* On hover the stack line gives way to "Open case study", in the same spot. */
-.holo-cta {
-  position: absolute;
-  left: var(--s-5);
-  bottom: var(--s-5);
-  font-size: var(--fs-xs);
-  color: rgb(var(--glass-hi-rgb));
-  /* Sequential swap (never both visible): out quickly, in after the stack line has gone. */
-  transition:
-    opacity 150ms var(--ease),
-    transform 150ms var(--ease);
-}
-.js .holo-cta {
-  opacity: 0;
-  transform: translateY(4px);
-}
-.holo:hover .holo-cta,
-.holo:focus-within .holo-cta {
-  opacity: 1;
-  transform: none;
-  transition-duration: 250ms;
-  transition-delay: 150ms;
-}
-.holo:hover .holo-stack,
-.holo:focus-within .holo-stack {
-  opacity: 0;
-  transition-delay: 0s;
-}
-.holo h3 {
-  font-size: var(--fs-xl);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--c-f8fdff);
-  text-shadow:
-    0 0 18px rgba(var(--sky), 0.5),
-    0 1px 8px var(--black-06);
-}
-.holo .holo-sub,
-.holo-outcome,
-.holo-stack {
-  text-shadow: 0 1px 8px var(--black-07);
-}
-.holo-outcome {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: auto;
-  padding-top: var(--s-4);
-  font-size: var(--fs-sm);
-  color: rgb(var(--glass-pale-rgb));
-}
-.holo-dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgb(var(--glass-hi-rgb));
-  box-shadow: 0 0 8px rgba(var(--sky), 0.9);
-}
-.holo-stack {
-  font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.85);
-  transition: opacity 150ms var(--ease) 150ms;
-}
-.holo-sub {
-  font-size: var(--fs-sm);
-  color: rgba(var(--ice), 0.9);
-}
-/* System diagram */
-.holo-flow {
+.card-shot {
+  display: block;
   width: 100%;
   height: auto;
-  border: 1px solid rgba(var(--ice), 0.32);
-  border-radius: 6px;
-  background: rgba(var(--glass-deep-rgb), 0.32);
-  box-shadow:
-    inset 0 1px 0 var(--white-008),
-    inset 0 0 24px rgba(var(--sky), 0.08);
+  aspect-ratio: 1600 / 727;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--line);
 }
-.holo-grid {
-  stroke: rgba(var(--ice), 0.07);
-  stroke-width: 0.5;
-}
-.holo-edge-line {
-  fill: none;
-  stroke: rgba(var(--ice), 0.45);
-  stroke-width: 1;
-}
-.holo-pulse {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-dasharray: 6 300;
-  filter: drop-shadow(0 0 3px rgba(var(--sky), 1));
-  animation: holo-pulse 2.4s linear infinite;
-}
-@keyframes holo-pulse {
-  from {
-    stroke-dashoffset: 300;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.holo-node rect {
-  fill: rgba(var(--glass-deep-rgb), 0.5);
-  stroke: rgba(var(--ice), 0.6);
-  stroke-width: 0.8;
-  filter: drop-shadow(0 0 2px rgba(var(--sky), 0.45));
-}
-.holo-node circle {
-  fill: rgb(var(--glass-rgb));
-}
-.holo-node text {
-  fill: rgb(var(--glass-pale-rgb));
-  font-family: var(--mono);
-  font-size: 7.5px;
-}
-/* Stage number, where the node's dot was. */
-.holo-node .holo-num {
-  fill: rgb(var(--glass-rgb));
-  font-size: 6.5px;
-  font-weight: 600;
-}
-/* Direction of flow, halfway along each link. */
-.holo-arrow {
-  fill: rgba(var(--ice), 0.8);
-}
-/* The retry path back (from the walk-through's data), in the walk-through's retry amber. */
-.holo-loop path {
-  fill: none;
-  stroke: var(--amber);
-  stroke-width: 1;
-  stroke-dasharray: 3 2.5;
-  opacity: 0.85;
-}
-.holo-loop-arrow {
-  fill: var(--amber);
-}
-.holo-loop text {
-  fill: var(--amber);
-  font-family: var(--mono);
-  font-size: 7px;
-}
-/* Headline metric + trend */
-.holo-metric {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-4);
-  padding: var(--s-3) var(--s-4);
-  border: 1px solid rgba(var(--ice), 0.24);
-  border-radius: 6px;
-  background: rgba(var(--glass-deep-rgb), 0.22);
-  box-shadow: inset 0 1px 0 var(--white-006);
-}
-.holo-metric p {
+/* No screenshot: what was tested and what came out, in the same space. */
+.card-proof {
   display: grid;
-  gap: 2px;
+  align-content: center;
+  margin: 0;
+  padding: var(--s-3) var(--s-5);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
 }
-.holo-value {
-  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.6rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--c-f0f9ff);
-  text-shadow: 0 0 22px rgba(var(--sky), 0.55);
+.card-proof div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-4);
+  padding: var(--s-2) 0;
 }
-.holo-mlabel {
-  font-size: 10px;
-  color: rgba(var(--ice), 0.8);
+.card-proof div + div {
+  border-top: 1px solid var(--line);
 }
-/* The whole card opens the project panel: the title button is stretched over the card. */
+.card-proof dt {
+  color: var(--text-2);
+}
+.card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-5);
+}
+.card-text h3 {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.card-result,
+.card-stack {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.card-more {
+  margin-top: auto;
+  padding-top: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--amber);
+}
+.holo:hover .card-more {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Two in a row, with the first and the last across the full width; from 1000px the three smaller ones
+   share a row, and the first has its picture at the side. */
+@media (min-width: 700px) {
+  .holo-grid-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .holo-card:first-child,
+  .holo-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .holo-card:last-child .holo {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  .holo-card:last-child .card-shot {
+    height: 100%;
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  .card-proof {
+    aspect-ratio: 1600 / 727;
+  }
+}
+@media (min-width: 1000px) {
+  .holo-grid-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .holo-card:last-child {
+    grid-column: auto;
+  }
+  .holo-card:last-child .holo {
+    display: flex;
+    align-items: stretch;
+  }
+  .holo-card:last-child .card-shot {
+    height: auto;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .holo-card:first-child .holo {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  .holo-card:first-child .card-shot {
+    height: 100%;
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  .holo-card:first-child .card-text {
+    gap: var(--s-3);
+    padding: var(--s-6);
+  }
+  .holo-card:first-child h3 {
+    font-size: var(--fs-2xl);
+    line-height: 1.1;
+  }
+}
+/* Phones: 96px above and below every section left a quarter to a third of the screen empty between
+   sections (192-256px on a 844px-tall screen). Tablets had the same. */
+@media (max-width: 1024px) {
+  .section {
+    padding-block: var(--s-8);
+  }
+}
+/* The whole card opens the case study: the title button is stretched over it. */
 .holo-open {
   padding: 0;
   border: 0;
@@ -1759,19 +1329,79 @@ html.has-cursor textarea {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 6px;
 }
 .holo-open:focus-visible {
   outline: none;
 }
-.holo-open:focus-visible::after {
-  outline: 2px solid rgb(var(--glass-rgb));
+.holo:has(.holo-open:focus-visible) {
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .holo-card {
-    animation: none;
+
+/* The diagram in a case study */
+.holo-flow {
+  width: 100%;
+  height: auto;
+}
+.holo-edge-line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.holo-pulse {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 6 300;
+  animation: holo-pulse 2.4s linear infinite;
+}
+@keyframes holo-pulse {
+  from {
+    stroke-dashoffset: 300;
   }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.holo-node rect {
+  fill: var(--panel);
+  stroke: var(--text-3);
+  stroke-width: 0.8;
+}
+.holo-node circle {
+  fill: var(--text-3);
+}
+.holo-node text {
+  fill: var(--text);
+  font-family: var(--font);
+  font-size: 8px;
+}
+/* Stage number, where the node's dot was. */
+.holo-node .holo-num {
+  fill: var(--text-2);
+  font-size: 7px;
+}
+/* Direction of flow, halfway along each link. */
+.holo-arrow {
+  fill: var(--text-3);
+}
+/* The retry path back (from the walk-through's data). */
+.holo-loop path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 3 2.5;
+}
+.holo-loop-arrow {
+  fill: var(--amber);
+}
+.holo-loop text {
+  fill: var(--amber);
+  font-family: var(--font);
+  font-size: 7.5px;
+}
+@media (prefers-reduced-motion: reduce) {
   .holo-pulse {
     display: none;
   }
@@ -1790,18 +1420,50 @@ html.has-cursor textarea {
   pointer-events: none;
 }
 .holo.pd {
-  --ice: var(--glass-soft-rgb);
-  --sky: var(--glass-rgb);
   display: block;
-  min-height: 0;
-  margin-bottom: var(--s-8);
+  overflow: visible;
   padding: var(--s-7);
   scroll-margin-top: 96px;
   animation: pd-in 500ms var(--ease);
 }
-/* A large panel shouldn't flare up on hover like the small cards. */
-.holo.pd:hover {
-  --edge: 0.6;
+.holo.pd.is-instant {
+  animation: none;
+}
+/* A card growing into its case study, and shrinking back (morph.js). The frame moves and resizes; the
+   words inside keep their size and cross-fade. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(project) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease);
+}
+::view-transition-image-pair(project) {
+  overflow: clip;
+  border-radius: var(--r-sm);
+}
+::view-transition-old(project),
+::view-transition-new(project) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  animation-duration: 240ms;
+}
+::view-transition-old(project) {
+  animation-duration: 110ms;
+}
+.is-closing::view-transition-group(project) {
+  animation-duration: 300ms;
+}
+.is-morphing::view-transition-old(root) {
+  z-index: 1;
+  animation: 200ms ease both vt-out;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes pd-in {
   from {
@@ -1813,24 +1475,26 @@ html.has-cursor textarea {
   position: relative;
   padding-bottom: var(--s-5);
   margin-bottom: var(--s-6);
-  border-bottom: 1px solid rgba(var(--ice), 0.24);
-  box-shadow: 0 1px 0 rgba(var(--sky), 0.12);
+  border-bottom: 1px solid var(--line);
 }
 .pd-head h3 {
   text-wrap: balance;
   font-size: var(--fs-2xl);
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--c-f8fdff);
-  text-shadow:
-    0 0 22px rgba(var(--sky), 0.5),
-    0 1px 8px var(--black-06);
+  padding-right: 52px; /* clear of the close button */
 }
 .pd-head h3:focus {
   outline: none;
 }
-.pd-head .holo-sub {
-  margin-top: var(--s-1);
+.pd-sub {
+  margin-top: var(--s-2);
+  color: var(--text-2);
+}
+.pd-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 .pd-actions {
   position: absolute;
@@ -1840,29 +1504,25 @@ html.has-cursor textarea {
   align-items: center;
   gap: var(--s-3);
 }
-/* The close button sits over the top-right corner: keep the EXP line clear of it. */
-.pd-head .holo-top {
-  padding-right: 52px;
-}
 .pd-close {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(var(--ice), 0.35);
-  border-radius: var(--r-pill);
-  background: rgba(var(--ice), 0.06);
-  color: rgb(var(--glass-pale-rgb));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
   cursor: pointer;
   transition:
     border-color var(--t-fast),
     background var(--t-fast);
 }
 .pd-close:hover {
-  border-color: rgba(var(--ice), 0.75);
-  background: rgba(var(--ice), 0.14);
+  border-color: var(--text);
+  background: var(--wash);
 }
-/* Real screenshot of the project, framed like a window in the glass card. */
+/* Real screenshot of the project, framed like a window. */
 .pd-shot {
   margin: 0 0 var(--s-6);
 }
@@ -1870,9 +1530,43 @@ html.has-cursor textarea {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid rgba(var(--ice), 0.3);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
-  box-shadow: 0 12px 40px var(--black-045);
+}
+/* Without the 3D slab (phones), a tap opens the screenshot full screen (zoom.js). */
+.pd-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.pd-zoom:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+.pd-zoom-icon {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.pswp.shot-zoom {
+  --pswp-bg: var(--bg);
+  --pswp-placeholder-bg: var(--surface-2);
+  --pswp-icon-color: var(--text);
+  --pswp-icon-color-secondary: var(--bg);
+  --pswp-icon-stroke-color: var(--bg);
 }
 /* The lit 3D slab (ShotStage.jsx) sits over the image, with a margin so a tilted slab isn't
    clipped (BLEED in ShotStage.jsx). Once it has drawn, the image fades out underneath but stays
@@ -1907,8 +1601,8 @@ html.has-cursor textarea {
 }
 .pd-shot figcaption {
   margin-top: var(--s-2);
-  font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.7);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
 }
 /* Story on the left, evidence on the right. */
 .pd-grid {
@@ -1924,15 +1618,14 @@ html.has-cursor textarea {
 }
 .pd-label {
   margin-bottom: var(--s-2);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: rgba(var(--ice), 0.7);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
 }
 .pd-sec p,
 .pd-list {
   line-height: 1.65;
-  color: rgba(var(--glass-pale-rgb), 0.9);
-  text-shadow: 0 1px 8px var(--black-06);
+  color: var(--text-2);
 }
 .pd-list {
   display: grid;
@@ -1949,15 +1642,20 @@ html.has-cursor textarea {
   position: absolute;
   left: 2px;
   top: 0.7em;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: rgb(var(--glass-hi-rgb));
-  box-shadow: 0 0 8px rgba(var(--sky), 0.9);
+  background: var(--text-3);
 }
-.pd-stack p {
-  font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.8);
+.pd-value {
+  margin-right: var(--s-1);
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.pd-value-label {
+  color: var(--text-2);
 }
 .pd-foot {
   display: flex;
@@ -1966,24 +1664,12 @@ html.has-cursor textarea {
   gap: var(--s-3);
   margin-top: var(--s-6);
   padding-top: var(--s-5);
-  border-top: 1px solid rgba(var(--ice), 0.18);
-}
-.pd-foot .btn {
-  border-color: rgba(var(--ice), 0.4);
-  color: rgb(var(--glass-pale-rgb));
-}
-.pd-foot .pd-live {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--on-amber);
-}
-.pd-foot .pd-live:hover {
-  background: rgb(var(--accent-hi-rgb));
+  border-top: 1px solid var(--line);
 }
 .pd-hint {
   margin-left: auto;
   font-size: var(--fs-xs);
-  color: rgba(var(--ice), 0.55);
+  color: var(--text-3);
 }
 /* Phones: one column, the metric first and the architecture/stack last. */
 @media (max-width: 640px) {
@@ -1992,9 +1678,6 @@ html.has-cursor textarea {
   }
   .pd-actions {
     top: -10px;
-  }
-  .pd-head h3 {
-    padding-right: 48px;
   }
   .pd-grid {
     display: flex;
@@ -2021,7 +1704,7 @@ html.has-cursor textarea {
   }
 }
 
-/* Acts: a lit timeline with glass milestone panels and a mini Kairo walking along it.
+/* Acts: a timeline with a panel per entry and, on phones and tablets, a mini Kairo walking along it.
    --tl (0–1, on .acts) and --reveal (0–1, on each .act) are set by the particle scene as its
    particles draw the line and reach each dot. Unset (no effect) = everything fully visible. */
 .acts-wrap {
@@ -2032,18 +1715,15 @@ html.has-cursor textarea {
   display: grid;
   grid-template-columns: repeat(var(--acts, 4), 1fr); /* one column per act (set from data) */
 }
-/* The glowing line (horizontal on desktop). */
+/* The line (horizontal on desktop). */
 .acts::before {
   content: '';
   position: absolute;
   top: -1px;
   left: 0;
   right: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, rgba(var(--glass-hi-rgb), 1), rgba(var(--glass-rgb), 0.6));
-  box-shadow:
-    0 0 6px rgba(var(--glass-rgb), 0.9),
-    0 0 18px rgba(var(--glass-rgb), 0.45);
+  height: 1px;
+  background: var(--text-3);
   opacity: var(--tl, 1);
 }
 /* One-off flash when the particles finish drawing the line (class set by TimelineTick). */
@@ -2052,10 +1732,7 @@ html.has-cursor textarea {
 }
 @keyframes line-ignite {
   0% {
-    background: var(--white);
-    box-shadow:
-      0 0 10px var(--white-1),
-      0 0 34px rgba(var(--glass-rgb), 0.9);
+    background: var(--text);
   }
 }
 .act {
@@ -2066,7 +1743,7 @@ html.has-cursor textarea {
 .act > * {
   opacity: var(--reveal, 1);
 }
-/* Glowing node on the line. */
+/* The entry's dot on the line. */
 .act::before {
   content: '';
   position: absolute;
@@ -2075,113 +1752,29 @@ html.has-cursor textarea {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: rgb(var(--glass-pale-rgb));
-  box-shadow: 0 0 10px rgba(var(--glass-rgb), 0.9);
+  background: var(--text-2);
   opacity: var(--tl, 1);
-  transition: box-shadow var(--t-med);
 }
-/* Connector from the node down to the panel. */
-.act::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 4px;
-  width: 1px;
-  height: calc(var(--s-6) - 8px);
-  background: linear-gradient(rgba(var(--glass-rgb), 0.7), rgba(var(--glass-rgb), 0));
-  opacity: var(--reveal, 1);
-}
-/* The current role: an amber, gently pulsing node with a "NOW" label. */
 .act.is-now::before {
   background: var(--amber);
-  box-shadow: 0 0 14px var(--amber);
-  animation: now-pulse 2.4s ease-in-out infinite;
 }
-@keyframes now-pulse {
-  50% {
-    box-shadow:
-      0 0 22px var(--amber),
-      0 0 0 5px rgba(var(--accent-rgb), 0.18);
-  }
-}
-.act-now {
-  position: absolute;
-  top: -27px;
-  left: 32px;
-  padding: 1px 7px;
-  border: 1px solid rgba(var(--accent-rgb), 0.5);
-  border-radius: var(--r-pill);
-  background: rgba(var(--accent-rgb), 0.08);
-  font-size: 12px;
-  color: var(--amber);
-}
-/* Glass panel: a lighter version of the project cards (Journey milestones, Skills modules). */
+/* Projects, career and skills all sit on this flat panel (the cards are .holo). */
 .act-panel,
-.glass-panel {
-  position: relative;
-  display: grid;
-  gap: var(--s-2);
-  align-content: start;
+.panel {
   height: 100%;
   padding: var(--s-5);
-  overflow: hidden;
-  border: 1px solid rgba(var(--glass-soft-rgb), 0.26);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(var(--glass-soft-rgb), 0.07), rgba(var(--glass-soft-rgb), 0.02) 50%);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-shadow:
-    inset 0 1px 0 var(--white-022),
-    inset 0 0 18px rgba(var(--glass-rgb), 0.07),
-    0 0 16px rgba(var(--glass-rgb), 0.08);
-  transition:
-    transform var(--t-med) var(--ease),
-    border-color var(--t-med),
-    box-shadow var(--t-med);
-}
-/* Hover movement only for a real mouse: on touch a tap would leave the card stuck lifted. */
-@media (hover: hover) and (pointer: fine) {
-  .act:hover .act-panel,
-  .glass-panel:hover {
-    transform: translateY(-3px);
-    border-color: rgba(var(--glass-soft-rgb), 0.55);
-    box-shadow:
-      inset 0 1px 0 var(--white-03),
-      inset 0 0 22px rgba(var(--glass-rgb), 0.12),
-      0 0 26px rgba(var(--glass-rgb), 0.2);
-  }
-  .act:hover::before {
-    box-shadow: 0 0 18px rgba(var(--glass-rgb), 1);
-  }
-  .act.is-now:hover::before {
-    box-shadow: 0 0 22px var(--amber);
-  }
-}
-/* Big faint outlined numeral behind the content. */
-.act-num {
-  font-variant-numeric: tabular-nums;
-  position: absolute;
-  top: -10px;
-  right: var(--s-3);
-  font-size: 5.5rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(var(--glass-soft-rgb), 0.16);
-  pointer-events: none;
-  user-select: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
 }
 .act h3 {
+  margin-top: var(--s-1);
   font-size: var(--fs-lg);
   font-weight: 500;
-  margin-top: var(--s-2);
 }
 .act-period {
-  font-size: var(--fs-xs);
-  text-shadow:
-    0 0 8px var(--bg),
-    0 0 2px var(--bg);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 .act-org {
   color: var(--text-2);
@@ -2189,13 +1782,9 @@ html.has-cursor textarea {
 .act ul {
   display: grid;
   gap: var(--s-2);
-  margin-top: var(--s-2);
+  margin-top: var(--s-4);
   font-size: var(--fs-sm);
   color: var(--text-2);
-}
-.act li::before {
-  content: '— ';
-  color: var(--text-3);
 }
 /* Mini Kairo walking along the line (positioned by TimelineTick.jsx). */
 .tl-tick {
@@ -2262,7 +1851,6 @@ html.has-cursor textarea {
     right: auto;
     width: 1px;
     height: auto;
-    background: linear-gradient(rgba(var(--glass-rgb), 0.9), rgba(var(--glass-rgb), 0.45));
   }
   .act {
     padding: 0 0 var(--s-6) var(--s-6);
@@ -2271,70 +1859,28 @@ html.has-cursor textarea {
     top: 4px;
     left: -4px;
   }
-  .act::after {
-    top: 8px;
-    left: 5px;
-    width: calc(var(--s-6) - 7px);
-    height: 1px;
-    background: linear-gradient(90deg, rgba(var(--glass-rgb), 0.7), rgba(var(--glass-rgb), 0));
-  }
-  .act-now {
-    top: -22px;
-    left: var(--s-6);
-  }
   .tl-tick {
     width: 34px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .act.is-now::before {
-    animation: none;
-  }
-}
-
-/* System index: glass skill modules; the first (AI / ML) spans the full width.
-   Each panel fades in once the particles have traced its outline (--reveal; unset = visible).
-   Opacity only, no shift, so the outline the particles trace stays put. */
-#system .glass-panel {
+/* Skills: plain grouped lists, like a résumé. Each panel fades in once the particles have traced its
+   outline (--reveal; unset = visible). Opacity only, so the outline stays put. */
+#system .panel {
   opacity: var(--reveal, 1);
 }
-.system-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s-5);
-}
-.system-cell {
-  gap: var(--s-4);
-}
-.system-cell.is-lead {
-  grid-column: 1 / -1;
-  border-color: rgba(var(--glass-soft-rgb), 0.42);
-  box-shadow:
-    inset 0 1px 0 var(--white-028),
-    inset 0 0 26px rgba(var(--glass-rgb), 0.1),
-    0 0 26px rgba(var(--glass-rgb), 0.14);
-}
-.skill-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-.skill-chips li {
-  padding: 4px var(--s-3);
-  border: 1px solid rgba(var(--glass-soft-rgb), 0.28);
-  border-radius: var(--r-pill);
-  background: rgba(var(--glass-soft-rgb), 0.06);
-  font-size: var(--fs-sm);
-  color: rgb(var(--glass-pale-rgb));
-}
-/* Headline skills: larger chips with a cyan glow. */
-.is-lead .skill-chips li {
-  padding: 6px var(--s-4);
-  border-color: rgba(var(--glass-rgb), 0.5);
-  background: rgba(var(--glass-rgb), 0.1);
-  box-shadow: 0 0 12px rgba(var(--glass-rgb), 0.18);
+.panel h3 {
+  margin-bottom: var(--s-2);
   font-size: var(--fs-md);
-  color: var(--c-f0f9ff);
+  font-weight: 600;
+}
+.skill-groups {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: var(--s-6);
+}
+.skill-groups li {
+  line-height: 1.9;
+  color: var(--text-2);
 }
 .system-split {
   display: grid;
@@ -2342,20 +1888,21 @@ html.has-cursor textarea {
   gap: var(--s-5);
   margin-top: var(--s-5);
 }
-.system-panel h3 {
-  font-weight: 400;
-  color: var(--text-2);
-}
-.system-panel .plain-list li:last-child {
+.panel .plain-list li:last-child {
+  padding-bottom: 0;
   border-bottom: 0;
 }
 @media (max-width: 900px) {
-  .system-grid {
+  /* One line per group instead of one per skill. */
+  .skill-groups {
     grid-template-columns: 1fr;
+    gap: var(--s-5);
   }
-  .is-lead .skill-chips li {
-    padding: 4px var(--s-3);
-    font-size: var(--fs-sm);
+  .skill-groups li {
+    display: inline;
+  }
+  .skill-groups li:not(:last-child)::after {
+    content: ', ';
   }
 }
 .plain-list {
@@ -2379,16 +1926,10 @@ html.has-cursor textarea {
 /* Contact */
 .contact {
   text-align: center;
-  padding-bottom: var(--s-9);
 }
-/* Phones: the same tighter spacing as the other sections (see .section). */
-@media (max-width: 640px) {
-  .contact {
-    padding-bottom: var(--s-8);
-  }
-}
-.contact .kicker {
-  margin-bottom: var(--s-5);
+.contact-copy {
+  width: fit-content;
+  margin: 0 auto;
 }
 .contact-title {
   font-size: var(--fs-3xl);
@@ -2484,11 +2025,8 @@ html.has-cursor textarea {
   margin-top: calc(-1 * var(--s-5));
 }
 .recruiter h2 {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--blue);
   padding-bottom: var(--s-2);
   margin-bottom: var(--s-4);
@@ -2579,7 +2117,7 @@ html.has-cursor textarea {
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  box-shadow: 0 24px 80px var(--black-08);
+  box-shadow: var(--shadow);
   overflow: hidden;
   animation: pop 160ms var(--ease);
 }
@@ -2616,15 +2154,15 @@ html.has-cursor textarea {
   border-radius: var(--r-sm);
   cursor: pointer;
 }
-.palette-item .mono {
+.palette-hint {
+  color: var(--text-3);
   font-size: var(--fs-xs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .palette-item[aria-selected='true'] {
-  background: var(--white-008);
-  box-shadow: inset 2px 0 0 var(--amber);
+  background: var(--tint);
 }
 .palette-empty {
   padding: var(--s-4);
@@ -2633,7 +2171,8 @@ html.has-cursor textarea {
 .palette-foot {
   padding: var(--s-2) var(--s-5);
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
 }
 
 /* ── Tour ───────────────────────────────────────────────── */
@@ -2643,19 +2182,26 @@ html.has-cursor textarea {
   bottom: var(--s-4);
   z-index: 60;
   transform: translateX(-50%);
-  width: min(680px, calc(100% - 2 * var(--s-4)));
-  display: flex;
-  flex-wrap: wrap;
+  width: min(760px, calc(100% - 2 * var(--s-4)));
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2) var(--s-4);
+  gap: var(--s-3) var(--s-4);
   padding: var(--s-3) var(--s-4) var(--s-3);
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
-  background: var(--c-10-10-12-088);
+  background: var(--float);
   backdrop-filter: blur(12px);
-  box-shadow: 0 16px 60px var(--black-07);
+  box-shadow: var(--shadow);
+  animation: tour-in 250ms var(--ease);
+}
+/* Slides up from the bottom edge. `translate`, because `transform` centres it. */
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(100% + var(--s-4));
+  }
 }
 .tour-progress {
   position: absolute;
@@ -2696,56 +2242,61 @@ html.has-cursor textarea {
 .tour-text {
   font-size: var(--fs-sm);
 }
+.tour-count {
+  margin-left: var(--s-1);
+  color: var(--text-3);
+}
+.tour-kairo {
+  align-self: center;
+  height: 52px;
+}
+/* Every line is laid out in the same grid cell, only the current one visible: the box is as tall as the
+   longest one, so the bar keeps one height for the whole tour. */
+.tour-lines {
+  display: grid;
+}
+.tour-lines > * {
+  grid-area: 1 / 1;
+}
+.tour-line {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.tour-sizer {
+  visibility: hidden;
+}
+/* One Kairo at a time: the small one on the career timeline hides while the tour's is in the bar. */
+html.is-touring .tl-tick {
+  visibility: hidden;
+}
 .tour-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--s-2);
 }
-/* Phones: Kairo stands in the bar's right column (.tour-kairo, Mascot.jsx parks it there) and its
-   line is in the bar, not in a bubble over the page. The line box is as tall as the longest line
-   (every line is laid out in the same grid cell, only the current one visible), so the bar keeps
-   one height for the whole tour and no text runs under Kairo. */
-@media (max-width: 640px) {
+/* Phones and tablets: the clock stands in the bar's right column (useTourDock.js parks it there). */
+@media (max-width: 899px) {
   .tour {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) 64px;
     grid-template-areas:
       'say kairo'
       'actions actions';
-    gap: var(--s-3);
   }
   .tour-say {
     grid-area: say;
   }
   .tour-kairo {
     grid-area: kairo;
-    align-self: stretch; /* the bar centres its items; the slot must be as tall as the text */
+    align-self: stretch; /* as tall as the text */
+    height: auto;
+    min-height: 80px;
   }
   .tour-actions {
     grid-area: actions;
-    flex-wrap: nowrap;
   }
-  .tour-lines {
-    display: grid;
-    margin-top: var(--s-1);
-  }
-  .tour-lines > * {
-    grid-area: 1 / 1;
-  }
-  .tour-line {
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-    color: var(--text);
-  }
-  .tour-sizer {
-    visibility: hidden;
-  }
+}
+@media (max-width: 640px) {
   html.is-touring body {
     padding-bottom: var(--tour-room, 0px);
-  }
-  /* One Kairo at a time: the small one riding the Journey timeline hides while the tour's is in the bar. */
-  html.is-touring .tl-tick {
-    visibility: hidden;
   }
 }
 
@@ -2762,10 +2313,14 @@ html.has-cursor textarea {
   display: block;
   padding: var(--s-2) var(--s-4);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: var(--fs-sm);
   animation: pop var(--t-med) var(--ease);
+  transition: opacity 150ms ease;
+}
+.toast .is-leaving {
+  opacity: 0;
 }
 
 /* ── Motion preferences ─────────────────────────────────── */
@@ -2927,13 +2482,11 @@ html.has-cursor textarea {
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
-  border: 1px solid rgba(var(--glass-rgb), 0.35);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
-  background: var(--c-6-6-8-086);
+  background: var(--float);
   backdrop-filter: blur(10px);
-  box-shadow:
-    0 12px 40px var(--black-06),
-    0 0 24px rgba(var(--glass-rgb), 0.15);
+  box-shadow: var(--shadow);
   animation: picker-in 260ms var(--ease) both;
 }
 @keyframes picker-in {
@@ -2967,7 +2520,7 @@ html.has-cursor textarea {
   height: 34px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
-  box-shadow: 0 0 0 2px var(--white-012);
+  box-shadow: 0 0 0 2px var(--line);
   transition:
     box-shadow var(--t-fast),
     transform var(--t-fast);
@@ -2982,7 +2535,7 @@ html.has-cursor textarea {
 }
 .theme-swatch[aria-pressed='true'] .theme-swatch-dot {
   box-shadow:
-    0 0 0 2px var(--black),
+    0 0 0 2px var(--bg),
     0 0 0 4px var(--text);
 }
 .theme-swatch:focus-visible {
@@ -2990,7 +2543,7 @@ html.has-cursor textarea {
 }
 .theme-swatch:focus-visible .theme-swatch-dot {
   box-shadow:
-    0 0 0 2px var(--black),
+    0 0 0 2px var(--bg),
     0 0 0 4px var(--focus);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3000,9 +2553,7 @@ html.has-cursor textarea {
 }
 
 /* ── Day: the light theme (phones only, see theme.js) ───────
-   The page itself goes light. The glass cards, chat, command menu, tour, toast and theme
-   picker stay dark "islands": they redeclare the Night tokens, so everything inside them
-   (pale text, glass edges, glows) keeps working unchanged. */
+   Everything on the page reads the tokens, so it all turns light with them. */
 :root[data-theme='day'] {
   --bg: #f5f6fa;
   --surface: #fdfdff;
@@ -3020,63 +2571,13 @@ html.has-cursor textarea {
   --nav-bg: linear-gradient(to bottom, rgba(245, 246, 250, 0.94), rgba(245, 246, 250, 0.78));
   --name-ink: #0f172a;
   --nav-text: #334155;
+  --panel: #ffffff;
+  --float: #ffffff;
+  --tint: rgba(15, 23, 42, 0.08);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  --rocket-bg: #ffffff;
+  --rocket-shadow: var(--shadow);
   color-scheme: light;
-}
-:root[data-theme='day'] .holo-card,
-:root[data-theme='day'] .holo.pd {
-  --ice: 186, 230, 253;
-  --sky: 125, 211, 252;
-}
-:root[data-theme='day']
-  :is(.holo, .act-panel, .glass-panel, .chat, .tour, .palette, .toast span, .theme-picker, .mascot-bubble) {
-  --bg: var(--black);
-  --surface: var(--c-050506);
-  --surface-2: var(--c-0c0c0e);
-  --line: var(--white-01);
-  --line-strong: var(--white-024);
-  --text: var(--c-f4f4f5);
-  --text-2: var(--c-a1a1aa);
-  --text-3: var(--c-9d9da6);
-  --on-text: var(--black);
-  --on-amber: var(--black);
-  --chip-bg: var(--black-05);
-  --wash: var(--white-006);
-  --accent-rgb: 245, 181, 68;
-  --accent-hi-rgb: 255, 200, 97;
-  --accent-pale-rgb: 255, 244, 214;
-  --glass-rgb: 125, 211, 252;
-  --glass-soft-rgb: 186, 230, 253;
-  --glass-hi-rgb: 165, 243, 252;
-  --glass-pale-rgb: 224, 242, 254;
-  --glass-deep-rgb: 30, 58, 110;
-  --amber: rgb(var(--accent-rgb));
-  --blue: var(--c-96-165-250);
-  --focus: var(--amber);
-  color: var(--text);
-  color-scheme: dark;
-}
-/* Dark glass needs an opaque-ish tint: there are no stars behind it to blur on a light page. */
-:root[data-theme='day'] .holo {
-  background: linear-gradient(180deg, var(--c-16-30-58-096), var(--c-10-20-42-092));
-}
-:root[data-theme='day'] :is(.act-panel, .glass-panel) {
-  background: linear-gradient(180deg, var(--c-18-32-62-095), var(--c-11-21-44-092));
-}
-/* Kairo's speech bubble is a dark island too; on a light page it needs a near-opaque tint. */
-:root[data-theme='day'] .mascot-bubble,
-:root[data-theme='day'] .mascot-bubble::after {
-  background: var(--c-8-12-24-096);
-}
-/* Day's --nav-text is dark slate, which vanishes on the dark bubble: use Night's value. */
-:root[data-theme='day'] .mascot-bubble button {
-  color: #d4d4d8;
-}
-:root[data-theme='day'] .tour {
-  background: var(--c-10-10-12-097);
-}
-:root[data-theme='day'] .chat {
-  background: var(--c-8-14-28-095);
-  box-shadow: 0 14px 40px var(--c-15-23-42-03);
 }
 /* The dark scrim behind the name is for the particles and the star field; neither is on a light page. */
 :root[data-theme='day'] .hero-left::before {
@@ -3086,64 +2587,29 @@ html.has-cursor textarea {
   filter: none;
 }
 
-/* ── Kairo on the guided tour ──────────────────────────────
-   Mascot.jsx shrinks Kairo and parks it (position: fixed) above the tour bar, beside the thing
-   it is pointing at; the inline transform and height do the flying. */
+/* ── Kairo the clock on the guided tour ────────────────────
+   useTourDock.js shrinks it and parks it (position: fixed) in its slot in the tour bar, above the bar's
+   glass (z-index 60); the inline transform and height do the flying. */
 .mascot.is-touring,
 .mascot-bubble-anchor.is-touring {
   position: fixed;
+  z-index: 61;
   right: auto;
   aspect-ratio: 320 / 400;
   transition:
     transform 800ms var(--ease),
     height 800ms var(--ease);
 }
-.mascot.is-visible.is-touring,
 .mascot.is-touring {
-  z-index: 55;
   opacity: 1;
   animation: none;
 }
 .mascot-bubble-anchor.is-touring {
-  z-index: 56;
+  z-index: 62;
 }
 .is-landing,
 .is-touring.is-still {
   transition: none !important;
-}
-.mascot-bubble-anchor.is-touring .mascot-bubble {
-  top: auto;
-  bottom: 8%;
-  max-width: min(205px, calc(100vw - 150px));
-}
-.mascot-bubble-anchor.is-touring .mascot-bubble::after {
-  top: auto;
-  bottom: 14px;
-}
-/* Phones: Kairo stands in the tour bar (see .tour-kairo), above the bar's glass (z-index 60), and
-   its line is in the bar, so the bubble stays hidden. */
-@media (max-width: 640px) {
-  .mascot.is-visible.is-touring,
-  .mascot.is-touring {
-    z-index: 61;
-  }
-  .mascot-bubble-anchor.is-touring {
-    z-index: 62;
-  }
-  .mascot-bubble-anchor.is-say.is-touring {
-    display: none;
-  }
-}
-.mascot-bubble-anchor.is-left .mascot-bubble {
-  right: auto;
-  left: 82%;
-}
-.mascot-bubble-anchor.is-left .mascot-bubble::after {
-  right: auto;
-  left: -6px;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-left: 1px solid var(--line-strong);
 }
 
 /* ── Menu (burger) for screens without room for the section links ── */
@@ -3207,7 +2673,16 @@ html.has-cursor textarea {
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  box-shadow: 0 16px 50px var(--black-06);
+  box-shadow: var(--shadow);
+  /* Grows from the menu button above its right corner. */
+  transform-origin: top right;
+  transition:
+    opacity 180ms var(--ease),
+    scale 180ms var(--ease);
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
 }
 .nav-sheet nav {
   display: flex;
@@ -3265,45 +2740,26 @@ html.has-cursor textarea {
 /* ── Project walk-through (ProjectDemo.jsx) ─────────────── */
 .pd-demo {
   margin: 0 0 var(--s-6);
-  padding: var(--s-4);
-  border: 1px solid rgba(var(--ice), 0.25);
-  border-radius: var(--r-md);
-  background: var(--black-035);
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--line);
 }
+/* The stages, with a thin line under them that fills up to the current one. */
 .demo-nodes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
-  margin: 0 0 var(--s-3);
-  padding: 0;
-  list-style: none;
+  gap: var(--s-1) var(--s-5);
+  margin-bottom: var(--s-2);
 }
 .demo-nodes li {
-  position: relative;
-  padding: 6px var(--s-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-3);
-  transition:
-    color var(--t-med),
-    border-color var(--t-med),
-    background var(--t-med),
-    transform var(--t-med) var(--ease);
+  transition: color var(--t-med);
 }
-/* Completed steps: a faint glass fill, so they read apart from upcoming steps (outline only) and from
-   the active amber step. The step numbers are full strength: small text needs 4.5:1. */
 .demo-nodes li.done {
   color: var(--text-2);
-  border-color: rgba(var(--ice), 0.5);
-  background: rgba(var(--ice), 0.14);
 }
 .demo-nodes li.now {
-  color: var(--on-amber);
-  border-color: var(--amber);
-  background: var(--amber);
-  transform: translateY(-2px);
-  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
+  color: var(--amber);
 }
 /* A step's side label (a branch outcome or a retry), a tag at the end of its step line. */
 .demo-tag {
@@ -3313,7 +2769,6 @@ html.has-cursor textarea {
   padding: 1px var(--s-2);
   border: 1px solid var(--amber);
   border-radius: var(--r-sm);
-  background: var(--surface-2);
   font-size: var(--fs-xs);
   font-style: normal;
   color: var(--amber);
@@ -3326,9 +2781,8 @@ html.has-cursor textarea {
   }
 }
 .demo-track {
-  height: 3px;
+  height: 1px;
   margin: 0 0 var(--s-4);
-  border-radius: 2px;
   background: var(--line);
   overflow: hidden;
 }
@@ -3343,6 +2797,14 @@ html.has-cursor textarea {
 .demo-line {
   margin: 0 0 var(--s-3);
   line-height: 1.6;
+}
+.demo-line strong {
+  color: var(--text);
+}
+.demo-count {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 /* As tall as the longest step at this width: every step's line sits, invisible, in the same grid
    cell (ProjectDemo.jsx), so the buttons below stay put from step to step. */
@@ -3367,17 +2829,11 @@ html.has-cursor textarea {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-1) var(--s-5);
-  margin: var(--s-3) 0 0;
-  padding: var(--s-3) 0 0;
-  border-top: 1px solid var(--line);
+  margin: var(--s-4) 0 0;
+  padding: 0;
   list-style: none;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-3);
-}
-@media (max-width: 640px) {
-  .pd-demo {
-    padding: var(--s-3);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-nodes li,
@@ -3417,7 +2873,6 @@ body::before {
 }
 .kairo-orb-hero.is-visible {
   opacity: 1;
-  transition-delay: 1.2s; /* after a tour: the particles fly back first (TourParticles.jsx) */
 }
 /* The first reveal has no fade: the orb is built from the name's particles as they land. */
 .kairo-orb-hero.is-visible.is-intro {
@@ -3437,8 +2892,8 @@ body::before {
   opacity: 0;
   pointer-events: none;
 }
-/* The tour: particles fly from the orb to the docked Kairo (TourParticles.jsx). Hidden until a flight runs. */
-.tour-particles {
+/* The intro: the name's particles gather into the orb (OrbGather.jsx). Hidden until they fly. */
+.orb-gather {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -3455,26 +2910,8 @@ body::before {
   pointer-events: none;
 }
 
-/* With the orb as the hero avatar, Kairo's drawing is hidden. It stays invisibly in place, so its
-   click target, keyboard button, speech bubble and tour all keep working. While the tour runs the
-   clock appears again, docked beside whatever it points at. */
-.mascot.is-orb:not(.is-touring) {
-  opacity: 0 !important;
-  animation: none !important;
-}
-
-/* The tour: the orb's pieces fly into the guide Kairo, which forms (fades in) as they land. */
-.mascot.is-orb.is-touring {
-  /* TourParticles.jsx writes --kairo-form (0 → 1) as the pieces land; with no orb it is unset, so
-     Kairo is simply there. */
-  --form: var(--kairo-form, 1);
-  animation: none !important;
-  opacity: var(--form);
-  filter: blur(calc((1 - var(--form)) * 8px)) brightness(calc(1 + (1 - var(--form))));
-}
-
 /* ── Rocket: back to top, shown only while Contact is on screen ──
-   Round dark glass with the rocket only. Visible by default; the hidden state is scoped under
+   Round, with the rocket only. Visible by default; the hidden state is scoped under
    .js (set by public/js-flag.js) so it never depends on a script that did not run. */
 .rocket-top {
   position: fixed;
@@ -3514,9 +2951,6 @@ body::before {
 .rocket-top:hover,
 .rocket-top:focus-visible {
   border-color: var(--amber);
-  box-shadow:
-    0 0 24px rgba(var(--accent-rgb), 0.5),
-    var(--rocket-shadow);
 }
 .rocket-icon {
   overflow: visible;

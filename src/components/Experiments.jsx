@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { experiments } from '../data.js'
-import { scrollToId, useReducedMotion } from '../hooks.js'
+import { jumpTo, scrollToId } from '../hooks.js'
+import { canMorph, morph } from '../morph.js'
 import SectionHead from './SectionHead.jsx'
 import ProjectDetail from './ProjectDetail.jsx'
 import { projectSlug } from '../projectSlug.js'
+import { capital, countWord } from '../text.js'
 
 const slugs = experiments.map(projectSlug)
 const PD_IN_MS = 500 // the case study's opening animation (pd-in in styles.css)
@@ -19,11 +22,43 @@ function projectFromHash() {
   return i >= 0 ? i : null
 }
 
+const detail = () => document.getElementById('project-detail')
+
+// A card's picture: its screenshot, or what was tested and what came out. The case study describes the
+// screenshot, so here it is decoration.
+function CardPicture({ project: e }) {
+  const shot = e.shots?.[0]
+  if (shot)
+    return (
+      <img
+        className="card-shot"
+        src={shot.src}
+        width={shot.width}
+        height={shot.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  return (
+    <dl className="card-proof">
+      {e.proof.map(([what, came]) => (
+        <div key={what}>
+          <dt>{what}</dt>
+          <dd>{came}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export default function Experiments() {
-  const reduce = useReducedMotion()
   // Open project (its detailed card replaces the grid), synced with the URL so a project
   // can be linked directly.
   const [open, setOpen] = useState(projectFromHash)
+  const [instant, setInstant] = useState(false) // opened by its card growing into it
+  const wanted = useRef(open) // the newest request; `open` follows it
+  const returnY = useRef(null) // where the page was when a project was opened
   const pushed = useRef(false)
   const lastOpen = useRef(null)
   const grid = useRef(null)
@@ -39,6 +74,48 @@ export default function Experiments() {
     lastOpen.current = null
   }, [open])
 
+  const cardOf = (i) => grid.current.querySelectorAll('.holo')[i]
+
+  // Closing: back to where the page was, if that shows the card; else to the card.
+  const returnTo = (i) => {
+    const r = cardOf(i).getBoundingClientRect()
+    const vh = window.innerHeight
+    const top = r.top + window.scrollY
+    const shows = (y) => y !== null && top >= y + 72 && top + r.height / 2 <= y + vh
+    jumpTo(shows(returnY.current) ? returnY.current : Math.max(0, top - Math.max(96, (vh - r.height) / 2)))
+    returnY.current = null
+  }
+
+  // Shows project `to`, or the grid (null). Its card grows into it and shrinks back when both can be
+  // seen; otherwise (from the chat, or with reduced motion) it opens as before. `scroll`: false leaves
+  // the page where the browser puts it.
+  const go = (to, { animate = true, scroll = true } = {}) => {
+    const from = wanted.current
+    if (from === to) return // e.g. the Back event after our own history.back()
+    wanted.current = to
+    const closing = to === null
+    if (from === null) returnY.current = window.scrollY
+    const start = closing ? detail() : from === null ? cardOf(to) : null
+    // Closed from further up the page (the chat): stay there.
+    const back = closing && scroll && (start?.getBoundingClientRect().top ?? 0) < window.innerHeight
+    const update = (flush, byCard) => {
+      flush(() => {
+        setInstant(byCard)
+        setOpen(wanted.current)
+      })
+      if (back && wanted.current === null) returnTo(from)
+    }
+    if (!animate || !canMorph(start)) return update(flushSync, false)
+    morph(
+      start,
+      (flush) => {
+        update(flush, true)
+        return closing ? cardOf(from) : detail()
+      },
+      { closing },
+    )
+  }
+
   // An old #project/<slug> link opens the project and its address becomes /work/<slug> (no new history entry).
   const rewriteOldLink = (i) => {
     if (i !== null && window.location.hash.startsWith('#project/')) window.history.replaceState(null, '', workUrl(i))
@@ -49,13 +126,22 @@ export default function Experiments() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const onAddress = useEffectEvent((e) => {
+    const i = projectFromHash()
+    rewriteOldLink(i)
+    // On the entries openProject made, the page's position is ours to restore; on others the browser
+    // does it.
+    const ours = window.history.scrollRestoration === 'manual'
+    // Back on the grid: hand the position back to the browser (for a reload), once it is past this event.
+    if (i === null && ours)
+      setTimeout(() => wanted.current === null && (window.history.scrollRestoration = 'auto'), 500)
+    if (i === wanted.current) return
+    pushed.current = false
+    // A swipe back on a phone has already animated the page.
+    go(i, { animate: ours && !e.hasUAVisualTransition, scroll: ours })
+  })
   useEffect(() => {
-    const sync = () => {
-      pushed.current = false
-      const i = projectFromHash()
-      rewriteOldLink(i)
-      setOpen(i)
-    }
+    const sync = (e) => onAddress(e)
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
     return () => {
@@ -65,9 +151,10 @@ export default function Experiments() {
   }, [])
 
   const openProject = (i) => {
+    window.history.scrollRestoration = 'manual' // for this entry and the new one; go() restores it
     window.history.pushState(null, '', workUrl(i))
     pushed.current = true
-    setOpen(i)
+    go(i)
   }
   // Closing undoes our history entry, so the browser Back button also closes the project.
   const closeProject = () => {
@@ -81,15 +168,12 @@ export default function Experiments() {
           : window.location.pathname + window.location.search,
       )
     pushed.current = false
-    setOpen(null)
+    go(null)
   }
 
   // Kairo's chat can open a case study, also at its results or its walk-through (src/chat/commands.js).
   // Opened like a click on its card, so Back closes it again.
-  const openRef = useRef(openProject)
-  useEffect(() => {
-    openRef.current = openProject
-  })
+  const openFromChat = useEffectEvent(openProject)
   useEffect(() => {
     let timer
     const onDo = ({ detail: c }) => {
@@ -97,7 +181,7 @@ export default function Experiments() {
       if (!['open', 'results', 'walkthrough'].includes(c.do) || i < 0) return
       clearTimeout(timer)
       const already = projectFromHash() === i
-      if (!already) openRef.current(i)
+      if (!already) openFromChat(i)
       const part = { results: 'pd-results', walkthrough: 'pd-demo' }[c.do]
       if (!part) return already && scrollToId('project-detail')
       // Once the case study is on the page and its opening animation (a slight zoom, pd-in in
@@ -125,28 +209,10 @@ export default function Experiments() {
     }
   }, [])
 
-  // 3D tilt toward the pointer (mouse only).
-  const tilt = (e) => {
-    if (reduce || e.pointerType !== 'mouse') return
-    const el = e.currentTarget
-    const b = el.getBoundingClientRect()
-    const px = (e.clientX - b.left) / b.width - 0.5
-    const py = (e.clientY - b.top) / b.height - 0.5
-    el.style.setProperty('--ry', `${(px * 10).toFixed(2)}deg`)
-    el.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`)
-    el.style.setProperty('--gx', `${((px + 0.5) * 100).toFixed(1)}%`)
-    el.style.setProperty('--gy', `${((py + 0.5) * 100).toFixed(1)}%`)
-  }
-  const untilt = (e) => {
-    const s = e.currentTarget.style
-    s.removeProperty('--ry')
-    s.removeProperty('--rx')
-  }
-
   return (
     <section id="experiments" className="section" aria-labelledby="experiments-title">
-      <SectionHead index="01" kicker="The Experiments" id="experiments-title" title="Selected work">
-        Each build is a small system: a problem, an approach, a measurable result.
+      <SectionHead id="experiments-title" title="Work">
+        {capital(countWord(experiments.length))} solo projects from 2026. The code for all of them is on GitHub.
       </SectionHead>
 
       {/* While a project is open the grid stays in the page (hidden, inert, absolutely placed
@@ -159,43 +225,36 @@ export default function Experiments() {
       >
         {experiments.map((e, i) => {
           const n = String(i + 1).padStart(2, '0')
-          // Compact teaser: the details (diagram, metric, links) live in the detailed card.
           return (
-            <li key={n} id={`exp-${n}`} className="holo-card" style={{ '--i': i }}>
-              <article className="holo" onPointerMove={tilt} onPointerLeave={untilt} data-cursor-box>
-                <span className="holo-glare" aria-hidden="true" />
-
-                <p className="holo-top mono">
-                  <span className="amber">EXP {n}</span> <span aria-hidden="true">//</span> {e.code}
-                </p>
-                <h3>
-                  {/* Stretched over the whole card, so clicking anywhere opens the project. */}
-                  <button type="button" className="holo-open" onClick={() => openProject(i)} data-cursor="open">
-                    {e.title}
-                  </button>
-                </h3>
-                <p className="holo-sub">{e.subtitle}</p>
-
-                {e.result && (
-                  <p className="holo-outcome">
-                    <span className="holo-dot" aria-hidden="true" />
-                    {e.result}
+            <li key={n} id={`exp-${n}`} className="holo-card">
+              <article className="holo">
+                <CardPicture project={e} />
+                <div className="card-text">
+                  <h3>
+                    {/* Stretched over the whole card, so clicking anywhere opens the project. */}
+                    <button type="button" className="holo-open" onClick={() => openProject(i)}>
+                      {e.title}
+                    </button>
+                  </h3>
+                  <p className="card-sub">{e.card}</p>
+                  <p className="card-result">{e.result}</p>
+                  <p className="card-stack">
+                    <span className="sr-only">Built with </span>
+                    {e.stack.slice(0, 3).join(', ')}
                   </p>
-                )}
-                <p className="holo-stack mono">
-                  <span className="sr-only">Built with </span>
-                  {e.stack.slice(0, 3).join(' · ')}
-                </p>
-                <span className="holo-cta mono" aria-hidden="true">
-                  Open case study ↗
-                </span>
+                  <span className="card-more" aria-hidden="true">
+                    Read the case study
+                  </span>
+                </div>
               </article>
             </li>
           )
         })}
       </ol>
 
-      {open !== null && <ProjectDetail key={open} project={experiments[open]} index={open} onClose={closeProject} />}
+      {open !== null && (
+        <ProjectDetail key={open} project={experiments[open]} index={open} instant={instant} onClose={closeProject} />
+      )}
     </section>
   )
 }

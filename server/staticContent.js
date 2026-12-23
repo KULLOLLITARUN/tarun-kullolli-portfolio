@@ -3,11 +3,9 @@
 // inside <div id="root"> in index.html. React's createRoot replaces it on load, and
 // `.js .static-content` hides it meanwhile so there is no flash. Nothing here is invented: every
 // line comes from data.js, so it can't drift from the site.
-import { projectPath } from './seoPages.js'
+import { esc, projectPath } from './seoPages.js'
 import { acts, certifications, experiments, profile, siteEducation, skills } from '../src/data.js'
 import { isRealLink } from '../src/links.js'
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export function staticContentHtml() {
   const projects = experiments

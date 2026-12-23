@@ -23,14 +23,14 @@ function ProjectLinks({ title, links = {} }) {
 
 // Plain one-page summary: everything a recruiter needs, no effects.
 export default function RecruiterView({ onCopyEmail }) {
-  // Newest first, the way a recruiter reads a résumé (the printed one keeps a résumé's oldest-first order).
+  // Newest first, the way a recruiter reads a résumé, like the printed one.
   const jobs = acts.filter((a) => a.name !== 'Next' && a.name !== 'Foundations').reverse()
   return (
     <article id="top" className="recruiter" aria-labelledby="rv-name">
       <header className="rv-head">
         <div>
           <h1 id="rv-name">{profile.name}</h1>
-          <p className="rv-role">{currentJob ? `${currentJob.title} · ${currentJob.org}` : profile.role}</p>
+          <p className="rv-role">{currentJob ? `${currentJob.title}, ${currentJob.org}` : profile.role}</p>
         </div>
         <div className="rv-actions">
           <button type="button" className="btn" onClick={() => window.print()}>
@@ -57,7 +57,7 @@ export default function RecruiterView({ onCopyEmail }) {
           <div key={j.title} className="rv-item">
             <p className="rv-line">
               <strong>
-                {j.title} · {j.org}
+                {j.title}, {j.org}
               </strong>
               <span className="dim">{j.period}</span>
             </p>
@@ -76,7 +76,7 @@ export default function RecruiterView({ onCopyEmail }) {
           <div key={e.title} className="rv-item">
             <p className="rv-line">
               <strong>{e.title}</strong>
-              <span className="dim">{e.stack.join(' · ')}</span>
+              <span className="dim">{e.stack.join(', ')}</span>
             </p>
             <p className="rv-result">{e.result}</p>
             <p>{e.description}</p>
@@ -105,9 +105,7 @@ export default function RecruiterView({ onCopyEmail }) {
           {siteEducation.map((e) => (
             <li key={e.school}>
               <span>{e.school}</span>
-              <span className="dim">
-                {e.detail} · {e.period}
-              </span>
+              <span className="dim">{[...e.detail.split(' · '), e.period].join(', ')}</span>
             </li>
           ))}
           {certifications.map((c) => (

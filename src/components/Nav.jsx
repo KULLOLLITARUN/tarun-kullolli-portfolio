@@ -6,7 +6,7 @@ const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navi
 
 const LINKS = [
   ['#experiments', 'Work'],
-  ['#acts', 'Journey'],
+  ['#acts', 'Career'],
   ['#system', 'Skills'],
   ['#contact', 'Contact'],
 ]
@@ -16,7 +16,6 @@ function Switch({ recruiter, onToggle, className = '', children }) {
     <button
       type="button"
       className={`chip switch ${className}`}
-      data-cursor="mode"
       role="switch"
       aria-checked={recruiter}
       onClick={onToggle}
@@ -84,21 +83,20 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
   return (
     <header className="nav" ref={header}>
       <a href="#top" className="wordmark">
-        Tarun<span aria-hidden="true">·</span>
-        <span className="sr-only"> </span>Kullolli<span className="sr-only">, back to top</span>
+        Tarun Kullolli<span className="sr-only">, back to top</span>
       </a>
 
       {!recruiter && (
         <nav aria-label="Sections" className="nav-links">
           {LINKS.map(([href, label]) => (
-            <a key={href} href={href} data-cursor="section" aria-current={active === href ? 'location' : undefined}>
+            <a key={href} href={href} aria-current={active === href ? 'location' : undefined}>
               {label}
             </a>
           ))}
         </nav>
       )}
 
-      <div className="nav-actions mono">
+      <div className="nav-actions">
         <Switch recruiter={recruiter} onToggle={onToggleRecruiter} className="nav-switch">
           {/* One flex item, so the words get a normal space instead of the chip's flex gap as well. */}
           <span>
@@ -106,13 +104,12 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
             <span className="hide-sm">&nbsp;mode</span>
           </span>
         </Switch>
-        <a className="chip chip-cta" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
-          Resume <span aria-hidden="true">↓</span>
+        <a className="chip chip-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+          Resume
         </a>
         <button
           type="button"
           className="icon-btn kbd-btn"
-          data-cursor="command"
           onClick={onPalette}
           aria-label={`Open command menu, ${IS_APPLE ? '⌘K' : 'Ctrl K'}`}
           title={`Command menu (${IS_APPLE ? '⌘K' : 'Ctrl+K'})`}
@@ -149,11 +146,11 @@ export default function Nav({ recruiter, onToggleRecruiter, onPalette, onTour })
                   onTour()
                 }}
               >
-                <span aria-hidden="true">▶</span> Take the 60-second tour
+                Take the 60-second tour
               </button>
             </nav>
           )}
-          <Switch recruiter={recruiter} onToggle={onToggleRecruiter} className="sheet-switch mono">
+          <Switch recruiter={recruiter} onToggle={onToggleRecruiter} className="sheet-switch">
             Recruiter mode
           </Switch>
         </div>

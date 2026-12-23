@@ -55,6 +55,8 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
   const geometry = useMemo(() => nameGeometry(wide), [wide])
   useEffect(() => () => geometry.dispose(), [geometry])
 
+  useEffect(() => () => journey.current?.dispose(), [])
+
   // The cards start hidden only while the journey drives them (.can-assemble in styles.css).
   useEffect(() => {
     if (reduce) return

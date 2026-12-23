@@ -7,27 +7,28 @@ import ThemePicker from './mascot/ThemePicker.jsx'
 import { useSpeech } from './mascot/useSpeech.js'
 import { useTourDock } from './mascot/useTourDock.js'
 
-// Kairo, the alarm clock that stands in the hero: the drawing, the loop that moves it, its speech
-// bubble and the time-of-day picker a click on it opens. With the orb as the avatar (`hideArt`) the
-// drawing stays hidden until the tour, but still takes the clicks.
-export default function Mascot({ visible, hideArt = false }) {
+// Kairo in the hero: its speech bubble, the time-of-day picker a click on it opens and, on phones and
+// tablets, the alarm clock itself (the drawing and the loop that moves it). On a computer (`orb`) Hero.jsx
+// draws Kairo as the orb, and only a round button lies over it.
+export default function Mascot({ visible, orb = false }) {
   const reduce = useReducedMotion()
   const svg = useRef(null)
-  const kairo = useRef(null) // the running animation (mascot/loop.js)
+  const kairo = useRef(null) // the clock's running animation (mascot/loop.js); null with the orb
   useEffect(() => {
+    if (orb) return
     kairo.current = animateKairo(svg.current, { visible, reduce })
     return () => kairo.current.stop()
-  }, [visible, reduce])
+  }, [visible, reduce, orb])
 
   const [bubble, say] = useSpeech({ visible, reduce, kairo })
-  const { dock, takeoff } = useTourDock({ svg, kairo, reduce, say })
+  const { dock, takeoff } = useTourDock({ svg, kairo, reduce, say, orb })
 
   const [picker, setPicker] = useState(null) // where the picker is open, or null
   const keyBtn = useRef(null)
   // A click rings the alarm and opens (or closes) the picker above Kairo's head.
   const togglePicker = useCallback(() => {
-    kairo.current.ring()
-    const b = svg.current.querySelector('.mascot-hit').getBoundingClientRect()
+    kairo.current?.ring()
+    const b = (svg.current?.querySelector('.mascot-hit') ?? keyBtn.current).getBoundingClientRect()
     setPicker((p) =>
       p ? null : { x: b.left + b.width / 2, y: b.top + 4, left: b.left, head: b.top + b.height * 0.35 },
     )
@@ -39,11 +40,9 @@ export default function Mascot({ visible, hideArt = false }) {
     setPicker(null)
   }, [])
 
-  // The click target, focus ring and bubble follow the orb's size while it stands in for Kairo.
-  const asOrb = hideArt && !dock
-  const orb = asOrb ? ' is-orb' : ''
+  const shape = orb ? ' is-orb' : ''
   const still = reduce ? ' is-still' : ''
-  const docked = dock ? ` is-touring is-${dock.side}${takeoff ? ' is-landing' : ''}${still}` : ''
+  const docked = dock ? ` is-touring${takeoff ? ' is-landing' : ''}${still}` : ''
   const place = dock && {
     left: 0,
     top: 0,
@@ -54,20 +53,20 @@ export default function Mascot({ visible, hideArt = false }) {
 
   return (
     <>
-      <div
-        className={`mascot${visible ? ' is-visible' : ''}${hideArt ? ' is-orb' : ''}${docked}`}
-        style={place}
-        aria-hidden="true"
-      >
-        <KairoArt ref={svg} asOrb={asOrb} cursor={hideArt ? 'colours' : 'alarm'} onPress={togglePicker} />
-      </div>
-      {/* The drawing is hidden from assistive tech, so the keyboard gets a real button over it. */}
+      {!orb && (
+        <div className={`mascot${visible ? ' is-visible' : ''}${docked}`} style={place} aria-hidden="true">
+          <KairoArt ref={svg} onPress={togglePicker} />
+        </div>
+      )}
+      {/* The drawing and the orb are hidden from assistive tech, so a real button lies over them. The
+          orb is clicked through it; the clock has its own round target in the drawing. */}
       {visible && (
         <div className={`mascot-bubble-anchor${docked}`} style={place}>
           <button
             ref={keyBtn}
             type="button"
-            className={`mascot-key${orb}`}
+            className={`mascot-key${shape}`}
+            title={orb ? 'Change colours' : undefined}
             aria-label="Change colours (time of day)"
             aria-haspopup="true"
             aria-expanded={!!picker}
@@ -75,10 +74,9 @@ export default function Mascot({ visible, hideArt = false }) {
           />
         </div>
       )}
-      {bubble && (visible || dock) && (
-        <div className={`mascot-bubble-anchor is-say${still}${orb}${docked}`} style={place}>
-          {/* On the tour the tour bar announces the line, so this isn't a live region then. */}
-          <div className="mascot-bubble" role={dock ? undefined : 'status'}>
+      {bubble && visible && !dock && (
+        <div className={`mascot-bubble-anchor${still}${shape}`}>
+          <div className="mascot-bubble" role="status">
             <span>{bubble}</span>
             <button type="button" aria-label="Dismiss" onClick={() => say(null)}>
               ×

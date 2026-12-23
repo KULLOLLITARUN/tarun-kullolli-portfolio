@@ -124,6 +124,22 @@ tour, switches to recruiter mode, copies the email or changes the colours when a
 | Main chunk (first load) | 421.6 KB, 139.5 KB gzip | 426.7 KB, 141.3 KB gzip (commands + the handlers) |
 | Live model prompt       | résumé + site guide     | + the action list (about 150 tokens per question) |
 
+## Polish build (branch `polish-and-cleanup`, December 2026)
+
+Measured in Chrome with the GPU on (Intel Iris Xe), production builds, old against new.
+
+| Change                                                                                                | Before                 | After                                                           | Verdict                                                                              |
+| ----------------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Particle streams follow flow noise (`particles/flowNoise.js`) instead of sine waves                   | 3.2 ms per frame       | 3.7 ms (single runs range 2.7 to 10.4 in both)                  | kept for the look: the difference is inside the noise, and scrolling stays at 60 fps |
+| Particle resolution steps back up after a slow stretch (shared `orb/adaptiveQuality.js`, 24 ms limit) | 1.5x, then 1x for good | 1.5x, 1.05x while slow, 1.5x again                              | kept: a correctness fix. A laptop that really cannot hold 1.5x still settles near 1x |
+| Card grows into its case study (`morph.js`, View Transitions)                                         | none                   | main chunk 141.9 to 143.2 KB gzip, with the other small motions | kept: no library                                                                     |
+| Screenshot zoom (PhotoSwipe)                                                                          | none                   | 17.0 KB + 1.4 KB CSS gzip, only on the first tap                | kept: nothing at load                                                                |
+| Accent colour read from the theme state in the particle code                                          | -                      | speed-neutral                                                   | first reverted as a speed change; now in as part of the cleanup                      |
+| Remove the blur on forming cards                                                                      | -                      | no clear gain                                                   | not done                                                                             |
+
+Frame cost was measured with the frame cap off, alternating between two browsers so heat affects both
+alike. Two separate runs one after the other are useless on a laptop: the later one is always slower.
+
 ## Still open
 
 - The mascot loop now writes ~9 SVG attributes a frame (see the table). If it still shows up, the options left change the motion: run it at 30 fps like the orb, or start it after the intro.
@@ -133,7 +149,7 @@ tour, switches to recruiter mode, copies the email or changes the colours when a
   the owner's call.
 - The orb canvas is `size + tail` tall (420x735) and the whole 315 px tail is cleared and rasterised
   every redraw, though it is only used while the pieces drift away on scroll.
-- The adaptive resolution counts a 30 Hz display (or battery-saver capped `requestAnimationFrame`)
+- The adaptive resolution (orb and particles) counts a 30 Hz display (or battery-saver capped `requestAnimationFrame`)
   as slow, and always has.
 
 ## Ideas not worth doing
@@ -149,7 +165,8 @@ tour, switches to recruiter mode, copies the email or changes the colours when a
   at 30 px): line segments per redraw fell from about 735 to 480 but the time stayed at 0.52-0.82 ms
   against 0.58-0.71 ms before. Reverted as neutral; the cost is in the strokes, not the points.
   Cutting it further would change the look (fewer streaks, or a 15 fps avatar).
-- Stopping the `tour-particles` canvas "when no tour is running". It already stops: it only runs for
+- Stopping the `tour-particles` canvas "when no tour is running" (it is now `OrbGather.jsx` and only runs for
+  the intro; the tour flights are gone). It already stopped: it only runs for
   the tour flights and for the intro, where the name's particles gather into the orb, and then hides
   itself (`display: none`, no animation frame). The dots seen without a tour (about 450 a redraw) were
   that intro gather, slowed down by headless Chrome: the orb clock advances at most 50 ms a frame, so

@@ -21,6 +21,15 @@ describe('adaptive orb resolution', () => {
     expect(g.quality).toBe(0.6)
   })
 
+  it('takes its own limit for what is slow', () => {
+    const orb = createQualityGovernor(0.6)
+    const particles = createQualityGovernor(0.6, 24)
+    run(orb, 27, 3, 0)
+    run(particles, 27, 3, 0)
+    expect(orb.quality).toBe(1)
+    expect(particles.quality).toBeLessThan(1)
+  })
+
   it('never leaves 1 on a machine that keeps up', () => {
     const g = createQualityGovernor(0.6)
     run(g, FAST, 50, 0)

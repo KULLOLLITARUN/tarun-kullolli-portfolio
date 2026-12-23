@@ -2,13 +2,13 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import { animate, stagger } from 'animejs'
 import { currentJob, profile } from '../data.js'
 import { hasWebGL } from '../device.js'
-import { useMediaQuery, useReducedMotion } from '../hooks.js'
+import { useReducedMotion, useWide } from '../hooks.js'
 import { shortCompany } from '../text.js'
 import Chat from '../chat/Chat.jsx'
 import { LIGHT } from '../orb/orbTheme.js'
 import KairoOrb from './KairoOrb.jsx'
 import Mascot from './Mascot.jsx'
-import TourParticles from './TourParticles.jsx'
+import OrbGather from './OrbGather.jsx'
 
 // Three.js loads after the text has painted, so recruiters see content first.
 const ParticleScene = lazy(() => import('./ParticleScene.jsx'))
@@ -68,10 +68,9 @@ function SplitText({ text }) {
 
 // The hero's golden orb, where Kairo stands (75% across, 32% down), about 0.475 of the hero's height
 // wide so its rim matches the click target in Mascot.jsx. The size moves in 20px steps so a window
-// resize does not rebuild the canvas every frame. It fades out while the tour shows the clock.
-function HeroOrb({ visible, heroRef, onFail }) {
+// resize does not rebuild the canvas every frame.
+function HeroOrb({ visible, reduce, heroRef, onFail }) {
   const [size, setSize] = useState(300)
-  const [touring, setTouring] = useState(false)
   // For the first few seconds after the reveal the orb has no fade (its pieces build it).
   const [intro, setIntro] = useState(true)
   useEffect(() => {
@@ -86,15 +85,7 @@ function HeroOrb({ visible, heroRef, onFail }) {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    const on = () => setTouring(true)
-    const off = () => setTouring(false)
-    window.addEventListener('kairo-tour', on)
-    window.addEventListener('kairo-tour-end', off)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('kairo-tour', on)
-      window.removeEventListener('kairo-tour-end', off)
-    }
+    return () => ro.disconnect()
   }, [heroRef])
   const tail = Math.round(size * 0.75)
   // The orb lights the hero behind it and the top of the chat panel, in its inner colour. The
@@ -106,10 +97,9 @@ function HeroOrb({ visible, heroRef, onFail }) {
     (strength, inner) => {
       const glow = lightEl.current
       if (!glow) return
-      const on = visible && !touring
-      glow.style.opacity = on ? strength : 0
+      glow.style.opacity = visible ? strength : 0
       const chat = heroRef.current?.querySelector('.chat-light')
-      if (chat) chat.style.opacity = on ? strength * LIGHT.chat : 0
+      if (chat) chat.style.opacity = visible ? strength * LIGHT.chat : 0
       const step = LIGHT.colourStep
       const key = inner.map((x) => Math.round(x / step)).join(',')
       if (key === tint.current) return
@@ -118,7 +108,7 @@ function HeroOrb({ visible, heroRef, onFail }) {
       glow.style.background = `radial-gradient(closest-side, rgba(${rgb},0.3), rgba(${rgb},0.1) 45%, rgba(${rgb},0) 100%)`
       if (chat) chat.style.background = `linear-gradient(to bottom, rgba(${rgb},0.3), rgba(${rgb},0) 45%)`
     },
-    [visible, touring, heroRef],
+    [visible, heroRef],
   )
   return (
     <>
@@ -126,12 +116,12 @@ function HeroOrb({ visible, heroRef, onFail }) {
       {/* The canvas has extra room below the orb for its pieces to drift into as the page scrolls; the
           wrapper is nudged down by half of it so the orb itself stays where it was. */}
       <div
-        className={`kairo-orb-hero${visible && !touring ? ' is-visible' : ''}${intro ? ' is-intro' : ''}`}
+        className={`kairo-orb-hero${visible ? ' is-visible' : ''}${intro ? ' is-intro' : ''}`}
         style={{ marginTop: tail / 2 }}
         aria-hidden="true"
       >
         {/* Not drawn until the reveal: during the particle intro the orb is not on screen yet. */}
-        <KairoOrb size={size} tail={tail} scrollApart onFail={onFail} onLight={onLight} paused={!visible} />
+        <KairoOrb size={size} tail={tail} scrollApart={!reduce} onFail={onFail} onLight={onLight} paused={!visible} />
       </div>
     </>
   )
@@ -142,14 +132,13 @@ export default function Hero({ onTour }) {
   const nameRef = useRef(null)
   const [particles] = useState(canRunParticles)
   const reduce = useReducedMotion()
-  const wide = useMediaQuery('(min-width: 900px)')
+  const wide = useWide()
   const fontsReady = useFontsReady()
-  // Wide screens with motion get the golden canvas orb as Kairo's hero avatar; phones, narrow
-  // windows and reduced motion keep Kairo's own drawing.
-  // If the canvas cannot draw, Kairo's own drawing comes back.
+  // On a computer Kairo is the golden orb (a still one with reduced motion); on phones and tablets it is
+  // the alarm clock, which also steps in if the orb's canvas cannot draw.
   const [orbFailed, setOrbFailed] = useState(false)
   const onOrbFail = useCallback(() => setOrbFailed(true), [])
-  const orbOn = wide && !reduce && !orbFailed
+  const orbOn = wide && !orbFailed
   // Phase 1: the name forms. Phase 2 ("split"): name moves aside, face + chat appear.
   const [split, setSplit] = useState(() => reduce || !particles)
   // Phase 3 ("resolved"): the particles hand over to the crisp, solid name.
@@ -238,12 +227,9 @@ export default function Hero({ onTour }) {
         ) : null}
       </div>
 
-      <div className="hud hud-left mono">
-        <p>
-          <span className="amber">EXP 00</span> <span className="dim">//</span> ORIGIN
-        </p>
-        <p className="small status">{currentJob ? shortCompany(currentJob.org) : profile.role} · LLM apps</p>
-      </div>
+      <p className="hud">
+        {currentJob.title} at {shortCompany(currentJob.org)}, {profile.location.split(',')[0]}
+      </p>
 
       <h1 id="hero-title" className="sr-only">
         {profile.name}, {profile.role}
@@ -261,24 +247,24 @@ export default function Hero({ onTour }) {
             ))}
         </p>
         <p className="hero-role">
-          <SplitText text={profile.role.toUpperCase()} />
+          <SplitText text={profile.role} />
         </p>
         <p className="hero-quote">
-          <SplitText text={`“${profile.tagline}”`} />
+          <SplitText text={profile.tagline} />
         </p>
         <div className="hero-links reveal">
-          <a href="#experiments" className="scroll-cue mono" data-kairo="work" data-cursor="work">
-            See my work <span aria-hidden="true">↓</span>
+          <a href="#experiments" className="btn btn-primary scroll-cue" data-kairo="work">
+            See my work
           </a>
-          <button type="button" className="tour-link mono" data-kairo="tour" data-cursor="tour" onClick={onTour}>
-            <span aria-hidden="true">▶</span> Take the 60-second tour
+          <button type="button" className="btn tour-link" data-kairo="tour" onClick={onTour}>
+            Take the 60-second tour
           </button>
         </div>
       </div>
 
-      {orbOn ? <HeroOrb visible={split} heroRef={ref} onFail={onOrbFail} /> : null}
-      {orbOn ? <TourParticles /> : null}
-      <Mascot visible={split} hideArt={orbOn} />
+      {orbOn ? <HeroOrb visible={split} reduce={reduce} heroRef={ref} onFail={onOrbFail} /> : null}
+      {orbOn && !reduce ? <OrbGather /> : null}
+      <Mascot key={orbOn ? 'orb' : 'clock'} visible={split} orb={orbOn} />
 
       <div className="hero-right">
         <Chat visible={split} />

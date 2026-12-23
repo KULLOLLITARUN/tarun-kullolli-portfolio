@@ -1,24 +1,47 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
 import { approach } from '../../math.js'
 import { themeState } from '../../theme.js'
 import { orbGeometry, starGeometry } from './geometry.js'
 import { orbPalette, paintOrbs, paintStars, starPalette } from './palette.js'
-import { fragment, orbFragment, orbVertex, starVertex } from './shaders.js'
+import { fragment, orbFragment, MAX_CALM, orbVertex, starVertex } from './shaders.js'
 import { MATERIAL, useUniforms } from './useUniforms.js'
 
+const TEXT = '.hero-left, .hud, .section-head, .contact-copy, .footer'
+const calmUniforms = () => ({
+  uScroll: { value: 0 },
+  uAspect: { value: 1 },
+  uCalm: { value: Array.from({ length: MAX_CALM }, () => new THREE.Vector4()) },
+})
+
+// Where text is on screen now. `k` grows the hero's box from nothing as its text appears.
+function measureText(boxes, k) {
+  const { innerWidth: w, innerHeight: h } = window
+  let n = 0
+  for (const el of document.querySelectorAll(TEXT)) {
+    if (n === MAX_CALM) break
+    const r = el.getBoundingClientRect()
+    if (r.bottom < 0 || r.top > h || !r.width) continue
+    const size = el.closest('.hero') ? k : 1
+    boxes[n++].set((r.left + r.right) / w - 1, 1 - (r.top + r.bottom) / h, (r.width / w) * size, (r.height / h) * size)
+  }
+  while (n < MAX_CALM) boxes[n++].set(0, 0, 0, 0)
+}
+
 // The sky: a galaxy band of stars and, behind it, a few large soft lights. It drifts, leans a little
-// toward the pointer and scrolls slower than the page. With reduced motion it only scrolls.
-export default function StarField({ ndc, wide, reduce }) {
+// toward the pointer, scrolls slower than the page and fades out behind text. With reduced motion it only scrolls.
+export default function StarField({ ndc, wide, reduce, split }) {
   const group = useRef()
   const starMaterial = useRef()
   const orbMaterial = useRef()
   const stars = useMemo(() => starGeometry(wide), [wide])
   useEffect(() => () => stars.dispose(), [stars])
-  const starUniforms = useUniforms(() => ({ uScroll: { value: 0 } }))
+  const starUniforms = useUniforms(calmUniforms)
   const orbs = useMemo(() => orbGeometry(wide), [wide])
   useEffect(() => () => orbs.dispose(), [orbs])
-  const orbUniforms = useUniforms(() => ({ uScroll: { value: 0 } }))
+  const orbUniforms = useUniforms(calmUniforms)
+  const calm = useRef(0)
   const painted = useRef(themeState.id)
 
   useFrame(({ clock, gl, viewport }, delta) => {
@@ -34,6 +57,9 @@ export default function StarField({ ndc, wide, reduce }) {
         attr.needsUpdate = true
       }
     }
+    calm.current = reduce ? 1 : approach(calm.current, split ? 1 : 0, dt, 2)
+    const boxes = starMaterial.current.uniforms.uCalm.value
+    measureText(boxes, calm.current)
     const scroll = (window.scrollY / window.innerHeight) * viewport.height
     for (const [material, speed] of [
       [starMaterial, 0.35],
@@ -43,6 +69,8 @@ export default function StarField({ ndc, wide, reduce }) {
       u.uTime.value = reduce ? 0 : clock.elapsedTime
       u.uScroll.value = scroll * speed
       u.uPixelRatio.value = gl.getPixelRatio()
+      u.uAspect.value = viewport.aspect
+      u.uCalm.value = boxes
     }
     const { x, y } = (!reduce && ndc.current) || { x: 0, y: 0 }
     const { rotation } = group.current

@@ -4,12 +4,6 @@ import { armPath, DIAL, EYES, handTransform, POSE } from './poses.js'
 
 const PALE = 'rgb(var(--glass-pale-rgb))'
 
-// With the orb as the avatar the click target covers the orb instead: its rim is about 19% of the
-// hero's height from its centre, and this drawing is 38% of the hero's height for 400 units. Keep
-// .mascot-key.is-orb and .mascot-bubble-anchor.is-orb (styles.css) in step.
-const HIT_R = { kairo: 125, orb: 225 }
-const HIT_Y = { kairo: DIAL.y - 20, orb: DIAL.y - 29 }
-
 const HOUR_MARKS = Array.from({ length: 12 }, (_, i) => {
   const a = (i / 12) * Math.PI * 2
   const big = i % 3 === 0
@@ -45,8 +39,7 @@ function Arm({ name, pose }) {
 }
 
 // Kairo's drawing. loop.js finds the parts it moves by their data-part name.
-function KairoArt({ ref, asOrb, cursor, onPress }) {
-  const hit = asOrb ? 'orb' : 'kairo'
+function KairoArt({ ref, onPress }) {
   return (
     <svg ref={ref} viewBox="0 0 320 400" className="mascot-svg">
       <defs>
@@ -192,15 +185,7 @@ function KairoArt({ ref, asOrb, cursor, onPress }) {
           </text>
         </g>
 
-        <circle
-          className="mascot-hit"
-          data-cursor={cursor}
-          cx={DIAL.x}
-          cy={HIT_Y[hit]}
-          r={HIT_R[hit]}
-          fill="transparent"
-          onClick={onPress}
-        />
+        <circle className="mascot-hit" cx={DIAL.x} cy={DIAL.y - 20} r="125" fill="transparent" onClick={onPress} />
       </g>
 
       <g

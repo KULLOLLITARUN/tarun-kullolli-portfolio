@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
     "resume": "node scripts/resume.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
+    "unused": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

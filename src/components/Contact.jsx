@@ -4,68 +4,69 @@ import { profile } from '../data.js'
 import { scrollToId } from '../hooks.js'
 import { isRealLink } from '../links.js'
 
-// Sparks that stream from the rocket up to the top of the screen while the page scrolls up.
 const SPARKS = ['#ffd27a', '#ffb340', '#ff7a10', '#fffdf8', '#7dd3fc']
-function spray(btn) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const r = btn.getBoundingClientRect()
-  const cx = r.left + r.width / 2
-  const cy = r.top + r.height / 2
-  const made = []
-  // Safety net: if an animation never finishes (tab hidden mid-flight), still clean everything up.
-  setTimeout(() => made.forEach((n) => n.remove()), 3000)
-  for (let i = 0; i < 70; i++) {
-    const s = document.createElement('span')
-    made.push(s)
-    const size = 1.5 + Math.random() * 2,
-      len = 14 + Math.random() * 34
-    s.setAttribute('aria-hidden', 'true')
-    s.style.cssText = `position:fixed;left:${cx - size / 2}px;top:${cy}px;width:${size}px;height:${len}px;border-radius:${size}px;pointer-events:none;z-index:39;background:${SPARKS[i % SPARKS.length]};box-shadow:0 0 8px ${SPARKS[i % SPARKS.length]}`
-    document.body.appendChild(s)
-    const dx = (Math.random() - 0.5) * 56
-    const rise = cy + 40 + Math.random() * 60
-    const a = s.animate(
-      [
-        { transform: 'translate(0,0) scale(1)', opacity: 1 },
-        { transform: `translate(${dx * 0.4}px,${-rise * 0.5}px) scale(1,1.4)`, opacity: 0.9, offset: 0.5 },
-        { transform: `translate(${dx}px,${-rise}px) scale(1,2.2)`, opacity: 0 },
-      ],
-      {
-        duration: 560 + Math.random() * 420,
-        delay: 220 + i * 10,
-        easing: 'cubic-bezier(0.55, 0, 1, 0.45)',
-        fill: 'backwards',
-      },
-    )
-    a.onfinish = () => s.remove()
-  }
-  // The rocket itself: a copy lifts off from the button and shoots up past the top of the screen.
+const FLIGHT_MS = 760
+const FOLLOW_MS = 240 // the page sets off this long after the rocket, so the rocket leads
+
+const stillMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// One spark out of the engine: it drops away below the rocket, spreads and fades.
+function spark(x, y, i) {
+  const s = document.createElement('span')
+  const size = 1.5 + Math.random() * 2
+  const colour = SPARKS[i % SPARKS.length]
+  s.setAttribute('aria-hidden', 'true')
+  s.style.cssText = `position:fixed;left:${x - size / 2}px;top:${y}px;width:${size}px;height:${8 + Math.random() * 14}px;border-radius:${size}px;pointer-events:none;z-index:39;background:${colour};box-shadow:0 0 8px ${colour}`
+  document.body.appendChild(s)
+  const dx = (Math.random() - 0.5) * 44
+  s.animate(
+    [
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx}px, ${40 + Math.random() * 70}px) scale(0.6)`, opacity: 0 },
+    ],
+    { duration: 320 + Math.random() * 260, easing: 'ease-out', fill: 'forwards' },
+  ).onfinish = () => s.remove()
+  return s
+}
+
+// The launch: a copy of the rocket lifts off from the button and flies out past the top of the screen,
+// with sparks streaming from its engine.
+function launch(btn) {
   const icon = btn.querySelector('.rocket-icon')
   if (!icon) return
+  const r = icon.getBoundingClientRect()
   const ship = icon.cloneNode(true)
-  const ir = icon.getBoundingClientRect()
-  ship.style.cssText = `position:fixed;left:${ir.left}px;top:${ir.top}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;pointer-events:none;z-index:41`
+  ship.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;overflow:visible;pointer-events:none;z-index:41`
   document.body.appendChild(ship)
-  made.push(ship)
+  // The real one is gone from the button at once, while the button itself fades.
+  icon.style.visibility = 'hidden'
   const flame = ship.querySelector('.rocket-flame')
-  if (flame) {
-    flame.style.transformBox = 'fill-box'
-    flame.style.transformOrigin = '50% 0'
-    flame.animate([{ transform: 'scaleY(1.2)' }, { transform: 'scaleY(2.2)' }], {
-      duration: 90,
-      direction: 'alternate',
-      iterations: Infinity,
-    })
+  flame.style.transformBox = 'fill-box'
+  flame.style.transformOrigin = '50% 0'
+  flame.animate([{ transform: 'scaleY(1.4)' }, { transform: 'scaleY(2.4)' }], {
+    duration: 90,
+    direction: 'alternate',
+    iterations: Infinity,
+  })
+  const far = r.top + r.height + 60
+  const made = [ship]
+  const t0 = performance.now()
+  let raf = 0
+  const fly = (now) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / FLIGHT_MS))
+    const up = far * Math.pow(k, 1.9)
+    ship.style.transform = `translateY(${-up}px) rotate(${Math.sin(k * 9) * 1.5}deg)`
+    if (k >= 1) return ship.remove()
+    for (let n = 0; n < 2; n++) made.push(spark(r.left + r.width / 2, r.bottom - up, made.length))
+    raf = requestAnimationFrame(fly)
   }
-  const flight = ship.animate(
-    [
-      { transform: 'translate(0,0) rotate(0deg)' },
-      { transform: 'translate(0,-12px) rotate(-2deg)', offset: 0.15 },
-      { transform: `translate(0,${-(ir.top + ir.height + 80)}px) rotate(1deg)` },
-    ],
-    { duration: 950, easing: 'cubic-bezier(0.55, 0, 0.9, 0.5)', fill: 'forwards' },
-  )
-  flight.onfinish = () => ship.remove()
+  raf = requestAnimationFrame(fly)
+  setTimeout(() => (icon.style.visibility = ''), 600)
+  // Safety net: a tab hidden mid-flight still ends up clean.
+  setTimeout(() => {
+    cancelAnimationFrame(raf)
+    made.forEach((n) => n.remove())
+  }, 3000)
 }
 
 // Arrival: the rocket is built from particles. Dots sampled from the icon's own pixels drift in from
@@ -168,7 +169,7 @@ function RocketTop() {
   const launching = useRef(0) // the timer while a rocket is in the air, else 0
   // Each time the rocket arrives (not on launch), build it from particles.
   useEffect(() => {
-    if (!show || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (!show || stillMotion()) return undefined
     const stop = assemble(btnRef.current, () => setForming(false))
     return () => {
       stop()
@@ -181,7 +182,7 @@ function RocketTop() {
     const io = new IntersectionObserver(
       ([e]) => {
         // Hide the real icon in the same render that shows the button, so it never flashes.
-        if (e.isIntersecting && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setForming(true)
+        if (e.isIntersecting && !stillMotion()) setForming(true)
         setShow(e.isIntersecting)
       },
       { threshold: 0.35 },
@@ -200,10 +201,11 @@ function RocketTop() {
       className={`rocket-top${show ? ' is-on' : ''}${forming ? ' is-forming' : ''}`}
       onClick={(e) => {
         if (launching.current) return // already launching: no second rocket
-        spray(e.currentTarget)
+        const still = stillMotion()
+        if (!still) launch(e.currentTarget)
         e.currentTarget.blur() // it is about to be hidden; don't leave focus on a hidden button
-        setShow(false) // the rocket has left: hide it now at once
-        scrollToId('top', 0.9)
+        setShow(false)
+        setTimeout(() => scrollToId('top', 0.9), still ? 0 : FOLLOW_MS)
         launching.current = setTimeout(() => (launching.current = 0), 1300)
       }}
       aria-label="Back to top"

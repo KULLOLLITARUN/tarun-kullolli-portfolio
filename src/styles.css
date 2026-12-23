@@ -229,20 +229,17 @@ summary,
   background: rgb(var(--accent-hi-rgb));
   border-color: rgb(var(--accent-hi-rgb));
 }
-/* The page's own few calls to action: larger, in the name's typeface. */
+/* The page's own few calls to action: a little larger than other buttons. */
 .btn-big {
-  min-height: 54px;
-  padding: 0 34px;
-  font-family: var(--font-wide);
-  font-size: 15px;
+  min-height: 46px;
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 /* Phones: Contact's two stay side by side. */
 @media (max-width: 640px) {
   .btn-big {
-    min-height: 48px;
-    padding: 0 18px;
-    font-size: 13px;
+    padding: 0 20px;
+    font-size: 15px;
   }
 }
 /* A thin accent outline that fills in when pointed at. */
@@ -717,14 +714,14 @@ html.has-cursor textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3) 28px;
+  gap: var(--s-3) var(--s-5);
   margin-top: var(--s-3);
 }
 /* The tour: a play button and its words, no box. */
 .tour-link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -738,8 +735,8 @@ html.has-cursor textarea {
 .play {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   padding-left: 2px; /* a triangle looks off-centre when it is centred */
   border: 1.5px solid var(--amber);
   border-radius: 50%;
@@ -1245,11 +1242,6 @@ html.has-cursor textarea {
   }
   .hero-links {
     margin-top: var(--s-2);
-  }
-  .hero-links .btn-big {
-    min-height: 46px;
-    padding: 0 28px;
-    font-size: 14px;
   }
   .mascot,
   .mascot-bubble-anchor {
@@ -3354,6 +3346,36 @@ body::before {
 .rocket-icon {
   overflow: visible;
   transition: opacity 220ms ease;
+}
+/* Pointed at, it is ready to go: the engine burns and the rocket trembles. */
+.rocket-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rocket-top.is-on:is(:hover, :focus-visible) .rocket-icon {
+    animation: rocket-tremble 160ms linear infinite;
+  }
+  .rocket-top.is-on:is(:hover, :focus-visible) .rocket-flame {
+    animation: rocket-burn 110ms ease-in-out infinite alternate;
+  }
+}
+@keyframes rocket-tremble {
+  0%,
+  100% {
+    transform: translate(-0.6px, -1px) rotate(-1deg);
+  }
+  50% {
+    transform: translate(0.6px, -1.6px) rotate(1deg);
+  }
+}
+@keyframes rocket-burn {
+  from {
+    transform: scaleY(1.2);
+  }
+  to {
+    transform: scaleY(1.75);
+  }
 }
 /* While particles are assembling the rocket, the real icon waits. */
 .rocket-top.is-forming .rocket-icon {

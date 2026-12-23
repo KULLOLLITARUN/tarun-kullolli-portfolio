@@ -261,57 +261,21 @@ export function ContactLinks({ onCopyEmail }) {
   )
 }
 
-// The time where Tarun is, kept right while the page is open.
-const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
-function LocalTime() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    let timer
-    const tick = () => {
-      setNow(new Date())
-      timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50) // on the minute
-    }
-    tick()
-    return () => clearTimeout(timer)
-  }, [])
-  const time = clock.format(now).replace(/\s?([AP]M)$/, (_, half) => ` ${half.toLowerCase()}`)
-  return (
-    <p className="contact-time">
-      It’s <time dateTime={now.toISOString()}>{time}</time> in {profile.location.split(',')[0]}, where I am.
-    </p>
-  )
-}
-
 export default function Contact({ onCopyEmail }) {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
-      <div className="contact-copy">
-        <div>
-          <h2 id="contact-title" className="contact-title">
-            Got a <em>minute</em>?
-          </h2>
-          <LocalTime />
-        </div>
-        <div className="contact-ways">
-          <p className="contact-mail">
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <button type="button" className="chip" onClick={onCopyEmail}>
-              Copy
-            </button>
-          </p>
-          <div className="contact-row">
-            <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
-              Download resume
-            </a>
-            <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
-              Word (.docx)
-            </a>
-          </div>
-          <ul className="contact-links">
-            <ProfileLinks />
-          </ul>
-        </div>
+      <h2 id="contact-title" className="contact-title">
+        Let’s build something <em>intelligent</em>.
+      </h2>
+      <div className="contact-row">
+        <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+          Download resume
+        </a>
+        <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+          Word (.docx)
+        </a>
       </div>
+      <ContactLinks onCopyEmail={onCopyEmail} />
       <RocketTop />
     </section>
   )

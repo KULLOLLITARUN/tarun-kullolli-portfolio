@@ -213,7 +213,7 @@ void main() {
     if (e3 > 0.0) pathW = flowPath(from3, skW, e3, 0.18, 0.18);
 
     // Leg 4, skill panels → Contact finale: ~50% of all particles (a subset of the skills ones).
-    // 70% form the highlighted word ("minute"), 30% trace the two buttons, word first.
+    // 70% form the highlighted word ("intelligent"), 30% trace the two buttons, word first.
     vec3 ctW = vec3(uWord.x + aWord.x * uWord.z, uWord.y - aWord.y * uWord.w, 0.0);
     if (kind > 0.5) {
       vec4 bb = (fract(aRand * 7.1) > 0.5 && uBtnCount > 1.5) ? uBtn[1] : uBtn[0];

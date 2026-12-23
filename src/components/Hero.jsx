@@ -155,6 +155,20 @@ export default function Hero({ onTour }) {
     return () => clearTimeout(t)
   }, [split, resolved])
 
+  // Scrolling ends the intro early, so its particles are free to build the cards.
+  useEffect(() => {
+    if (resolved) return
+    const onScroll = () => {
+      if (window.scrollY < 8) return
+      clearTimeout(splitTimer.current)
+      setSplit(true)
+      setResolved(true)
+    }
+    onScroll() // the page may open partway down
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [resolved])
+
   // Safety net: never leave visitors waiting if WebGL is slow to start.
   useEffect(() => {
     const t = setTimeout(() => setSplit(true), 7000)

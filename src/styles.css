@@ -1175,7 +1175,7 @@ summary,
 }
 /* The colours of the glass. */
 .holo-card,
-.act.is-now {
+.act {
   --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
   --sky: var(--glass-rgb);
   position: relative;
@@ -1214,9 +1214,9 @@ summary,
   border-radius: var(--r-sm);
   background: var(--panel);
 }
-/* The glass slab: a project's card, and the job now in Career. */
+/* The glass slab: a project's card, and an entry in Career. */
 .holo-card .holo,
-.act.is-now .act-panel {
+.act-panel {
   --glow: 0.2;
   border: 1px solid;
   border-radius: var(--r-sm);
@@ -1225,8 +1225,6 @@ summary,
   background:
     linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06)),
     color-mix(in srgb, var(--bg) 74%, transparent);
-  backdrop-filter: blur(5px) saturate(160%);
-  -webkit-backdrop-filter: blur(5px) saturate(160%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 0 24px rgba(var(--sky), var(--glow)),
@@ -1243,6 +1241,8 @@ summary,
   --ry: 0deg;
   --gx: 30%;
   --gy: 0%;
+  backdrop-filter: blur(5px) saturate(160%);
+  -webkit-backdrop-filter: blur(5px) saturate(160%);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -1686,8 +1686,8 @@ summary,
 .acts {
   position: relative;
   display: grid;
-  /* One column per entry (the number is set from data), wider for the last: the job now. */
-  grid-template-columns: repeat(calc(var(--acts, 4) - 1), 1fr) 1.5fr;
+  grid-template-columns: repeat(var(--acts, 3), 1fr); /* one per entry, set from data */
+  gap: var(--s-6);
 }
 /* The line (horizontal on desktop). */
 .acts::before {
@@ -1717,18 +1717,18 @@ summary,
 }
 .act {
   position: relative;
-  padding: var(--s-6) var(--s-5) 0 0;
+  padding-top: 44px;
 }
 /* Fade only (no shift), so the card outline the particles trace stays put. */
 .act > * {
   opacity: var(--reveal, 1);
 }
-/* The entry's dot on the line. */
+/* The entry's dot on the line, and the stem down to its card. */
 .act::before {
   content: '';
   position: absolute;
   top: -5px;
-  left: 0;
+  left: 28px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1741,44 +1741,45 @@ summary,
     0 0 0 5px rgba(var(--accent-rgb), 0.2),
     0 0 20px 3px rgba(var(--accent-rgb), 0.6);
 }
-/* Glass is for what matters most: projects, the chat and the job now (.holo). The rest is text on the sky; the stars fade out behind them (TEXT in StarField.jsx). */
+.act::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 32px;
+  width: 1px;
+  height: 40px;
+  background: rgba(var(--ice), 0.5);
+  opacity: var(--reveal, 1);
+}
+/* The job now: the same glass in the accent colour of the theme. */
+.act.is-now {
+  --ice: var(--accent-rgb);
+  --sky: var(--accent-rgb);
+}
 .act-panel {
   height: 100%;
-  padding-right: var(--s-4);
+  padding: var(--s-5) 28px 28px;
 }
 .act h3 {
-  margin-top: var(--s-1);
-  font-size: var(--fs-lg);
+  margin-top: var(--s-2);
+  font-size: var(--fs-xl);
   font-weight: 500;
-  line-height: 1.3;
-}
-.act.is-now .act-panel {
-  padding: var(--s-5) var(--s-6) var(--s-6);
-}
-.act.is-now h3 {
-  font-size: var(--fs-2xl);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-.act.is-now .act-org {
-  font-size: var(--fs-lg);
-  color: var(--text);
-}
-.act.is-now ul {
-  font-size: var(--fs-md);
+  line-height: 1.2;
 }
 .act-period {
   font-size: var(--fs-sm);
-  color: var(--text-3);
+  color: var(--text-2);
+}
+.act.is-now .act-period {
+  color: var(--amber);
 }
 .act-org {
-  color: var(--text-2);
+  color: var(--text);
 }
 .act ul {
   display: grid;
   gap: var(--s-2);
   margin-top: var(--s-4);
-  font-size: var(--fs-sm);
   color: var(--text-2);
 }
 /* Mini Kairo walking along the line (positioned by TimelineTick.jsx). */
@@ -1849,11 +1850,20 @@ summary,
     background: linear-gradient(rgba(var(--glass-soft-rgb), 0.35), rgb(var(--glass-soft-rgb)) 60%, var(--amber));
   }
   .act {
-    padding: 0 0 var(--s-6) var(--s-6);
+    padding: 0 0 0 var(--s-6);
   }
   .act::before {
     top: 4px;
     left: -4px;
+  }
+  .act::after {
+    top: 8px;
+    left: 5px;
+    width: calc(var(--s-6) - 5px);
+    height: 1px;
+  }
+  .act-panel {
+    padding: var(--s-5);
   }
   .tl-tick {
     width: 34px;
@@ -2749,7 +2759,7 @@ html.is-touring .tl-tick {
   color-scheme: light;
 }
 /* Day: white cards with the same edges. */
-:root[data-theme='day'] :is(.holo-card .holo, .act.is-now .act-panel) {
+:root[data-theme='day'] :is(.holo-card .holo, .act-panel) {
   background: linear-gradient(180deg, rgba(var(--ice), 0.12), transparent 50%), var(--panel);
 }
 :root[data-theme='day'] .card-sub {

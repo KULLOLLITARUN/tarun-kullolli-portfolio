@@ -8,7 +8,7 @@ export default function Acts() {
   return (
     <section id="acts" className="section" aria-labelledby="acts-title">
       <SectionHead id="acts-title" title="Career">
-        A computer science degree, a full-stack internship, and AI engineering at Quintesys since July 2025.
+        Full-stack first, then AI. I’ve been an AI engineer since July 2025.
       </SectionHead>
 
       {/* The particle scene draws this timeline (#acts .acts). On phones and tablets a mini Kairo walks

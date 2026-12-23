@@ -12,6 +12,7 @@ import { MATERIAL, useUniforms } from './useUniforms.js'
 const FORM_S = 3 // the name forms
 const SPLIT_S = 1.6 // it moves aside
 const SWEEP_S = 2.4 // one light sweep across it
+const HURRY_S = 0.6 // forming and moving, once scrolling has ended the intro early
 const CAN_HOVER = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 // Where a sweep's light is: it glides in, lingers across the letters and glides out.
@@ -108,14 +109,16 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
   // Forms the name, then sends the two light sweeps across it: gold once it has formed, white as it
   // settles into place. After the white one the crisp name takes over.
   const intro = (u, s, dt) => {
-    if (!reduce && s.time > 0.2) s.progress = Math.min(1, s.progress + dt / FORM_S)
+    const early = resolved && !s.swept && !reduce
+    if (early) Object.assign(s, { hurry: true, swept: true, gold: null, white: -SWEEP_S })
+    if (!reduce && s.time > 0.2) s.progress = Math.min(1, s.progress + dt / (s.hurry ? HURRY_S : FORM_S))
     u.uProgress.value = s.progress
     if (!s.formed && s.progress >= 1) {
       s.formed = true
-      if (!reduce) s.gold = s.time
+      if (!reduce && !s.hurry) s.gold = s.time
       onFormed()
     }
-    s.split = split ? (reduce ? 1 : Math.min(1, s.split + dt / SPLIT_S)) : 0
+    s.split = split ? (reduce ? 1 : Math.min(1, s.split + dt / (s.hurry ? HURRY_S : SPLIT_S))) : 0
 
     let x = 99
     let gold = 1
@@ -223,7 +226,7 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
       later.push(() => (name.style.opacity = opacity))
     }
     journey.current ??= createJourney()
-    journey.current.update(u, { on, dt, canvas, viewport, later })
+    journey.current.update(u, { on, waiting: !resolved, dt, canvas, viewport, later })
 
     // At rest only the crisp name shows (a slow cross-fade, matching .hero-name).
     s.fade = resolved ? (reduce ? 0 : Math.max(0, s.fade - dt / 1.6)) : 1

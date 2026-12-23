@@ -8,6 +8,13 @@ const LEAVE_AT = 0.3
 // …and each flight lasts at least this many screens of scrolling.
 const MIN_FLIGHT = 0.25
 
+// A card is complete when its centre is this far down the screen: near the middle, where people look.
+const BUILD_AT = 0.6
+// Links to Work stop with the section this far from the top, and must find its cards complete…
+const LANDING = 80
+// …unless a card is still lower than this, near the bottom of a short screen.
+const BUILD_LOW = 0.75
+
 // How much of an element is still shown while its particles leave for the next section (keep in step with
 // pre2, keep2 and keep3 in the shader). On a tall screen the next section can begin before this one has
 // been read, so it also stays until its bottom edge (`rect`) nears LEAVE_AT.
@@ -23,8 +30,9 @@ const rectOf = (el) => el.getBoundingClientRect()
 export function createJourney() {
   const travel = new Array(MAX_CARDS).fill(0) // each card's own leg
   const progress = { timeline: 0, skills: 0, contact: 0 } // the later legs
-  // After a jump (hooks.js jumpTo) everything is put in place at once, not flown there.
-  let jumped = false
+  // After a jump (hooks.js jumpTo), or when the page opens partway down, everything is put in place at
+  // once, not flown there.
+  let jumped = window.scrollY > window.innerHeight / 2
   const onJump = () => (jumped = true)
   window.addEventListener('page-jump', onJump)
 
@@ -32,10 +40,10 @@ export function createJourney() {
     dispose: () => window.removeEventListener('page-jump', onJump),
     // `later` collects the style changes: writing one and then measuring makes the browser redo the
     // page layout each time, so everything is measured first and written at the end of the frame.
-    update(u, { on, dt, canvas: c, viewport, later }) {
+    update(u, { on, waiting, dt, canvas: c, viewport, later }) {
       const scroll = window.scrollY
       const snap = jumped
-      jumped = false
+      if (!waiting) jumped = false
       const w = (px) => (px / c.width) * viewport.width
       const h = (px) => (px / c.height) * viewport.height
       const x = (px) => ((px - c.left) / c.width - 0.5) * viewport.width
@@ -58,15 +66,16 @@ export function createJourney() {
         later.push(() => (value ? el.style.setProperty(name, value) : el.style.removeProperty(name)))
       }
 
-      // ── The cards. Each one is done when its centre reaches 75% of the screen, so a card someone
-      // stops on has already formed and can be read.
+      // ── The cards.
       const cards = all('#experiments .holo-card', MAX_CARDS)
       const cardRects = cards.map((el) => rectOf(el.querySelector('.holo') || el))
+      const landing = cards.length ? rectOf(document.getElementById('experiments')).top - LANDING : 0
       let cardsDone = 0
       let cardsLeave = 0
       cardRects.forEach((r, i) => {
         const card = cards[i]
-        const remaining = r.top + r.height / 2 - c.height * 0.75
+        const centre = r.top + r.height / 2
+        const remaining = Math.min(centre - c.height * BUILD_AT, Math.max(landing, centre - c.height * BUILD_LOW))
         cardsDone = Math.max(cardsDone, scroll + remaining)
         cardsLeave = Math.max(cardsLeave, leaves(r))
         // Where the tour stops: the first card for the section, and each card for itself.
@@ -79,7 +88,9 @@ export function createJourney() {
         u.uLate.value[i] = r.top > cardRects[0].top + cardRects[0].height / 2 ? 1 : 0 // below the first row
         setBox(u.uRects.value[i], r)
 
-        const shown = on ? smoothstep(0.7, 0.95, travel[i]) * stay(progress.timeline, r, c.height) : 1
+        // During the intro (`waiting`) they stay hidden until its particles are free.
+        let shown = waiting && !snap ? 0 : 1
+        if (on) shown = smoothstep(0.65, 0.97, travel[i]) * stay(progress.timeline, r, c.height)
         const opacity = String(+shown.toFixed(3))
         const filter = shown >= 1 ? 'none' : `blur(${+((1 - shown) * 8).toFixed(1)}px)`
         if (card.style.opacity !== opacity || card.style.filter !== filter)
@@ -105,9 +116,9 @@ export function createJourney() {
         else u.uLine.value.set(x(line.left), y(line.top), x(line.right), y(line.top))
         acts.forEach((act, i) => {
           const r = rects[i]
-          // The dot's centre, matching .act::before (9px).
+          // The dot's centre, matching .act::before (9px, 28px in from the card's edge on a wide screen).
           if (vertical) u.uDots.value[i].set(x(line.left), y(r.top + 8.5))
-          else u.uDots.value[i].set(x(r.left + 4.5), y(line.top - 0.5))
+          else u.uDots.value[i].set(x(r.left + 32.5), y(line.top - 0.5))
           const panel = rectOf(act.querySelector('.act-panel') || act)
           timelineLeave = Math.max(timelineLeave, leaves(panel))
           setBox(u.uActs.value[i], panel)

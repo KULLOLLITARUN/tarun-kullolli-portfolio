@@ -159,6 +159,31 @@ try {
     await ctx.close()
   }
 
+  // Scrolling during the intro: the cards wait for their particles, then form. The tall window is a
+  // zoomed-out browser, where the cards are on screen early.
+  {
+    const { ctx, page, errors } = await open(browser, { width: 2000, height: 1300 })
+    const shown = () => page.evaluate(() => +getComputedStyle(document.querySelector('.holo-card')).opacity)
+    await page.waitForSelector('.can-assemble', { state: 'attached' })
+    await page.waitForTimeout(1000)
+    const before = await shown()
+    await page.mouse.move(1000, 700)
+    await page.mouse.wheel(0, 200)
+    await page.waitForTimeout(300)
+    const during = await shown()
+    await page.mouse.wheel(0, 1000)
+    const formed = await page
+      .waitForFunction(() => +getComputedStyle(document.querySelector('.holo-card')).opacity > 0.99, null, {
+        timeout: 8000,
+      })
+      .then(() => true)
+      .catch(() => false)
+    check(before === 0 && during < 0.1, `early scroll: the cards wait (${before}, ${during})`)
+    check(formed, 'early scroll: then they form')
+    check(errors.length === 0, `early scroll: no errors ${errors[0] ?? ''}`)
+    await ctx.close()
+  }
+
   // A card grows into its case study (src/morph.js) and closing it goes back to the same place.
   {
     const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 })

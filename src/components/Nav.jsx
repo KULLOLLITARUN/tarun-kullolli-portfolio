@@ -141,7 +141,7 @@ export default function Nav({ recruiter, onToggleRecruiter, onTour }) {
             <span className="hide-sm">&nbsp;mode</span>
           </span>
         </Switch>
-        <a className="chip chip-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+        <a className="chip nav-resume" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Resume
         </a>
         <button

@@ -229,6 +229,38 @@ summary,
   background: rgb(var(--accent-hi-rgb));
   border-color: rgb(var(--accent-hi-rgb));
 }
+/* The page's own few calls to action: larger, in the name's typeface. */
+.btn-big {
+  min-height: 54px;
+  padding: 0 34px;
+  font-family: var(--font-wide);
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Phones: Contact's two stay side by side. */
+@media (max-width: 640px) {
+  .btn-big {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+}
+/* A thin accent outline that fills in when pointed at. */
+.btn-line,
+.chip.nav-resume {
+  border-color: var(--amber);
+  background: transparent;
+  color: var(--amber);
+}
+.chip.nav-resume {
+  font-weight: 600;
+}
+.btn-line:hover,
+.chip.nav-resume:hover {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--on-amber);
+}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -245,6 +277,7 @@ summary,
   transition:
     border-color var(--t-fast),
     background var(--t-fast),
+    color var(--t-fast),
     transform 160ms var(--ease);
 }
 .chip:hover {
@@ -684,8 +717,44 @@ html.has-cursor textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-3) 28px;
   margin-top: var(--s-3);
+}
+/* The tour: a play button and its words, no box. */
+.tour-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+.play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding-left: 2px; /* a triangle looks off-centre when it is centred */
+  border: 1.5px solid var(--amber);
+  border-radius: 50%;
+  color: var(--amber);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    transform 160ms var(--ease);
+}
+.tour-link:hover .play {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+.tour-link:active .play {
+  transform: scale(0.94);
 }
 /* Right half: the chat sits under the particle face */
 .hero-right {
@@ -1148,7 +1217,7 @@ html.has-cursor textarea {
    page, and Kairo stands on it. The hero is as tall as these need, not as the screen. */
 @media (max-width: 899px) {
   .hero {
-    --chat-h: 318px;
+    --chat-h: 296px;
     --kairo-h: 180px;
     min-height: 846px;
   }
@@ -1174,24 +1243,13 @@ html.has-cursor textarea {
     font-size: var(--fs-md);
     line-height: 1.5;
   }
-  /* The links are one plain link here; its tappable area is larger than it looks. */
   .hero-links {
-    margin-top: 0;
+    margin-top: var(--s-2);
   }
-  .scroll-cue {
-    min-height: 0;
-    margin: -10px -14px;
-    padding: 10px 14px;
-    border: 0;
-    background: none;
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 4px;
-  }
-  .scroll-cue:hover {
-    background: none;
-    color: var(--amber);
+  .hero-links .btn-big {
+    min-height: 46px;
+    padding: 0 28px;
+    font-size: 14px;
   }
   .mascot,
   .mascot-bubble-anchor {
@@ -1227,9 +1285,9 @@ html.has-cursor textarea {
 /* Short phones (about 640-720px tall): a smaller name and Kairo. */
 @media (max-width: 899px) and (max-height: 720px) {
   .hero {
-    --chat-h: 296px;
+    --chat-h: 280px;
     --kairo-h: 120px;
-    min-height: 716px;
+    min-height: 728px;
   }
   .hero-left {
     top: 68px;

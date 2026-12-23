@@ -269,10 +269,10 @@ export default function Contact({ onCopyEmail }) {
         Let’s build something <em>intelligent</em>.
       </h2>
       <div className="contact-row">
-        <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+        <a className="btn btn-primary btn-big" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
           Download resume
         </a>
-        <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+        <a className="btn btn-big btn-line" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
           Word (.docx)
         </a>
       </div>

@@ -32,14 +32,15 @@ export function tickWobble(ms) {
 }
 
 // Where the small touring Kairo parks (viewport px): `h` is its height (width follows the 320:400
-// aspect), `x`/`y` its top-left corner. It sits above the tour bar (height `barH`) on `side`.
-export function dockPose(vw, vh, barH, side) {
+// aspect), `x`/`y` its top-left corner. It sits on `side`, above the tour bar (height `barH`) or, with `beside`, next to
+// it with its shoes level with the bar's bottom edge (they end 8% above the drawing's).
+export function dockPose(vw, vh, barH, side, beside = false) {
   const h = Math.round(Math.min(150, Math.max(96, vh * 0.18)))
   const margin = 16
   return {
     h,
     x: side === 'left' ? margin : vw - margin - h * 0.8,
-    y: Math.max(margin, vh - barH - margin - 12 - h),
+    y: Math.max(margin, beside ? vh - margin - h * 0.92 : vh - barH - margin - 12 - h),
   }
 }
 

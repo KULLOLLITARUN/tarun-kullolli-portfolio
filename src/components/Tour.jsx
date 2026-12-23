@@ -6,7 +6,7 @@ import { shortCompany } from '../text.js'
 // `line` is what Kairo says (facts from the project READMEs and résumé only); `target` is the
 // element the clock looks at. One stop per project (its tourLine in data.js), so a new project joins the
 // tour on its own. `head` and `fit` say what each stop scrolls into view on phones (scrollToFit): the
-// heading under the nav, `fit` ending above the bar.
+// heading under the nav, `fit` ending above the bar. `above` keeps the clock out of the bottom corner.
 const STEPS = [
   {
     id: 'top',
@@ -38,6 +38,7 @@ const STEPS = [
     target: '#contact',
     head: '#contact .contact-title',
     fit: '#contact .contact-links',
+    above: true, // the rocket is there
     label: 'Contact',
     line: 'That is the tour. Grab the resume or get in touch from here.',
   },
@@ -54,11 +55,11 @@ export default function Tour({ onEnd }) {
   const wide = useWide()
 
   // An effect event, because only a new step scrolls: turning the phone (`narrow`) must not.
-  const show = useEffectEvent(({ id, card, head, fit, target, line }) => {
+  const show = useEffectEvent(({ id, card, head, fit, target, line, above }) => {
     if (narrow && head) scrollToFit(head, fit)
     else if (card && !narrow) scrollToCard(card)
     else scrollToStation(id)
-    window.dispatchEvent(new CustomEvent('kairo-tour', { detail: { target, line } }))
+    window.dispatchEvent(new CustomEvent('kairo-tour', { detail: { target, line, above } }))
   })
   useEffect(() => show(STEPS[step]), [step])
   useEffect(() => () => window.dispatchEvent(new Event('kairo-tour-end')), [])

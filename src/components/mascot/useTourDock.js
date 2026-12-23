@@ -2,15 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { tourBarShift } from '../../hooks.js'
 import { dockPose, dockSide } from '../../kairoMotion.js'
 
+// Room for Kairo and its bubble beside the tour bar; anything narrower has them above it.
+const BESIDE = '(min-width: 1400px)'
+
 // The guided tour (Tour.jsx): Kairo the clock looks at each stop and hops. On phones and tablets it flies
 // out of the hero into its slot in the tour bar. On a computer (`orb`) the orb's particles build a small
-// one above the bar (OrbToClock.jsx), on the side away from what it shows, with the stop's line in a
-// bubble. Returns where it is parked ({ h, x, y, side, line }, or null in the hero) and whether it is
+// one beside or above the bar (OrbToClock.jsx), on the side away from what it shows, with the stop's line in a
+// bubble. Returns where it is parked ({ h, x, y, side, beside, line }, or null in the hero) and whether it is
 // just taking off, when it must not be transitioned yet; `present` has a newly drawn clock join in.
 export function useTourDock({ svg, kairo, reduce, say, orb }) {
   const [dock, setDock] = useState(null)
   const [takeoff, setTakeoff] = useState(false)
-  const stop = useRef(null) // what it is showing: { el, line, side }
+  const stop = useRef(null) // what it is showing: { el, line, side, above }
 
   const present = useCallback(() => {
     if (!kairo.current || !stop.current) return // on a computer the clock is only drawn once parked
@@ -23,10 +26,11 @@ export function useTourDock({ svg, kairo, reduce, say, orb }) {
     let timer = 0
 
     const park = () => {
-      const { side, line } = stop.current
+      const { side, line, above } = stop.current
       if (orb) {
         const bar = document.querySelector('.tour')?.offsetHeight ?? 90
-        setDock({ ...dockPose(window.innerWidth, window.innerHeight, bar, side), side, line })
+        const beside = !above && window.matchMedia(BESIDE).matches
+        setDock({ ...dockPose(window.innerWidth, window.innerHeight, bar, side, beside), side, beside, line })
         return
       }
       const r = document.querySelector('.tour-kairo')?.getBoundingClientRect()
@@ -39,12 +43,13 @@ export function useTourDock({ svg, kairo, reduce, say, orb }) {
       })
     }
 
-    const onStep = ({ detail: { target, line } }) => {
+    const onStep = ({ detail: { target, line, above } }) => {
       say(null) // the tour does the talking
       const first = !stop.current
       const el = target ? document.querySelector(target) : null
       const box = el?.getBoundingClientRect()
-      stop.current = { el, line, side: dockSide(box ? box.left + box.width / 2 : null, window.innerWidth) }
+      const side = dockSide(box ? box.left + box.width / 2 : null, window.innerWidth)
+      stop.current = { el, line, side, above }
       if (!first || reduce || orb) park()
       else {
         const from = svg.current.parentElement.getBoundingClientRect()

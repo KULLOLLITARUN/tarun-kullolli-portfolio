@@ -68,6 +68,11 @@ describe('dock', () => {
     expect(dockPose(390, 700, 140, 'right').h).toBe(126)
     expect(dockPose(390, 400, 300, 'right').y).toBe(16)
   })
+  it('stands level with the bar when beside it', () => {
+    const r = dockPose(1520, 720, 62, 'right', true)
+    expect(r.y + r.h * 0.92).toBeCloseTo(720 - 16)
+    expect(r.x).toBe(dockPose(1520, 720, 62, 'right').x)
+  })
   it('picks the side away from the target', () => {
     expect(dockSide(900, 1280)).toBe('left')
     expect(dockSide(200, 1280)).toBe('right')

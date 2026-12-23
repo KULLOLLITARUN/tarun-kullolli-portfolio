@@ -47,7 +47,7 @@ export default function Mascot({ visible, orb = false }) {
   const shape = orb && !dock ? ' is-orb' : ''
   const still = reduce ? ' is-still' : ''
   const docked = dock
-    ? ` is-touring${dock.side ? ` is-aside is-${dock.side}` : ''}${takeoff ? ' is-landing' : ''}${still}`
+    ? ` is-touring${dock.side ? ` is-aside is-${dock.side}${dock.beside ? ' is-beside' : ''}` : ''}${takeoff ? ' is-landing' : ''}${still}`
     : ''
   const place = dock && {
     left: 0,

@@ -3017,6 +3017,10 @@ html.is-touring .tl-tick {
   max-width: 240px;
   font-size: var(--fs-sm);
 }
+/* Beside the tour bar (half of 640px), between it and Kairo (at most 120px wide). */
+.is-beside .mascot-bubble {
+  max-width: min(300px, calc(50vw - 476px));
+}
 .is-aside .mascot-bubble::after {
   top: auto;
   bottom: 14px;

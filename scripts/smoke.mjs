@@ -91,6 +91,27 @@ try {
       return k.bottom <= bar.top && b.bottom <= bar.top && b.left >= 0 && b.right <= innerWidth
     })
     check(clear, 'desktop: the clock and its bubble stay above the tour bar, on the screen')
+    // With room beside the bar, they stand next to it, touching neither the bar nor the rocket.
+    await page.setViewportSize({ width: 1520, height: 720 })
+    const apart = () =>
+      page.evaluate(() => {
+        const box = (s) => document.querySelector(s)?.getBoundingClientRect()
+        const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        const kairo = [box('.mascot.is-touring'), box('.mascot-bubble')]
+        const others = [box('.tour'), box('.rocket-top.is-on')].filter(Boolean)
+        return kairo.every((k) => others.every((o) => !hits(k, o)))
+      })
+    await page.waitForTimeout(1200)
+    check(
+      (await page.locator('.mascot.is-beside').count()) === 1 && (await apart()),
+      'desktop, wide: the clock and its bubble stand beside the tour bar',
+    )
+    while (await page.locator('.tour-actions button:has-text("Next")').count())
+      await page.click('.tour-actions button:has-text("Next")')
+    await page.waitForTimeout(2500)
+    check(await apart(), 'desktop, wide: at the last stop the clock leaves the rocket free')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.setViewportSize({ width: 1280, height: 800 })
     await page.keyboard.press('Escape')
     await page.waitForSelector('.kairo-orb-hero.is-visible')
     check((await page.locator('.mascot').count()) === 0, 'desktop: after the tour Kairo is the orb again')

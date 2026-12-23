@@ -2,8 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { flushSync } from 'react-dom'
 import { profile } from './data.js'
 import { scrollToId, useNarrow, useReducedMotion, useSmoothScroll, useStoredFlag } from './hooks.js'
+import Cursor from './components/Cursor.jsx'
 import Nav from './components/Nav.jsx'
-import Reticle from './components/Reticle.jsx'
 import Hero from './components/Hero.jsx'
 import Experiments from './components/Experiments.jsx'
 import Acts from './components/Acts.jsx'
@@ -183,7 +183,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Reticle />
+      <Cursor />
       <Nav recruiter={recruiter} onToggleRecruiter={() => setRecruiter((r) => !r)} onTour={startTour} />
       <main id="main">
         {recruiter ? (

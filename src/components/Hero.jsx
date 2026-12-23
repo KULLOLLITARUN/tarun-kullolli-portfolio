@@ -259,10 +259,10 @@ export default function Hero({ onTour }) {
           <SplitText text={profile.tagline} />
         </p>
         <div className="hero-links reveal">
-          <a href="#experiments" className="btn btn-primary scroll-cue" data-kairo="work">
+          <a href="#experiments" className="btn btn-primary scroll-cue" data-kairo="work" data-cursor="work">
             See my work
           </a>
-          <button type="button" className="btn tour-link" data-kairo="tour" onClick={onTour}>
+          <button type="button" className="btn tour-link" data-kairo="tour" data-cursor="tour" onClick={onTour}>
             Take the 60-second tour
           </button>
         </div>

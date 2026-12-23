@@ -218,11 +218,11 @@ export default function Experiments() {
           const n = String(i + 1).padStart(2, '0')
           return (
             <li key={n} id={`exp-${n}`} className="holo-card" style={{ '--i': i }}>
-              <article className="holo" onPointerMove={tilt} onPointerLeave={untilt}>
+              <article className="holo" onPointerMove={tilt} onPointerLeave={untilt} data-cursor-box>
                 <span className="holo-glare" aria-hidden="true" />
                 <h3>
                   {/* Stretched over the whole card, so clicking anywhere opens the project. */}
-                  <button type="button" className="holo-open" onClick={() => openProject(i)}>
+                  <button type="button" className="holo-open" onClick={() => openProject(i)} data-cursor="open">
                     {e.title}
                   </button>
                 </h3>

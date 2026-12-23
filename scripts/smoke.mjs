@@ -400,29 +400,37 @@ try {
     await ctx.close()
   }
 
-  // On a computer the orb itself opens the colour picker, under the normal mouse pointer.
+  // On a computer the orb itself opens the colour picker.
   {
     const { ctx, page } = await open(browser, { width: 1280, height: 800 })
     await page.waitForSelector('.mascot-key', { timeout: 30000 })
     await page.click('.mascot-key')
     check((await page.locator('.theme-picker').count()) === 1, 'desktop: a click on the orb opens the colour picker')
-    const cursor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-links a')).cursor)
-    check(cursor !== 'none', `desktop: the normal mouse pointer (${cursor})`)
     await page.keyboard.press('Escape')
-    await page.hover('.hero-links .tour-link')
-    await page.waitForTimeout(700)
-    const gap = await page.evaluate(() => {
-      const c = document.querySelector('.reticle.is-on i')?.getBoundingClientRect()
-      const b = document.querySelector('.hero-links .tour-link').getBoundingClientRect()
-      return c && [Math.round(b.left - c.left), Math.round(b.top - c.top)].join()
-    })
-    check(gap === '6,6', `desktop: the corner frame snaps round a button (${gap})`)
-    await page.mouse.move(640, 790)
-    await page.waitForTimeout(300)
-    check(
-      (await page.locator('.reticle.is-on').count()) === 0,
-      'desktop: the corner frame goes when nothing is pointed at',
-    )
+    // The custom cursor frames what it points at and names it.
+    for (const [sel, name] of [
+      ['.mascot-key', 'colours'],
+      ['.nav-links a', 'section'],
+      ['.hero-links .tour-link', 'tour'],
+    ]) {
+      await page.mouse.move(640, 790)
+      await page.waitForFunction(() => !document.querySelector('.cursor-box.is-locked'))
+      await page.hover(sel)
+      await page.waitForSelector('.cursor-box.is-locked', { timeout: 3000 })
+      const look = () =>
+        page.evaluate((s) => {
+          const c = document.querySelector('.cursor-box').getBoundingClientRect()
+          const b = document.querySelector(s).getBoundingClientRect()
+          return `${document.querySelector('.cursor-label').textContent} ${Math.round(b.left - c.left)}`
+        }, sel)
+      // It glides there; a busy computer takes longer, so wait for it (3 s at most).
+      let got = await look()
+      for (let i = 0; i < 30 && got !== `${name} 6`; i++) {
+        await page.waitForTimeout(100)
+        got = await look()
+      }
+      check(got === `${name} 6`, `cursor: frames ${sel} and names it (${got})`)
+    }
     await ctx.close()
   }
 

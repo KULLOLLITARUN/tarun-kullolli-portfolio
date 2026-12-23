@@ -66,6 +66,7 @@ export default function Mascot({ visible, orb = false }) {
             ref={keyBtn}
             type="button"
             className={`mascot-key${shape}`}
+            data-cursor={orb ? 'colours' : 'alarm'}
             title={orb ? 'Change colours' : undefined}
             aria-label="Change colours (time of day)"
             aria-haspopup="true"

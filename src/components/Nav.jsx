@@ -16,6 +16,7 @@ function Switch({ recruiter, onToggle, className = '', children }) {
       type="button"
       className={`chip switch ${className}`}
       role="switch"
+      data-cursor="mode"
       aria-checked={recruiter}
       onClick={onToggle}
     >
@@ -121,7 +122,7 @@ export default function Nav({ recruiter, onToggleRecruiter, onTour }) {
       {!recruiter && (
         <nav aria-label="Sections" className="nav-links">
           {LINKS.map(([href, label]) => (
-            <a key={href} href={href} aria-current={active === href ? 'location' : undefined}>
+            <a key={href} href={href} data-cursor="section" aria-current={active === href ? 'location' : undefined}>
               {label}
             </a>
           ))}

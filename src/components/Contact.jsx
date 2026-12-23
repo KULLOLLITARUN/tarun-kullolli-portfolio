@@ -196,6 +196,7 @@ function RocketTop() {
     <button
       type="button"
       ref={btnRef}
+      data-cursor="launch"
       className={`rocket-top${show ? ' is-on' : ''}${forming ? ' is-forming' : ''}`}
       onClick={(e) => {
         if (launching.current) return // already launching: no second rocket

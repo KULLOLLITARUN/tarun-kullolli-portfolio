@@ -1,26 +1,16 @@
-import { certifications, siteEducation, skills } from '../data.js'
+import { certifications, siteEducation } from '../data.js'
 import { isRealLink } from '../links.js'
 import SectionHead from './SectionHead.jsx'
+import SkillMap from './SkillMap.jsx'
 
 export default function SystemIndex() {
   return (
     <section id="system" className="section" aria-labelledby="system-title">
-      <SectionHead id="system-title" title="Skills" />
+      <SectionHead id="system-title" title="Skills">
+        What I work with, and the projects where you can see it.
+      </SectionHead>
 
-      <div className="panel skill-groups">
-        {skills
-          .filter((g) => g.items.length)
-          .map((g) => (
-            <div key={g.group}>
-              <h3>{g.group}</h3>
-              <ul>
-                {g.items.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-      </div>
+      <SkillMap />
 
       <div className="system-split">
         <div className="panel">

@@ -231,8 +231,22 @@ function RocketTop() {
   )
 }
 
+const ProfileLinks = () =>
+  [
+    ['LinkedIn', profile.links.linkedin],
+    ['GitHub', profile.links.github],
+  ]
+    .filter(([, url]) => isRealLink(url))
+    .map(([name, url]) => (
+      <li key={name}>
+        <a href={url} target="_blank" rel="noreferrer">
+          {name} <span aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))
+
+// Recruiter mode's one line of contact details.
 export function ContactLinks({ onCopyEmail }) {
-  const { links } = profile
   return (
     <ul className="contact-links">
       {profile.location && <li className="contact-location">{profile.location}</li>}
@@ -242,21 +256,29 @@ export function ContactLinks({ onCopyEmail }) {
           Copy email
         </button>
       </li>
-      {isRealLink(links.linkedin) && (
-        <li>
-          <a href={links.linkedin} target="_blank" rel="noreferrer">
-            LinkedIn <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-      )}
-      {isRealLink(links.github) && (
-        <li>
-          <a href={links.github} target="_blank" rel="noreferrer">
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-      )}
+      <ProfileLinks />
     </ul>
+  )
+}
+
+// The time where Tarun is, kept right while the page is open.
+const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+function LocalTime() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer
+    const tick = () => {
+      setNow(new Date())
+      timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50) // on the minute
+    }
+    tick()
+    return () => clearTimeout(timer)
+  }, [])
+  const time = clock.format(now).replace(/\s?([AP]M)$/, (_, half) => ` ${half.toLowerCase()}`)
+  return (
+    <p className="contact-time">
+      It’s <time dateTime={now.toISOString()}>{time}</time> in {profile.location.split(',')[0]}, where I am.
+    </p>
   )
 }
 
@@ -264,21 +286,31 @@ export default function Contact({ onCopyEmail }) {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
       <div className="contact-copy">
-        <h2 id="contact-title" className="contact-title">
-          Got a <em>minute</em>?
-        </h2>
-        <div className="contact-row">
-          <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
-            Download resume
-          </a>
-          <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
-            Word (.docx)
-          </a>
-          <a className="btn" href={`mailto:${profile.email}`}>
-            Email me
-          </a>
+        <div>
+          <h2 id="contact-title" className="contact-title">
+            Got a <em>minute</em>?
+          </h2>
+          <LocalTime />
         </div>
-        <ContactLinks onCopyEmail={onCopyEmail} />
+        <div className="contact-ways">
+          <p className="contact-mail">
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button type="button" className="chip" onClick={onCopyEmail}>
+              Copy
+            </button>
+          </p>
+          <div className="contact-row">
+            <a className="btn btn-primary" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">
+              Download resume
+            </a>
+            <a className="btn" href={profile.resumeWord} download="Tarun-Kullolli-Resume.docx">
+              Word (.docx)
+            </a>
+          </div>
+          <ul className="contact-links">
+            <ProfileLinks />
+          </ul>
+        </div>
       </div>
       <RocketTop />
     </section>

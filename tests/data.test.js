@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { projectSlug } from '../src/projectSlug.js'
 import { SITE_GUIDE } from '../src/chat/siteGuide.js'
-import { acts, currentJob, education, experiments, profile, skills } from '../src/data.js'
+import { acts, currentJob, education, experiments, profile, skills, projectsWith } from '../src/data.js'
 import { THEMES } from '../src/theme.js'
 
 describe('profile', () => {
@@ -23,6 +23,17 @@ describe('projects', () => {
     expect(e.stack.length).toBeGreaterThan(0)
     expect(e.links.code).toMatch(/^https:\/\/github\.com\//)
     if (e.architecture) expect(e.architecture.length).toBeLessThanOrEqual(6)
+  })
+
+  it('name only listed skills in `uses`, and each finds its project', () => {
+    const listed = skills.flatMap((g) => g.items)
+    for (const e of experiments)
+      for (const name of e.uses ?? []) {
+        expect(listed).toContain(name)
+        expect(projectsWith(name)).toContain(e)
+      }
+    expect(projectsWith('Python')).toHaveLength(experiments.length)
+    expect(projectsWith('MySQL')).toHaveLength(0)
   })
 
   it('have unique share links (/work/<slug>)', () => {

@@ -140,6 +140,25 @@ try {
     await ctx.close()
   }
 
+  // The skills star chart: a line per skill and project, and picking a project lights only its own.
+  {
+    const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 })
+    await page.locator('.sky-project', { hasText: 'Markpull' }).scrollIntoViewIfNeeded()
+    await page.locator('.sky-project', { hasText: 'Markpull' }).press('Enter')
+    const lit = await page.locator('.sky-skill.is-lit').count()
+    const note = await page.textContent('.sky-note')
+    check(
+      lit > 0 && note.includes(`uses ${lit} `),
+      `skills: picking a project lights the skills it uses (${note.trim()})`,
+    )
+    check((await page.locator('.sky-lines line.is-lit').count()) === lit, 'skills: one lit line per skill')
+    await page.locator('.sky-note a').click()
+    await page.waitForSelector('#project-detail')
+    check(page.url().endsWith('/work/markpull'), 'skills: its link opens the case study')
+    check(errors.length === 0, `skills: no errors ${errors[0] ?? ''}`)
+    await ctx.close()
+  }
+
   // A card grows into its case study (src/morph.js) and closing it goes back to the same place.
   {
     const { ctx, page, errors } = await open(browser, { width: 1280, height: 800 })

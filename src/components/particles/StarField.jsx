@@ -8,7 +8,7 @@ import { orbPalette, paintOrbs, paintStars, starPalette } from './palette.js'
 import { fragment, orbFragment, MAX_CALM, orbVertex, starVertex } from './shaders.js'
 import { MATERIAL, useUniforms } from './useUniforms.js'
 
-const TEXT = '.hero-left, .hud, .section-head, .contact-copy, .footer'
+const TEXT = '.hero-left, .hud, .section-head, .act-panel, #system .panel, .contact-copy, .footer'
 const calmUniforms = () => ({
   uScroll: { value: 0 },
   uAspect: { value: 1 },

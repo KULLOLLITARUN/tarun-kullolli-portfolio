@@ -155,10 +155,9 @@ summary,
 .dim {
   color: var(--text-3);
 }
-/* Digits of equal width, so counters and metrics don't shift as they change. */
+/* Digits of equal width, so counters don't shift as they change. */
 .demo-count,
-.tour-count,
-.pd-value {
+.tour-count {
   font-variant-numeric: tabular-nums;
 }
 .sr-only {
@@ -1174,7 +1173,9 @@ summary,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.holo-card {
+/* The colours of the glass. */
+.holo-card,
+.act.is-now {
   --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
   --sky: var(--glass-rgb);
   position: relative;
@@ -1213,18 +1214,12 @@ summary,
   border-radius: var(--r-sm);
   background: var(--panel);
 }
-.holo-card .holo {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 30%;
-  --gy: 0%;
+/* The glass slab: a project's card, and the job now in Career. */
+.holo-card .holo,
+.act.is-now .act-panel {
   --glow: 0.2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  min-height: 236px;
-  height: 100%;
-  padding: var(--s-5);
+  border: 1px solid;
+  border-radius: var(--r-sm);
   border-color: rgba(var(--ice), 0.6);
   /* Clear glass: a faint tint, brighter at the top, over a dark wash that keeps the text readable. */
   background:
@@ -1242,6 +1237,18 @@ summary,
     5px 5px 0 rgba(var(--ice), 0.11),
     6px 6px 0 rgba(var(--ice), 0.08),
     /* outer glow */ 0 0 28px rgba(var(--sky), calc(var(--glow) * 1.2));
+}
+.holo-card .holo {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 30%;
+  --gy: 0%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 236px;
+  height: 100%;
+  padding: var(--s-5);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 450ms var(--ease);
 }
@@ -1471,9 +1478,12 @@ summary,
 .pd-head h3:focus {
   outline: none;
 }
-.pd-sub {
-  margin-top: var(--s-2);
-  color: var(--text-2);
+.pd-lead {
+  max-width: 40ch;
+  margin: var(--s-2) 0 var(--s-3);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .pd-meta {
   font-size: var(--fs-sm);
@@ -1630,16 +1640,6 @@ summary,
   border-radius: 50%;
   background: var(--text-3);
 }
-.pd-value {
-  margin-right: var(--s-1);
-  font-size: var(--fs-2xl);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.pd-value-label {
-  color: var(--text-2);
-}
 .pd-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1654,7 +1654,7 @@ summary,
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
-/* Phones: one column, the metric first and the architecture/stack last. */
+/* Phones: one column, the architecture and stack last. */
 @media (max-width: 640px) {
   .holo.pd {
     padding: var(--s-5);
@@ -1670,9 +1670,6 @@ summary,
   .pd-evidence {
     display: contents;
   }
-  .pd-metric {
-    order: -1;
-  }
   .pd-arch,
   .pd-stack {
     order: 1;
@@ -1687,7 +1684,7 @@ summary,
   }
 }
 
-/* Acts: a timeline with a panel per entry and, on phones and tablets, a mini Kairo walking along it.
+/* Career: a timeline of plain text, the current job the largest, and, on phones and tablets, a mini Kairo walking along it.
    --tl (0–1, on .acts) and --reveal (0–1, on each .act) are set by the particle scene as its
    particles draw the line and reach each dot. Unset (no effect) = everything fully visible. */
 .acts-wrap {
@@ -1696,7 +1693,8 @@ summary,
 .acts {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--acts, 4), 1fr); /* one column per act (set from data) */
+  /* One column per entry (the number is set from data), wider for the last: the job now. */
+  grid-template-columns: repeat(calc(var(--acts, 4) - 1), 1fr) 1.5fr;
 }
 /* The line (horizontal on desktop). */
 .acts::before {
@@ -1705,8 +1703,14 @@ summary,
   top: -1px;
   left: 0;
   right: 0;
-  height: 1px;
-  background: var(--text-3);
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    rgba(var(--glass-soft-rgb), 0.35),
+    rgb(var(--glass-soft-rgb)) 60%,
+    var(--amber)
+  );
+  box-shadow: 0 0 14px rgba(var(--glass-rgb), 0.55);
   opacity: var(--tl, 1);
 }
 /* One-off flash when the particles finish drawing the line (class set by TimelineTick). */
@@ -1740,20 +1744,35 @@ summary,
 }
 .act.is-now::before {
   background: var(--amber);
+  box-shadow:
+    0 0 0 5px rgba(var(--accent-rgb), 0.2),
+    0 0 20px 3px rgba(var(--accent-rgb), 0.6);
 }
-/* Projects, career and skills all sit on this flat panel (the cards are .holo). */
-.act-panel,
-.panel {
+/* Glass is for what matters most: projects, the chat and the job now (.holo). The rest is text on the sky; the stars fade out behind them (TEXT in StarField.jsx). */
+.act-panel {
   height: 100%;
-  padding: var(--s-5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--panel);
+  padding-right: var(--s-4);
 }
 .act h3 {
   margin-top: var(--s-1);
   font-size: var(--fs-lg);
   font-weight: 500;
+  line-height: 1.3;
+}
+.act.is-now .act-panel {
+  padding: var(--s-5) var(--s-6) var(--s-6);
+}
+.act.is-now h3 {
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.act.is-now .act-org {
+  font-size: var(--fs-lg);
+  color: var(--text);
+}
+.act.is-now ul {
+  font-size: var(--fs-md);
 }
 .act-period {
   font-size: var(--fs-sm);
@@ -1832,8 +1851,9 @@ summary,
     bottom: 0;
     left: 0;
     right: auto;
-    width: 1px;
+    width: 2px;
     height: auto;
+    background: linear-gradient(rgba(var(--glass-soft-rgb), 0.35), rgb(var(--glass-soft-rgb)) 60%, var(--amber));
   }
   .act {
     padding: 0 0 var(--s-6) var(--s-6);
@@ -1846,47 +1866,211 @@ summary,
     width: 34px;
   }
 }
-/* Skills: plain grouped lists, like a résumé. Each panel fades in once the particles have traced its
-   outline (--reveal; unset = visible). Opacity only, so the outline stays put. */
+/* Skills: a table without boxes. Each block fades in once the particles have traced its outline
+   (--reveal; unset = visible). Opacity only, so the outline stays put. */
 #system .panel {
   opacity: var(--reveal, 1);
 }
-.panel h3 {
-  margin-bottom: var(--s-2);
+#system h3 {
   font-size: var(--fs-md);
   font-weight: 600;
 }
-.skill-groups {
+/* The star chart (SkillMap.jsx): skills on both sides, the projects between them. */
+.sky-map {
+  position: relative;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  row-gap: var(--s-6);
+}
+.sky-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sky-lines line {
+  stroke: rgb(var(--glass-soft-rgb));
+  stroke-width: 1;
+  opacity: 0.3;
+  transition: opacity 200ms var(--ease);
+}
+.is-picking .sky-lines line {
+  opacity: 0.07;
+}
+.sky-lines line.is-lit {
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  opacity: 0.9;
+}
+.sky-projects {
+  position: relative;
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.sky-project {
+  position: relative;
+  padding: var(--s-3) var(--s-5);
+  border: 1px solid rgba(var(--glass-soft-rgb), 0.55);
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, rgba(var(--glass-soft-rgb), 0.16), rgba(var(--glass-soft-rgb), 0.05)), var(--bg);
+  box-shadow: 0 0 18px rgba(var(--glass-rgb), 0.18);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.sky-project:nth-child(odd) {
+  translate: -14px 0;
+}
+.sky-project:nth-child(even) {
+  translate: 14px 0;
+}
+.sky-project.is-lit {
+  border-color: var(--amber);
+  box-shadow: 0 0 26px rgba(var(--accent-rgb), 0.35);
+}
+.sky-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: var(--s-6);
 }
-.skill-groups li {
-  line-height: 1.9;
+.sky-side.is-left {
+  grid-area: 1 / 1;
+  text-align: right;
+}
+.sky-side.is-right {
+  grid-area: 1 / 3;
+}
+.sky-side h3 {
+  margin-bottom: var(--s-2);
+}
+.sky-skill {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 5px 0;
   color: var(--text-2);
+  transition:
+    color 200ms var(--ease),
+    opacity 200ms var(--ease);
+}
+.is-left .sky-skill {
+  flex-direction: row-reverse;
+}
+/* Uneven, like stars rather than a list. */
+.is-left .sky-skill:nth-child(3n + 1) {
+  margin-right: 34px;
+}
+.is-left .sky-skill:nth-child(3n) {
+  margin-right: 14px;
+}
+.is-right .sky-skill:nth-child(3n + 1) {
+  margin-left: 30px;
+}
+.is-right .sky-skill:nth-child(3n) {
+  margin-left: 12px;
+}
+.sky-skill:not([style*='--n: 0']) {
+  color: var(--text);
+}
+.sky-star {
+  flex: none;
+  width: calc(5px + var(--n) * 2.5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(var(--glass-pale-rgb));
+  box-shadow: 0 0 calc(var(--n) * 6px) calc(var(--n) * 1px) rgba(var(--glass-rgb), 0.75);
+  transition: background 200ms var(--ease);
+}
+[style*='--n: 0'] .sky-star {
+  background: var(--text-3);
+}
+.is-picking .sky-skill:not(.is-lit) {
+  opacity: 0.45;
+}
+.sky-skill.is-lit .sky-star {
+  background: var(--amber);
+  box-shadow: 0 0 calc(4px + var(--n) * 6px) calc(var(--n) * 1px) rgba(var(--accent-rgb), 0.8);
+}
+.sky-note {
+  grid-area: 2 / 1 / 3 / -1;
+  text-align: center;
+  color: var(--text-2);
+}
+.sky-note a {
+  color: var(--amber);
+  text-underline-offset: 4px;
+}
+/* Too narrow for lines: the projects on top, the skills below in the same places, lit by a tap. */
+@media (max-width: 899px) {
+  .sky-map {
+    display: block;
+  }
+  .sky-lines {
+    display: none;
+  }
+  .sky-projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3);
+    margin-bottom: var(--s-4);
+  }
+  .sky-project {
+    padding-inline: var(--s-3);
+  }
+  .sky-project:nth-child(n) {
+    translate: none;
+  }
+  .sky-side.is-left {
+    margin-bottom: var(--s-6);
+    text-align: left;
+  }
+  .is-left .sky-skill {
+    flex-direction: row;
+  }
+  .sky-side .sky-skill:nth-child(n) {
+    margin-inline: 0;
+  }
+  .sky-star {
+    margin-inline: calc(8px - (5px + var(--n) * 2.5px) / 2); /* the centres line up */
+  }
+  .sky-note {
+    margin-bottom: var(--s-6);
+    text-align: left;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .sky-projects {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 .system-split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--s-5);
-  margin-top: var(--s-5);
+  gap: var(--s-6);
+  margin-top: var(--s-7);
 }
-.panel .plain-list li:last-child {
-  padding-bottom: 0;
+@media (min-width: 760px) {
+  .system-split {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-7);
+  }
+}
+#system .plain-list {
+  margin-top: var(--s-3);
+  border-top: 1px solid var(--line-strong);
+}
+#system .plain-list li:last-child {
   border-bottom: 0;
-}
-@media (max-width: 900px) {
-  /* One line per group instead of one per skill. */
-  .skill-groups {
-    grid-template-columns: 1fr;
-    gap: var(--s-5);
-  }
-  .skill-groups li {
-    display: inline;
-  }
-  .skill-groups li:not(:last-child)::after {
-    content: ', ';
-  }
 }
 .plain-list {
   display: grid;
@@ -1906,21 +2090,52 @@ summary,
   color: var(--amber);
 }
 
-/* Contact */
+/* Contact: the question on the left, the ways to answer it on the right. Tall enough
+   to cross the middle of the screen at the end of the page, so the menu marks it. */
 .contact {
-  text-align: center;
+  display: grid;
+  align-content: center;
+  min-height: 60vh;
 }
 .contact-copy {
-  width: fit-content;
-  margin: 0 auto;
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .contact-copy {
+    grid-template-columns: 5fr 3fr;
+  }
 }
 .contact-title {
-  font-size: var(--fs-3xl);
+  font-size: clamp(3rem, 1.6rem + 5vw, 6rem);
   font-weight: 300;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  max-width: 14ch;
-  margin: 0 auto;
+}
+.contact-time {
+  margin-top: var(--s-4);
+  font-size: var(--fs-lg);
+  color: var(--text-2);
+}
+.contact-time time {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.contact-mail a {
+  font-size: var(--fs-lg);
+  text-underline-offset: 6px;
+  text-decoration-color: var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.contact-mail a:hover {
+  color: var(--amber);
 }
 .contact-title em {
   font-style: normal;
@@ -1934,14 +2149,12 @@ summary,
 .contact-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--s-3);
-  margin: var(--s-6) 0;
+  margin: var(--s-5) 0;
 }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   gap: var(--s-3) var(--s-6);
   color: var(--text-2);
@@ -2563,7 +2776,7 @@ html.is-touring .tl-tick {
   color-scheme: light;
 }
 /* Day: white cards with the same edges. */
-:root[data-theme='day'] .holo-card .holo {
+:root[data-theme='day'] :is(.holo-card .holo, .act.is-now .act-panel) {
   background: linear-gradient(180deg, rgba(var(--ice), 0.12), transparent 50%), var(--panel);
 }
 :root[data-theme='day'] .card-sub {

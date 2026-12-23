@@ -89,13 +89,12 @@ const Bullets = ({ items }) => (
 )
 
 // Detailed card for one project, shown in place of the project grid.
-// Story (what, why and how) on the left, evidence (metric, results, architecture, stack) on the right.
+// Story (what, why and how) on the left, evidence (results, architecture, stack) on the right.
 // Sections without content in data.js are hidden. `instant`: its card is growing into it (morph.js), so
 // it is put in place at once, without its own opening animation.
 export default function ProjectDetail({ project: e, index, instant, onClose }) {
   const title = useRef(null)
   const links = projectLinks(e)
-  const m = e.metric
   const results = e.results?.length ? e.results : [e.result].filter(Boolean)
   const meta = [e.year, e.role].filter(Boolean).join(', ')
   const stage = useMediaQuery('(min-width: 900px)') && hasWebGL()
@@ -128,8 +127,8 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
         <h3 id="pd-title" ref={title} tabIndex={-1}>
           {e.title}
         </h3>
-        {e.subtitle && <p className="pd-sub">{e.subtitle}</p>}
-        {meta && <p className="pd-meta">{meta}</p>}
+        <p className="pd-lead">{e.card}</p>
+        <p className="pd-meta">{[e.subtitle, meta].filter(Boolean).join('. ')}</p>
       </header>
 
       {e.shots?.map((s) => (
@@ -156,11 +155,6 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
         </div>
 
         <aside className="pd-evidence" aria-label="Evidence">
-          {m?.value && (
-            <p className="pd-metric">
-              <span className="pd-value">{m.value}</span> <span className="pd-value-label">{m.label}</span>
-            </p>
-          )}
           {results.length > 0 && (
             // Kairo's chat can open a case study at its results (Experiments.jsx).
             <Section label="Results" id="pd-results">

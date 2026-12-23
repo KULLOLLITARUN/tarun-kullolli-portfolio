@@ -34,10 +34,10 @@ export const profile = {
 //   problem: 'What was hard or worth solving.',
 //   approach: ['Key decision 1', 'Key decision 2', 'Key decision 3'],
 //   results: ['Measured outcome', 'What you learned'],  (defaults to result)
-//   metric: { value: '94/94', label: 'What the number means' },  (only real numbers)
 //   architecture: ['Stage 1', 'Stage 2', ...],  (up to 6 short labels; defaults to stack)
 //   shots: [{ src: '/projects/x.webp', width: 1600, height: 726, alt: 'What it shows', caption: 'Optional' }],
 //          (real screenshots in /public/projects, shown at the top of the detailed card)
+//   uses: ['A skill'], (names from `skills` that this project shows, besides those in its stack)
 //   tourLine: 'The sentence Kairo says about it on the guided tour (required: one tour stop per project).'
 // Each project gets a page and shareable link: /work/<title-in-lowercase-with-dashes>.
 // Optional: slug: '...' overrides that, aliases: ['old-slug'] keeps links from an earlier name working.
@@ -69,7 +69,6 @@ export const experiments = [
       'Ingests .txt, .pdf, .docx, .md, .csv and .html; tables are kept as structured rows',
       'Answers stream over SSE with source citations',
     ],
-    metric: { value: '523', label: 'tests in CI, with every LLM call mocked' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -113,6 +112,7 @@ export const experiments = [
       },
     ],
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Groq', 'sentence-transformers', 'React'],
+    uses: ['RAG', 'Hybrid retrieval (BM25 + dense)', 'Cross-encoder reranking', 'LLM agents & self-healing pipelines'],
     keywords: ['archiva', 'rag', 'retrieval', 'documents', 'document q&a', 'ocr'],
     links: {
       code: 'https://github.com/KULLOLLITARUN/Archiva',
@@ -144,7 +144,6 @@ export const experiments = [
       '384 automated tests passing in about 8 seconds',
       'Live in-browser studio that runs fully client-side, kept honest by 34 parity tests against the Python engine',
     ],
-    metric: { value: '94/94', label: 'flagged issues confirmed correct, across 11 real models' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -182,6 +181,7 @@ export const experiments = [
       },
     ],
     stack: ['Python', 'TypeScript', 'MCP', 'SARIF', 'Jinja'],
+    uses: ['MCP servers'],
     keywords: ['power bi', 'powerbi', 'pbiscan', 'scanner'], // help the chat assistant recognise it
     links: {
       code: 'https://github.com/KULLOLLITARUN/Power-BI-Report-Quality-Performance-Scanner',
@@ -216,7 +216,6 @@ export const experiments = [
       'Naukri job search, a JavaScript app with cookie banners: a full page of jobs, with a mark on each job card',
       'Honest about gaps: notes say when text was cut off, a backup model answered, or a page returned far fewer records than the others',
     ],
-    metric: { value: '30/30', label: 'Hacker News stories, every link matches' },
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
       steps: [
@@ -282,7 +281,6 @@ export const experiments = [
       'Hosted mode takes a folder upload or a public Git URL, behind an access token with scan limits',
       'States its limits up front: the benchmark corpus is self-authored, and no LLM run has been recorded yet',
     ],
-    metric: { value: '382', label: 'automated tests, plus 4 opt-in live-provider tests' },
     architecture: ['Ingest', 'Static', 'Redact', 'LLM', 'Correlate', 'Report'],
     shots: [
       {
@@ -355,6 +353,9 @@ export const skills = [
   { group: 'Frameworks', items: ['FastAPI', 'React', 'Django', 'Node.js', 'Express', 'Playwright'] },
   { group: 'Data', items: ['PostgreSQL', 'MySQL', 'MongoDB'] },
 ]
+
+// The projects that show a skill: it is in their stack, or named in `uses`.
+export const projectsWith = (skill) => experiments.filter((e) => e.stack.includes(skill) || e.uses?.includes(skill))
 
 export const education = [
   { school: 'Don Bosco Institute of Technology', detail: 'B.E. Computer Science · 7 CGPA', period: '2020 – 2024' },

@@ -300,7 +300,7 @@ void main() {
 `
 
 // Stars and lights fade out behind text: uCalm holds boxes on screen (centre x,y + half size, in -1…1).
-export const MAX_CALM = 4
+export const MAX_CALM = 6
 const calm = /* glsl */ `
 uniform vec4 uCalm[${MAX_CALM}];
 uniform float uAspect;

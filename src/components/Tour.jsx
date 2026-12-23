@@ -30,7 +30,7 @@ const STEPS = [
     id: 'system',
     target: '#system',
     head: '#system .section-head',
-    fit: '#system .skill-groups',
+    fit: '#system .sky-map',
     label: 'Skills',
     line: 'The tools he uses. Most of them are in the projects you just saw.',
   },

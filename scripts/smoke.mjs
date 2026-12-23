@@ -408,6 +408,21 @@ try {
     check((await page.locator('.theme-picker').count()) === 1, 'desktop: a click on the orb opens the colour picker')
     const cursor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-links a')).cursor)
     check(cursor !== 'none', `desktop: the normal mouse pointer (${cursor})`)
+    await page.keyboard.press('Escape')
+    await page.hover('.hero-links .tour-link')
+    await page.waitForTimeout(700)
+    const gap = await page.evaluate(() => {
+      const c = document.querySelector('.reticle.is-on i')?.getBoundingClientRect()
+      const b = document.querySelector('.hero-links .tour-link').getBoundingClientRect()
+      return c && [Math.round(b.left - c.left), Math.round(b.top - c.top)].join()
+    })
+    check(gap === '6,6', `desktop: the corner frame snaps round a button (${gap})`)
+    await page.mouse.move(640, 790)
+    await page.waitForTimeout(300)
+    check(
+      (await page.locator('.reticle.is-on').count()) === 0,
+      'desktop: the corner frame goes when nothing is pointed at',
+    )
     await ctx.close()
   }
 

@@ -242,14 +242,16 @@ export default function Hero({ onTour }) {
       <div className="hero-left">
         {/* Crisp name; the particle name lands exactly on this element, then dissolves.
             On hover, a spotlight around the cursor opens it back up into particles. */}
-        <p ref={nameRef} className={`hero-name${resolved ? ' is-resolved' : ''}`} aria-hidden="true">
-          {profile.name
-            .toUpperCase()
-            .split(' ')
-            .map((w) => (
-              <span key={w}>{w}</span>
-            ))}
-        </p>
+        <div className="hero-glow">
+          <p ref={nameRef} className={`hero-name${resolved ? ' is-resolved' : ''}`} aria-hidden="true">
+            {profile.name
+              .toUpperCase()
+              .split(' ')
+              .map((w) => (
+                <span key={w}>{w}</span>
+              ))}
+          </p>
+        </div>
         <p className="hero-role">
           <SplitText text={ROLE} />
         </p>

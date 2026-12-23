@@ -16,7 +16,6 @@
   --on-amber: #000; /* text on an amber fill */
   --chip-bg: rgba(0, 0, 0, 0.5);
   --wash: rgba(255, 255, 255, 0.06); /* hover tint */
-  --nav-bg: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.55));
   --name-ink: #f4f4f5; /* the hero name */
   --nav-text: #d4d4d8; /* nav links and the small text at the top: brighter than --text-2 */
   /* Theme colours (Night). theme.js overrides these when Kairo switches the time of day. */
@@ -256,6 +255,55 @@ summary,
   cursor: not-allowed;
 }
 
+/* ── Corner frame round what the mouse points at (Reticle.jsx) ── */
+.reticle {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.reticle.is-on {
+  opacity: 1;
+}
+.reticle.is-cut {
+  transition: none;
+}
+.reticle i {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.reticle i::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--amber);
+}
+.reticle i:nth-child(-n + 2)::before {
+  top: 0;
+  border-top-width: 2px;
+}
+.reticle i:nth-child(n + 3)::before {
+  bottom: 0;
+  border-bottom-width: 2px;
+}
+.reticle i:nth-child(odd)::before {
+  left: 0;
+  border-left-width: 2px;
+}
+.reticle i:nth-child(even)::before {
+  right: 0;
+  border-right-width: 2px;
+}
+@media print {
+  .reticle {
+    display: none;
+  }
+}
+
 /* ── Nav ────────────────────────────────────────────────── */
 .nav {
   position: fixed;
@@ -278,15 +326,16 @@ summary,
     transition: none;
   }
 }
-/* The dark strip is its own layer, so it can fade in once the page moves under the bar. */
+/* A soft fade behind the links, with no edge, once text moves under the bar. */
 .nav::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -40px;
   z-index: -1;
-  background: var(--nav-bg);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
   transition: opacity var(--t-med);
 }
 .nav.is-top::before {
@@ -496,6 +545,12 @@ summary,
   pointer-events: none;
   background: radial-gradient(ellipse 62% 58% at 34% 52%, var(--black-072), var(--black-035) 55%, transparent 78%);
 }
+/* The name's glow, on a wrapper: on the name itself, its hover mask (NameField.jsx) cuts the glow into
+   a box. */
+.hero-glow {
+  display: flex;
+  filter: drop-shadow(0 0 24px var(--white-012));
+}
 /* Same metrics as the particle sampler (Archivo Wide 600, 0.01em tracking, 0.98 leading)
    so the particles land exactly on these letters before dissolving. */
 .hero-name {
@@ -522,7 +577,6 @@ summary,
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 24px var(--white-012));
   animation: name-shine 9s ease-in-out 1.2s 1 both;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2772,7 +2826,6 @@ html.is-touring .tl-tick {
   --on-amber: #fffdf8; /* Day's amber is dark enough for white text, not for black */
   --chip-bg: rgba(255, 255, 255, 0.75);
   --wash: rgba(15, 23, 42, 0.06);
-  --nav-bg: linear-gradient(to bottom, rgba(245, 246, 250, 0.94), rgba(245, 246, 250, 0.78));
   --name-ink: #0f172a;
   --nav-text: #334155;
   --panel: #ffffff;

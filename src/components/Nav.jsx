@@ -59,8 +59,8 @@ export default function Nav({ recruiter, onToggleRecruiter, onTour }) {
 
   const close = () => setOpen(false)
 
-  // At the top of the page the bar is clear, so the stars run to the edge. It turns solid once the page
-  // moves under it, and shows the name once the big one has scrolled away. Scrolling down slides the bar
+  // The bar is clear, so the stars run to the edge, until the page's own text moves under it: then a soft
+  // fade keeps the links readable. It shows the name once the big one has scrolled away. Scrolling down slides the bar
   // out of the way; scrolling up brings it back.
   const [atTop, setAtTop] = useState(() => window.scrollY < 8)
   const [bigName, setBigName] = useState(!recruiter)
@@ -79,9 +79,10 @@ export default function Nav({ recruiter, onToggleRecruiter, onTour }) {
       // A few pixels of wobble are not a decision to scroll.
       if (y < header.current.offsetHeight) setAway(false)
       else if (Math.abs(y - turn) > AWAY_PX) setAway(down)
-      setAtTop(y < 8)
-      const name = document.querySelector('.hero-name')
-      setBigName(!!name && name.getBoundingClientRect().bottom > header.current.offsetHeight)
+      const name = document.querySelector('.hero-name')?.getBoundingClientRect()
+      const bar = header.current.offsetHeight
+      setAtTop(name ? name.top > bar : y < 8)
+      setBigName(!!name && name.bottom > bar)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })

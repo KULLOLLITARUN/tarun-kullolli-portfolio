@@ -23,10 +23,9 @@ export const profile = {
 }
 
 // PROJECTS — real projects only; every fact comes from the project's own README.
-// Each one is a card in Work; the first is the large one. Links set to '#' are hidden.
+// Each one is a card in Work. Links set to '#' are hidden.
 // card = what it does in plain words, on the card; subtitle = the technical version, in the case study
-// and in search results. result = the one-line outcome on the card. The card's picture is the first
-// screenshot (shots); without one it lists `proof`: [['What was tested', 'What came out'], ...].
+// and in search results. result = the one-line outcome on the card.
 //
 // Clicking a card opens its detailed card. These optional fields fill it
 // (any you leave out are simply hidden):
@@ -192,11 +191,6 @@ export const experiments = [
   {
     title: 'Markpull',
     card: 'Say what you want from a web page in plain words. Every record it finds is marked on the page.',
-    proof: [
-      ['Books to Scrape', '20 of 20 books'],
-      ['Hacker News', '30 of 30 stories'],
-      ['“Load more” page', '48 products, not 12'],
-    ],
     slug: 'markpull',
     aliases: ['agentic-web-scraper'], // the old share link keeps working
     subtitle: 'Plain-English web extraction, with every record marked on the page',

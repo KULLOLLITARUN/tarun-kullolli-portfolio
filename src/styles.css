@@ -1157,7 +1157,7 @@ summary,
     0 0 10px var(--bg),
     0 0 3px var(--bg);
 }
-/* Work: flat cards, each with its screenshot. The first project is the large one. */
+/* Work: glass slabs with bright edges and a visible thickness, floating a little. */
 /* While the particle scene drives them, cards start hidden; JS sets opacity as they form. */
 .can-assemble #experiments .holo-card {
   opacity: 0;
@@ -1165,80 +1165,119 @@ summary,
 .holo-grid-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--s-5);
+  gap: 56px var(--s-6);
+  padding-bottom: var(--s-6); /* room for the last card's glow */
+}
+/* Four projects: two by two, so none is left alone on a row. */
+@media (min-width: 760px) {
+  .holo-grid-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .holo-card {
+  --ice: var(--glass-soft-rgb); /* the card edge and glass tint follow the theme */
+  --sky: var(--glass-rgb);
   position: relative;
   scroll-margin-top: 96px;
+  perspective: 1200px;
+  animation: holo-float 8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.6s);
 }
+/* Still while it is pointed at or reached by keyboard, so it is easy to read and click. */
+.holo-card:hover,
+.holo-card:has(:focus-visible) {
+  animation-play-state: paused;
+}
+@keyframes holo-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* The light cast under each slab. */
+.holo-card::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -34px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(var(--sky), 0.32), rgba(var(--sky), 0.08) 55%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+/* The frame of a card and of the case study it grows into. */
 .holo {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   background: var(--panel);
-  transition: border-color var(--t-fast);
 }
-.holo-card .holo:hover,
-.holo-card .holo:focus-within {
-  border-color: var(--text-3);
-}
-.card-shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1600 / 727;
-  object-fit: cover;
-  object-position: top left;
-  border-bottom: 1px solid var(--line);
-}
-/* No screenshot: what was tested and what came out, in the same space. */
-.card-proof {
-  display: grid;
-  align-content: center;
-  margin: 0;
-  padding: var(--s-3) var(--s-5);
-  border-bottom: 1px solid var(--line);
-  font-size: var(--fs-sm);
-}
-.card-proof div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--s-4);
-  padding: var(--s-2) 0;
-}
-.card-proof div + div {
-  border-top: 1px solid var(--line);
-}
-.card-proof dt {
-  color: var(--text-2);
-}
-.card-text {
-  flex: 1;
+.holo-card .holo {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 30%;
+  --gy: 0%;
+  --glow: 0.2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--s-2);
+  min-height: 236px;
+  height: 100%;
   padding: var(--s-5);
+  border-color: rgba(var(--ice), 0.6);
+  /* Clear glass: a faint tint, brighter at the top, over a dark wash that keeps the text readable. */
+  background:
+    linear-gradient(180deg, rgba(var(--ice), 0.12), rgba(var(--ice), 0.03) 42%, rgba(var(--ice), 0.06)),
+    color-mix(in srgb, var(--bg) 74%, transparent);
+  backdrop-filter: blur(5px) saturate(160%);
+  -webkit-backdrop-filter: blur(5px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 24px rgba(var(--sky), var(--glow)),
+    /* the slab's thickness, to the right and below */ 1px 1px 0 rgba(var(--ice), 0.34),
+    2px 2px 0 rgba(var(--ice), 0.26),
+    3px 3px 0 rgba(var(--ice), 0.2),
+    4px 4px 0 rgba(var(--ice), 0.15),
+    5px 5px 0 rgba(var(--ice), 0.11),
+    6px 6px 0 rgba(var(--ice), 0.08),
+    /* outer glow */ 0 0 28px rgba(var(--sky), calc(var(--glow) * 1.2));
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 450ms var(--ease);
 }
-.card-text h3 {
+.holo-card .holo:hover,
+.holo-card .holo:has(:focus-visible) {
+  --glow: 0.32;
+  border-color: rgba(var(--ice), 0.95);
+  transition: transform 120ms linear;
+}
+/* Light that follows the pointer. */
+.holo-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.14), transparent 45%);
+}
+.holo-card h3 {
   font-size: var(--fs-xl);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
+.card-sub {
+  color: rgb(var(--glass-pale-rgb));
+}
+.card-result {
+  margin-top: auto;
+  padding-top: var(--s-4);
+}
 .card-result,
 .card-stack {
   font-size: var(--fs-sm);
-  color: var(--text-2);
+  color: rgba(var(--glass-pale-rgb), 0.8);
 }
 .card-more {
-  margin-top: auto;
-  padding-top: var(--s-2);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--amber);
@@ -1246,65 +1285,6 @@ summary,
 .holo:hover .card-more {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-/* Two in a row, with the first and the last across the full width; from 1000px the three smaller ones
-   share a row, and the first has its picture at the side. */
-@media (min-width: 700px) {
-  .holo-grid-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .holo-card:first-child,
-  .holo-card:last-child {
-    grid-column: 1 / -1;
-  }
-  .holo-card:last-child .holo {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: center;
-  }
-  .holo-card:last-child .card-shot {
-    height: 100%;
-    border: 0;
-    border-right: 1px solid var(--line);
-  }
-  .card-proof {
-    aspect-ratio: 1600 / 727;
-  }
-}
-@media (min-width: 1000px) {
-  .holo-grid-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .holo-card:last-child {
-    grid-column: auto;
-  }
-  .holo-card:last-child .holo {
-    display: flex;
-    align-items: stretch;
-  }
-  .holo-card:last-child .card-shot {
-    height: auto;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .holo-card:first-child .holo {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: center;
-  }
-  .holo-card:first-child .card-shot {
-    height: 100%;
-    border: 0;
-    border-right: 1px solid var(--line);
-  }
-  .holo-card:first-child .card-text {
-    gap: var(--s-3);
-    padding: var(--s-6);
-  }
-  .holo-card:first-child h3 {
-    font-size: var(--fs-2xl);
-    line-height: 1.1;
-  }
 }
 /* Phones: 96px above and below every section left a quarter to a third of the screen empty between
    sections (192-256px on a 844px-tall screen). Tablets had the same. */
@@ -1402,6 +1382,9 @@ summary,
   font-size: 7.5px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .holo-card {
+    animation: none;
+  }
   .holo-pulse {
     display: none;
   }
@@ -2578,6 +2561,16 @@ html.is-touring .tl-tick {
   --rocket-bg: #ffffff;
   --rocket-shadow: var(--shadow);
   color-scheme: light;
+}
+/* Day: white cards with the same edges. */
+:root[data-theme='day'] .holo-card .holo {
+  background: linear-gradient(180deg, rgba(var(--ice), 0.12), transparent 50%), var(--panel);
+}
+:root[data-theme='day'] .card-sub {
+  color: var(--text);
+}
+:root[data-theme='day'] :is(.card-result, .card-stack) {
+  color: var(--text-2);
 }
 /* The dark scrim behind the name is for the particles and the star field; neither is on a light page. */
 :root[data-theme='day'] .hero-left::before {

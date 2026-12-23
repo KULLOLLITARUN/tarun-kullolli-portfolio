@@ -152,7 +152,12 @@ try {
     await page.waitForTimeout(500)
     const place = () => page.evaluate(() => Math.round(window.scrollY))
     const before = await place()
-    await page.locator('.holo-open').first().click()
+    // Cards float and tilt, so use the mouse itself: click() would wait for the card to be perfectly still.
+    const box = await page.locator('.holo-open').first().boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(500)
+    await page.mouse.down()
+    await page.mouse.up()
     await page.waitForSelector('#project-detail')
     await page.waitForFunction(() => !document.documentElement.classList.contains('is-morphing'))
     await page.click('.pd-close')

@@ -21,7 +21,6 @@ describe('projects', () => {
     for (const field of ['title', 'subtitle', 'card', 'description', 'result', 'tourLine'])
       expect(e[field], field).toBeTruthy()
     expect(e.stack.length).toBeGreaterThan(0)
-    expect(e.shots?.length || e.proof?.length, 'a picture or proof for its card').toBeTruthy()
     expect(e.links.code).toMatch(/^https:\/\/github\.com\//)
     if (e.architecture) expect(e.architecture.length).toBeLessThanOrEqual(6)
   })

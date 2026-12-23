@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { experiments } from '../data.js'
-import { jumpTo, scrollToId } from '../hooks.js'
+import { jumpTo, scrollToId, useReducedMotion } from '../hooks.js'
 import { canMorph, morph } from '../morph.js'
 import SectionHead from './SectionHead.jsx'
 import ProjectDetail from './ProjectDetail.jsx'
@@ -24,35 +24,8 @@ function projectFromHash() {
 
 const detail = () => document.getElementById('project-detail')
 
-// A card's picture: its screenshot, or what was tested and what came out. The case study describes the
-// screenshot, so here it is decoration.
-function CardPicture({ project: e }) {
-  const shot = e.shots?.[0]
-  if (shot)
-    return (
-      <img
-        className="card-shot"
-        src={shot.src}
-        width={shot.width}
-        height={shot.height}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    )
-  return (
-    <dl className="card-proof">
-      {e.proof.map(([what, came]) => (
-        <div key={what}>
-          <dt>{what}</dt>
-          <dd>{came}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 export default function Experiments() {
+  const reduce = useReducedMotion()
   // Open project (its detailed card replaces the grid), synced with the URL so a project
   // can be linked directly.
   const [open, setOpen] = useState(projectFromHash)
@@ -209,6 +182,24 @@ export default function Experiments() {
     }
   }, [])
 
+  // 3D tilt toward the pointer (mouse only).
+  const tilt = (e) => {
+    if (reduce || e.pointerType !== 'mouse') return
+    const el = e.currentTarget
+    const b = el.getBoundingClientRect()
+    const px = (e.clientX - b.left) / b.width - 0.5
+    const py = (e.clientY - b.top) / b.height - 0.5
+    el.style.setProperty('--ry', `${(px * 10).toFixed(2)}deg`)
+    el.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`)
+    el.style.setProperty('--gx', `${((px + 0.5) * 100).toFixed(1)}%`)
+    el.style.setProperty('--gy', `${((py + 0.5) * 100).toFixed(1)}%`)
+  }
+  const untilt = (e) => {
+    const s = e.currentTarget.style
+    s.removeProperty('--ry')
+    s.removeProperty('--rx')
+  }
+
   return (
     <section id="experiments" className="section" aria-labelledby="experiments-title">
       <SectionHead id="experiments-title" title="Work">
@@ -226,26 +217,24 @@ export default function Experiments() {
         {experiments.map((e, i) => {
           const n = String(i + 1).padStart(2, '0')
           return (
-            <li key={n} id={`exp-${n}`} className="holo-card">
-              <article className="holo">
-                <CardPicture project={e} />
-                <div className="card-text">
-                  <h3>
-                    {/* Stretched over the whole card, so clicking anywhere opens the project. */}
-                    <button type="button" className="holo-open" onClick={() => openProject(i)}>
-                      {e.title}
-                    </button>
-                  </h3>
-                  <p className="card-sub">{e.card}</p>
-                  <p className="card-result">{e.result}</p>
-                  <p className="card-stack">
-                    <span className="sr-only">Built with </span>
-                    {e.stack.slice(0, 3).join(', ')}
-                  </p>
-                  <span className="card-more" aria-hidden="true">
-                    Read the case study
-                  </span>
-                </div>
+            <li key={n} id={`exp-${n}`} className="holo-card" style={{ '--i': i }}>
+              <article className="holo" onPointerMove={tilt} onPointerLeave={untilt}>
+                <span className="holo-glare" aria-hidden="true" />
+                <h3>
+                  {/* Stretched over the whole card, so clicking anywhere opens the project. */}
+                  <button type="button" className="holo-open" onClick={() => openProject(i)}>
+                    {e.title}
+                  </button>
+                </h3>
+                <p className="card-sub">{e.card}</p>
+                <p className="card-result">{e.result}</p>
+                <p className="card-stack">
+                  <span className="sr-only">Built with </span>
+                  {e.stack.slice(0, 3).join(', ')}
+                </p>
+                <span className="card-more" aria-hidden="true">
+                  Read the case study
+                </span>
               </article>
             </li>
           )

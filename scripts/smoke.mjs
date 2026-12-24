@@ -156,6 +156,87 @@ try {
     await ctx.close()
   }
 
+  // The end of the tour: Kairo waves and leaves by himself, and the page stays where it is. Side by side,
+  // because each one waits for his 8 seconds.
+  {
+    const lastStop = async (viewport, theme, options) => {
+      const ctx = await browser.newContext({ viewport, ...options })
+      await ctx.addInitScript((t) => localStorage.setItem('tk-theme', t), theme)
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+      await page.goto(URL, { waitUntil: 'load' })
+      await page.waitForSelector('.mascot-key', { state: 'attached', timeout: 30000 })
+      await page.evaluate(() => {
+        window.waves = 0
+        window.addEventListener('kairo-wave', () => window.waves++)
+        window.dispatchEvent(new Event('start-tour'))
+      })
+      const next = page.locator('.tour-actions button:has-text("Next")')
+      await next.waitFor()
+      return { ctx, page, errors, next }
+    }
+    const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY))
+    const ended = (page) => page.waitForSelector('.tour', { state: 'detached', timeout: 20000 })
+    const waves = (page) => page.evaluate(() => window.waves)
+
+    const mouse = async () => {
+      const { ctx, page, errors, next } = await lastStop({ width: 1280, height: 800 }, 'night')
+      while (await next.count()) await next.click()
+      await page.hover('.tour-text')
+      await page.waitForTimeout(11000)
+      check(
+        (await page.locator('.tour').count()) === 1 && !(await waves(page)),
+        'goodbye: waits while the mouse is on the bar',
+      )
+      const y = await scrollY(page)
+      await page.mouse.move(400, 100)
+      await ended(page)
+      await page.waitForSelector('.mascot', { state: 'detached' })
+      check((await waves(page)) === 1, 'goodbye, desktop: Kairo waves, the tour ends and the clock is gone')
+      const now = await scrollY(page)
+      check(y > 1000 && now === y, `goodbye, desktop: the page stays on Contact (${y} -> ${now})`)
+      check(errors.length === 0, `goodbye, desktop: no console errors ${errors[0] ?? ''}`)
+      await ctx.close()
+    }
+    const phone = async () => {
+      const { ctx, page, errors, next } = await lastStop({ width: 393, height: 852 }, 'day', {
+        hasTouch: true,
+        isMobile: true,
+      })
+      while (await next.count()) await next.tap()
+      await page.waitForFunction(() => window.waves === 1, null, { timeout: 20000 })
+      const y = await scrollY(page)
+      await ended(page)
+      await page.waitForSelector('.mascot:not(.is-touring)')
+      const now = await scrollY(page)
+      check(y > 1000 && now === y, `goodbye, phone: the clock goes home, the page stays on Contact (${y} -> ${now})`)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.waitForFunction(() => !document.documentElement.style.getPropertyValue('--tour-room'))
+      check(errors.length === 0, `goodbye, phone: no console errors ${errors[0] ?? ''}`)
+      await ctx.close()
+    }
+    const keyboard = async () => {
+      const { ctx, page, next } = await lastStop({ width: 1280, height: 800 }, 'night', { reducedMotion: 'reduce' })
+      await next.focus()
+      while (await next.count()) await page.keyboard.press('Enter')
+      await page.waitForTimeout(9500)
+      check(
+        await page.evaluate(() => !!document.activeElement.closest('.tour')),
+        'goodbye: waits while the keyboard is on the bar',
+      )
+      await page.evaluate(() => document.activeElement.blur())
+      await ended(page)
+      check(
+        !(await waves(page)) && (await page.locator('.mascot').count()) === 0,
+        'goodbye, reduced motion: the tour ends without a wave or a flight',
+      )
+      await ctx.close()
+    }
+    await Promise.all([mouse(), phone(), keyboard()])
+  }
+
   // Project walk-throughs.
   for (const slug of ['archiva', 'pbip-sentinel', 'markpull']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })

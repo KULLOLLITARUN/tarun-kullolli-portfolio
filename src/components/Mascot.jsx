@@ -15,7 +15,7 @@ export default function Mascot({ visible, orb = false }) {
   const svg = useRef(null)
   const kairo = useRef(null) // the clock's running animation (mascot/loop.js); null while it is not drawn
   const [bubble, say] = useSpeech({ visible, reduce, kairo })
-  const { dock, takeoff, present } = useTourDock({ svg, kairo, reduce, say, orb })
+  const { dock, takeoff, leaving, present } = useTourDock({ svg, kairo, reduce, say, orb })
   const drawn = !orb || !!dock
   useEffect(() => {
     if (!drawn) return
@@ -47,7 +47,7 @@ export default function Mascot({ visible, orb = false }) {
   const shape = orb && !dock ? ' is-orb' : ''
   const still = reduce ? ' is-still' : ''
   const docked = dock
-    ? ` is-touring${dock.side ? ` is-aside is-${dock.side}${dock.beside ? ' is-beside' : ''}` : ''}${takeoff ? ' is-landing' : ''}${still}`
+    ? ` is-touring${dock.side ? ` is-aside is-${dock.side}${dock.beside ? ' is-beside' : ''}` : ''}${takeoff ? ' is-landing' : ''}${leaving ? ' is-leaving' : ''}${still}`
     : ''
   const place = dock && {
     left: 0,

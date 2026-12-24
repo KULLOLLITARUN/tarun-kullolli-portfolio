@@ -6,6 +6,7 @@ import { partsOf, r2, r3 } from './parts.js'
 import { armPath, DIAL, EYES, handTransform, mixPose, POSE } from './poses.js'
 
 const SLEEP_MS = 30000 // without any input
+const WAVE_MS = 2200
 const COOL_MS = 20000 // a bad mood eases one level after this long without another miss
 
 // A one-off move of `ms`. progress() is 0…1 while it runs (negative before a delayed start), and null
@@ -50,7 +51,7 @@ export function animateKairo(svg, { visible, reduce }) {
   const mood = [0, 0, 0, 0] // calm, confused, annoyed, grumpy
 
   const blink = move(160)
-  const wave = move(2200)
+  const wave = move(WAVE_MS)
   const ring = move(900)
   const nod = move(700)
   const hop = move(600)
@@ -418,6 +419,14 @@ export function animateKairo(svg, { visible, reduce }) {
     ring() {
       wake()
       ring.start(performance.now())
+    },
+    // Goodbye, to the visitor. If a wave is already going, it carries on from the same height.
+    wave() {
+      target.el = null
+      wake()
+      const now = performance.now()
+      const k = wave.progress(now) ?? 0
+      wave.start(now - Math.max(0, Math.min(k, 1 - k)) * WAVE_MS)
     },
     hop: () => !reduce && hop.start(performance.now()),
     nod: () => !reduce && nod.start(performance.now()),

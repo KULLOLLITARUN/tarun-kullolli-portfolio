@@ -293,7 +293,7 @@ export default function Hero({ onTour }) {
 
       {orbOn ? <HeroOrb visible={split} reduce={reduce} heroRef={ref} onFail={onOrbFail} /> : null}
       {orbOn && !reduce ? <OrbGather /> : null}
-      {orbOn && !reduce ? <OrbToClock /> : null}
+      {!reduce ? <OrbToClock orb={orbOn} /> : null}
       <Mascot key={orbOn ? 'orb' : 'clock'} visible={split} orb={orbOn} />
 
       <div className="hero-right">

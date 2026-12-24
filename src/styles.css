@@ -2683,7 +2683,7 @@ html.is-touring .tl-tick {
   }
 }
 @media (max-width: 640px) {
-  html.is-touring body {
+  body {
     padding-bottom: var(--tour-room, 0px);
   }
 }
@@ -3016,6 +3016,14 @@ html.is-touring .tl-tick {
   bottom: 8%;
   max-width: 240px;
   font-size: var(--fs-sm);
+}
+/* Saying goodbye: it fades as its particles lift off (OrbToClock.jsx), on phones too. */
+.is-leaving.is-touring {
+  opacity: var(--kairo-form, 1);
+}
+.is-leaving :is(.mascot-key, .mascot-bubble),
+.mascot.is-visible.is-leaving .mascot-hit {
+  pointer-events: none;
 }
 /* Beside the tour bar (half of 640px), between it and Kairo (at most 120px wide). */
 .is-beside .mascot-bubble {

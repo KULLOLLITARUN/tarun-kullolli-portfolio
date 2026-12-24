@@ -35,6 +35,13 @@ export function useSpeech({ visible, reduce, kairo }) {
   }, [])
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // A question was sent (Chat.jsx): whatever Kairo was saying is over.
+  useEffect(() => {
+    const hush = () => say(null)
+    window.addEventListener('kairo-asked', hush)
+    return () => window.removeEventListener('kairo-asked', hush)
+  }, [say])
+
   useEffect(() => {
     if (!visible || !helloWanted(window.location.search, seenHello(), isNarrow())) return
     // After Kairo has arrived and waved.

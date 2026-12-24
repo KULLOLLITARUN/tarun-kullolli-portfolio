@@ -410,6 +410,55 @@ try {
     await ctx.close()
   }
 
+  // A phone: the answer's links and next questions are in view, and the rocket stands on nothing.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await page.route('**/api/chat', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ json: { logging: true } })
+        : route.fulfill({ status: 429, json: { error: 'busy', retryAfter: 120 } }),
+    )
+    await page.goto(URL, { waitUntil: 'load' })
+    await page.waitForSelector('.chat.is-visible', { timeout: 30000 })
+    const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#chat-input')).fontSize))
+    check(size >= 16, `phone chat: the box does not make iPhones zoom in (${size}px)`)
+    await page.fill('#chat-input', 'Tell me about Archiva')
+    await page.press('#chat-input', 'Enter')
+    check((await page.locator('.mascot-bubble').count()) === 0, 'phone chat: his bubble goes when a question is sent')
+    await page.waitForSelector('.msg-next', { timeout: 20000 })
+    await page.waitForTimeout(400)
+    const below = await page.evaluate(() => {
+      const end = document.querySelector('.chat-log').getBoundingClientRect().bottom
+      return ['.msg-from', '.msg-actions', '.msg-next'].map((s) =>
+        Math.round(document.querySelector(s).getBoundingClientRect().bottom - end),
+      )
+    })
+    check(Math.max(...below) <= 2, `phone chat: source, links and next questions are in view (${below})`)
+    check(!(await page.locator('.chat-note').isVisible()), 'phone chat: the note makes room after the first question')
+    // Down through Contact on a small phone: wherever the rocket shows, it covers no link or button.
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.evaluate(() => document.querySelector('#contact').scrollIntoView({ behavior: 'instant' }))
+    const covered = []
+    for (let i = 0; i < 6; i++) {
+      await page.waitForTimeout(450)
+      const hit = await page.evaluate(() => {
+        const b = document.querySelector('.rocket-top.is-on')?.getBoundingClientRect()
+        const over = (r) => b && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top
+        return [...document.querySelectorAll('#contact a, #contact button')]
+          .filter((e) => over(e.getBoundingClientRect()))
+          .map((e) => e.textContent)
+      })
+      covered.push(...hit)
+      await page.evaluate(() => window.scrollBy({ top: 80, behavior: 'instant' }))
+    }
+    check(covered.length === 0, `phone: the rocket covers no contact link ${covered}`)
+    await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+    await page.waitForSelector('.rocket-top.is-on', { timeout: 5000 })
+    check(true, 'phone: the rocket is there at the very bottom')
+    await ctx.close()
+  }
+
   // Chat fallback: Groq is mocked as out of quota (never the real API), so Kairo answers from the offline script.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })

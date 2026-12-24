@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { profile } from '../data.js'
 import { scrollToId } from '../hooks.js'
 import { isRealLink } from '../links.js'
+import { isNarrow } from '../theme.js'
 
 const SPARKS = ['#ffd27a', '#ffb340', '#ff7a10', '#fffdf8', '#7dd3fc']
 const FLIGHT_MS = 760
@@ -161,7 +162,8 @@ function assemble(btn, onDone) {
   }
 }
 
-// A small rocket that appears only while the Contact section is on screen and flies you back up.
+// A small rocket that appears only while the Contact section is on screen and flies you back up. On
+// phones it waits for the footer: higher up it would stand on the contact links.
 function RocketTop() {
   const [show, setShow] = useState(false)
   const [forming, setForming] = useState(false)
@@ -177,7 +179,7 @@ function RocketTop() {
     }
   }, [show])
   useEffect(() => {
-    const el = document.getElementById('contact')
+    const el = isNarrow() ? document.querySelector('.footer') : document.getElementById('contact')
     if (!el || !('IntersectionObserver' in window)) return undefined
     const io = new IntersectionObserver(
       ([e]) => {

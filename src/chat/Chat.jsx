@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import KairoOrb from '../components/KairoOrb.jsx'
-import { useReducedMotion, useWide } from '../hooks.js'
+import { useNarrow, useReducedMotion, useWide } from '../hooks.js'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
 import { asAction, asksToAct, check, describe, detect, DO_TAG, dropAnnouncement, readTag } from './commands.js'
@@ -86,38 +86,42 @@ function Message({ m, next, onAsk }) {
         {text.split('\n').map((line, i) => (
           <p key={i}>{line}</p>
         ))}
-        {m.source && m.shown === undefined && (
-          <p className="msg-from">
-            From{' '}
-            <button type="button" onClick={() => run(m.source.command)}>
-              {m.source.label}
-            </button>
-          </p>
-        )}
-        {m.actions && m.shown === undefined && (
-          <p className="msg-actions">
-            {m.actions.map((a) =>
-              a.command ? (
-                <button key={a.label} type="button" onClick={() => run(a.command)}>
-                  {a.label}
+        {(m.source || m.actions) && m.shown === undefined && (
+          <div className="msg-links">
+            {m.source && (
+              <p className="msg-from">
+                From{' '}
+                <button type="button" onClick={() => run(m.source.command)}>
+                  {m.source.label}
                 </button>
-              ) : a.event ? (
-                <button key={a.label} type="button" onClick={() => window.dispatchEvent(new Event(a.event))}>
-                  {a.label}
-                </button>
-              ) : (
-                <a
-                  key={a.label}
-                  href={a.href}
-                  {...(a.download ? { download: 'Tarun-Kullolli-Resume.pdf' } : {})}
-                  {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                >
-                  {a.label}
-                  {a.external && <span aria-hidden="true"> ↗</span>}
-                </a>
-              ),
+              </p>
             )}
-          </p>
+            {m.actions && (
+              <p className="msg-actions">
+                {m.actions.map((a) =>
+                  a.command ? (
+                    <button key={a.label} type="button" onClick={() => run(a.command)}>
+                      {a.label}
+                    </button>
+                  ) : a.event ? (
+                    <button key={a.label} type="button" onClick={() => window.dispatchEvent(new Event(a.event))}>
+                      {a.label}
+                    </button>
+                  ) : (
+                    <a
+                      key={a.label}
+                      href={a.href}
+                      {...(a.download ? { download: 'Tarun-Kullolli-Resume.pdf' } : {})}
+                      {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >
+                      {a.label}
+                      {a.external && <span aria-hidden="true"> ↗</span>}
+                    </a>
+                  ),
+                )}
+              </p>
+            )}
+          </div>
         )}
         {m.note && m.shown === undefined && <p className="msg-note">{m.note}</p>}
         {next?.length > 0 && (
@@ -154,6 +158,7 @@ export default function Chat({ visible }) {
   const timers = useRef([])
   const reduce = useReducedMotion()
   const wide = useWide()
+  const phone = useNarrow()
 
   // Each time the chat opens, the orbs wake up from a dim point.
   useEffect(() => {
@@ -167,6 +172,20 @@ export default function Chat({ visible }) {
       .then((info) => setLogging(info?.logging === true))
       .catch(() => {})
   }, [])
+
+  // On phones the log fades at the bottom while there is more of it below (styles.css).
+  useEffect(() => {
+    const el = log.current
+    const mark = () => el.toggleAttribute('data-more', el.scrollHeight - el.clientHeight - el.scrollTop > 8)
+    const ro = new ResizeObserver(mark)
+    ro.observe(el)
+    for (const m of el.children) ro.observe(m)
+    el.addEventListener('scroll', mark, { passive: true })
+    return () => {
+      ro.disconnect()
+      el.removeEventListener('scroll', mark)
+    }
+  }, [messages.length])
 
   const followed = useRef(0) // where that left the box
   useEffect(() => {
@@ -256,6 +275,7 @@ export default function Chat({ visible }) {
     setMessages((ms) => [...ms, { id: nextId++, from: 'user', text: q }])
     faceState.thinking = true
     orbController.contract() // the orbs squeeze, then release into thinking
+    window.dispatchEvent(new Event('kairo-asked')) // his bubble goes (useSpeech.js)
     setWait(0)
     setAnnounce(THINKING)
     // A slow live model: say so, in the label and to screen readers.
@@ -385,7 +405,11 @@ export default function Chat({ visible }) {
   }, [])
 
   return (
-    <section className={`chat${visible ? ' is-visible' : ''}`} aria-label="Resume assistant" inert={!visible}>
+    <section
+      className={`chat${visible ? ' is-visible' : ''}${messages.length > 1 ? ' has-asked' : ''}`}
+      aria-label="Resume assistant"
+      inert={!visible}
+    >
       <div className="chat-light" aria-hidden="true" />
       <header className="chat-head">
         <strong>
@@ -479,7 +503,7 @@ export default function Chat({ visible }) {
             setActive(0)
             orbController.type() // the heart brightens, a soft ring goes out
           }}
-          placeholder="Ask, or press / for ideas"
+          placeholder={phone ? 'Ask, or press /' : 'Ask, or press / for ideas'}
           maxLength={200}
           name="question"
           autoComplete="off"

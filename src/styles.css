@@ -1077,6 +1077,9 @@ html.has-cursor textarea {
   text-decoration: underline;
 }
 /* Where an answer comes from, and two questions to go on with. */
+.msg-links {
+  display: contents;
+}
 .msg-from {
   font-size: var(--fs-xs);
   color: var(--text-2);
@@ -1409,6 +1412,53 @@ html.has-cursor textarea {
   }
   .hero-name {
     font-size: 10vw;
+  }
+}
+
+/* Phones: the log is small, so an answer's links share a line, its questions are one swipeable row, and
+   the note about saved questions goes once the first one has been asked. */
+@media (max-width: 640px) {
+  .chat-form input {
+    font-size: 1rem; /* under 16px, Safari on iPhones zooms in on the box */
+  }
+  .chat-chips button,
+  .msg-next button {
+    min-height: 44px;
+  }
+  .has-asked .chat-note {
+    display: none;
+  }
+  .has-asked .chat-log[data-more] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  }
+  .msg-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--fs-xs);
+  }
+  .msg-links > * {
+    margin: 0;
+  }
+  .msg-bot:has(.msg-next) {
+    max-width: 100%;
+  }
+  .msg-text {
+    min-width: 0;
+  }
+  .msg-next {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(-1 * var(--s-4));
+    padding-right: var(--s-4);
+  }
+  .msg-next li {
+    flex: none;
+  }
+  .msg-note {
+    order: 1; /* below the questions */
   }
 }
 
@@ -2492,6 +2542,16 @@ html.has-cursor textarea {
 .contact-links a:hover {
   color: var(--text);
   text-decoration: underline;
+}
+
+/* Phones: less empty sky between the sections. */
+@media (max-width: 640px) {
+  .section {
+    padding-block: 44px;
+  }
+  .contact {
+    min-height: 56vh;
+  }
 }
 
 .footer {

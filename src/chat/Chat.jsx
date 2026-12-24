@@ -3,9 +3,11 @@ import KairoOrb from '../components/KairoOrb.jsx'
 import { useReducedMotion, useWide } from '../hooks.js'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
-import { asAction, asksToAct, check, describe, detect, DO_TAG, readTag } from './commands.js'
+import { asAction, asksToAct, check, describe, detect, DO_TAG, dropAnnouncement, readTag } from './commands.js'
+import ChatMenu from './ChatMenu.jsx'
 import { faceState, noteAnswer } from './faceState.js'
 import { createLiveGate } from './liveGate.js'
+import { menuItems } from './menu.js'
 
 // The live model starts off-topic replies with this tag (see prompt.js); it is never shown.
 const OFF_TOPIC = /^\s*\[off-topic\]\s*/i
@@ -56,6 +58,22 @@ async function askLive(history, onText) {
   return text
 }
 
+// Follow the conversation down, but stop with the first line of an answer at the top of the box, so a
+// long one is read from its beginning. One that is only a little too tall is shown to its end, with its links.
+const A_LITTLE = 40 // px
+function follow(el) {
+  if (el.children.length < 2) return
+  const end = el.lastElementChild
+  const pad = parseFloat(getComputedStyle(el).paddingTop)
+  const done = end.querySelector('.msg-actions') // while it is typed out, its height is not known yet
+  const over = end.offsetHeight + 2 * pad - el.clientHeight
+  const top =
+    end.matches('.msg-bot:not(.typing)') && !(done && over > 0 && over <= A_LITTLE)
+      ? el.scrollTop + end.getBoundingClientRect().top - el.getBoundingClientRect().top - pad
+      : el.scrollHeight
+  if (top > el.scrollTop) el.scrollTop = top
+}
+
 function Message({ m }) {
   const text = m.shown ?? m.text
   return (
@@ -99,6 +117,8 @@ export default function Chat({ visible }) {
   const [messages, setMessages] = useState([{ id: 0, from: 'bot', text: GREETING }])
   const [chips, setChips] = useState(STARTER_CHIPS)
   const [input, setInput] = useState('')
+  const [opened, setOpened] = useState(false) // the "/" menu, by its button
+  const [active, setActive] = useState(0) // its highlighted row
   const [busy, setBusy] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [wait, setWait] = useState(0) // 0 = quick, 1 = the answer is taking a while
@@ -106,6 +126,8 @@ export default function Chat({ visible }) {
   const [logging, setLogging] = useState(false) // questions are logged (server/questionLog.js)
   const noted = useRef(false) // the offline note is shown once per visit
   const log = useRef(null)
+  const form = useRef(null)
+  const field = useRef(null)
   const timers = useRef([])
   const reduce = useReducedMotion()
   const wide = useWide()
@@ -123,18 +145,24 @@ export default function Chat({ visible }) {
       .catch(() => {})
   }, [])
 
-  // Follow the conversation down, but stop with the first line of an answer at the top of the box, so a
-  // long one is read from its beginning.
+  const followed = useRef(0) // where that left the box
+  useEffect(() => {
+    follow(log.current)
+    followed.current = log.current.scrollTop
+  }, [messages])
+  // A box that gets shorter (a smaller window, zooming in) would cut the answer off at the bottom, so
+  // follow again, unless the visitor has scrolled up to read.
   useEffect(() => {
     const el = log.current
-    if (messages.length < 2) return
-    const answer = messages.at(-1).from === 'bot' ? el.lastElementChild : null
-    const pad = parseFloat(getComputedStyle(el).paddingTop)
-    const top = answer
-      ? el.scrollTop + answer.getBoundingClientRect().top - el.getBoundingClientRect().top - pad
-      : el.scrollHeight
-    if (top > el.scrollTop) el.scrollTop = top
-  }, [messages])
+    const ro = new ResizeObserver(() => {
+      const atEnd = el.scrollTop >= el.scrollHeight - el.clientHeight - 1
+      if (!atEnd && Math.abs(el.scrollTop - followed.current) > 1) return
+      follow(el)
+      followed.current = el.scrollTop
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   useEffect(
     () => () => {
@@ -147,9 +175,58 @@ export default function Chat({ visible }) {
 
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
 
+  // The "/" menu: open by its button, or while the box starts with a slash.
+  const menuOpen = !busy && (opened || input.startsWith('/'))
+  const items = menuOpen ? menuItems(chips.length ? chips : STARTER_CHIPS, input) : []
+  function closeMenu() {
+    setOpened(false)
+    setActive(0)
+    setInput((v) => (v.startsWith('/') ? '' : v))
+  }
+  function toggleMenu() {
+    if (menuOpen) return closeMenu()
+    setOpened(true)
+    setActive(0)
+    // The arrow keys work from the box. On a touch screen that would bring up the keyboard, over the menu.
+    if (!window.matchMedia('(pointer: coarse)').matches) field.current.focus()
+  }
+  function pick(item) {
+    if (!item) return
+    if (!item.slash) return ask(item.label)
+    closeMenu()
+    if (item.command) return run(item.command)
+    const a = document.createElement('a')
+    a.href = item.download
+    a.download = 'Tarun-Kullolli-Resume.pdf'
+    a.click()
+  }
+  function onMenuKey(e) {
+    if (!menuOpen) return
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+    if (e.key === 'Escape') {
+      e.stopPropagation() // it closes the menu only, not the tour or a case study
+      closeMenu()
+    } else if (e.key === 'Enter') pick(items[active])
+    else if (move && items.length) setActive((active + move + items.length) % items.length)
+    else return
+    e.preventDefault()
+  }
+  // A click, or the keyboard, anywhere else closes it.
+  const leaveMenu = useEffectEvent((e) => !form.current.contains(e.target) && closeMenu())
+  useEffect(() => {
+    if (!menuOpen) return
+    document.addEventListener('pointerdown', leaveMenu)
+    document.addEventListener('focusin', leaveMenu)
+    return () => {
+      document.removeEventListener('pointerdown', leaveMenu)
+      document.removeEventListener('focusin', leaveMenu)
+    }
+  }, [menuOpen])
+
   async function ask(raw) {
     const q = raw.trim().slice(0, 200)
     if (!q || busy) return
+    closeMenu()
     setInput('')
     setBusy(true)
     setChips([])
@@ -188,10 +265,13 @@ export default function Chat({ visible }) {
     // The text to type out right now. The command and off-topic tags and markdown bold are never shown.
     const target = () => {
       if (!live) return offlineText
-      const t = streamed.replace(DO_TAG, '').replace(OFF_TOPIC, '').replace(/\*\*/g, '')
+      const said = streamed.replace(DO_TAG, '').replace(OFF_TOPIC, '').replace(/\*\*/g, '')
+      const t = asked ? said : dropAnnouncement(said)
       if (!ended) return t.trimStart().replace(/\*$/, '')
-      const c = tagged()
-      return t.trim() || (c ? describe(c) : OFF_TOPIC_REPLY)
+      if (t.trim()) return t.trim()
+      if (OFF_TOPIC.test(streamed)) return OFF_TOPIC_REPLY
+      const c = asked && tagged()
+      return c ? describe(c) : offlineText // a question, and no answer in the reply: use the site's own
     }
 
     // Type the answer out while the face "speaks", keeping pace with the stream;
@@ -256,9 +336,9 @@ export default function Chat({ visible }) {
       orbController.bump(Math.min(1, 0.35 + (text.length - streamed.length) / 60)) // a chunk arrived
       streamed = text
       // Wait for enough text to know whether it starts with a tag ([off-topic] or [do:…]), and for
-      // a tag to end, so no part of one is ever typed out.
+      // a tag to end, so no part of one is ever typed out; then for something to say.
       const s = text.trimStart()
-      if (s.startsWith('[') ? s.includes(']') : s.length >= 12) startTyping()
+      if ((s.startsWith('[') ? s.includes(']') : s.length >= 12) && target()) startTyping()
     })
     live = result !== null
     if (live) streamed = result
@@ -311,7 +391,8 @@ export default function Chat({ visible }) {
         {announce}
       </p>
 
-      {chips.length > 0 && (
+      {/* Before the first question only: after it they are in the "/" menu, and the answers get the room. */}
+      {messages.length === 1 && chips.length > 0 && (
         <ul className="chat-chips" aria-label="Suggested questions">
           {chips.map((c) => (
             <li key={c}>
@@ -324,24 +405,49 @@ export default function Chat({ visible }) {
       )}
 
       <form
+        ref={form}
         className="chat-form"
         onSubmit={(e) => {
           e.preventDefault()
-          ask(input)
+          if (menuOpen) pick(items[active])
+          else ask(input)
         }}
       >
+        {menuOpen && <ChatMenu items={items} active={active} onActive={setActive} onPick={pick} />}
+        <button
+          type="button"
+          className="chat-slash"
+          data-cursor="ideas"
+          aria-label="Suggestions and shortcuts"
+          aria-expanded={menuOpen}
+          aria-controls={menuOpen ? 'chat-menu' : undefined}
+          disabled={busy}
+          onClick={toggleMenu}
+          onKeyDown={(e) => e.key === 'Escape' && onMenuKey(e)}
+        >
+          /
+        </button>
         <label htmlFor="chat-input" className="sr-only">
           Ask about Tarun’s resume
         </label>
         <input
+          ref={field}
           id="chat-input"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={menuOpen}
+          aria-controls={menuOpen ? 'chat-menu' : undefined}
+          aria-activedescendant={items[active] ? `chat-menu-${active}` : undefined}
+          onKeyDown={onMenuKey}
           data-kairo="chat"
           value={input}
           onChange={(e) => {
             setInput(e.target.value)
+            setOpened(false) // typing a question; a slash keeps it open
+            setActive(0)
             orbController.type() // the heart brightens, a soft ring goes out
           }}
-          placeholder="Ask about Tarun’s experience…"
+          placeholder="Ask, or press / for ideas"
           maxLength={200}
           name="question"
           autoComplete="off"

@@ -14,6 +14,7 @@ describe('offline engine', () => {
     for (const e of experiments) {
       const a = answer(`Tell me about ${e.title}`)
       expect(a.text).toContain(e.title)
+      expect(a.text).toContain(e.problem)
       expect(a.text).toContain(e.stack[0])
     }
   })

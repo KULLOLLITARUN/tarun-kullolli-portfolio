@@ -26,6 +26,13 @@ export function readTag(text) {
   return { command: { do: m[1].toLowerCase(), arg: m[2]?.toLowerCase() }, text: text.slice(m[0].length) }
 }
 
+// The live model sometimes answers a question ("Tell me about Archiva") as if it were a request: "Opening
+// Archiva case study." Nothing opens then, so that sentence goes; '' while it is still arriving, or when
+// it was the whole reply.
+const SAYS_IT_ACTS =
+  /^\s*(opening|taking you|starting the tour|switching to|copying|playing how)\b[^.!?\n]*([.!?]+\s*|\n\s*|$)/i
+export const dropAnnouncement = (text) => text.replace(SAYS_IT_ACTS, '')
+
 // A command from the list, or null. A walk-through request for a project without one opens it.
 export function check(command) {
   if (!command) return null

@@ -237,6 +237,61 @@ try {
     await Promise.all([mouse(), phone(), keyboard()])
   }
 
+  // "Ask Kairo about this" on a case study, when the live model only says that it is opening it: Kairo
+  // answers the question, and the links under the answer stay in view when the window gets shorter.
+  {
+    const { ctx, page, errors } = await open(browser, { width: 1440, height: 800 })
+    await page.route('**/api/chat', (r) =>
+      r.request().method() === 'POST'
+        ? r.fulfill({ contentType: 'text/plain', body: '[do:open archiva] Opening Archiva case study.' })
+        : r.fulfill({ json: { logging: false } }),
+    )
+    await page.waitForSelector('.chat.is-visible', { timeout: 30000 })
+    await page.evaluate(() => document.querySelector('.holo-open').click())
+    await page.click('.pd button:has-text("Ask Kairo about this")')
+    await page.waitForSelector('.msg-bot:last-child .msg-actions', { timeout: 20000 })
+    const said = await page.locator('.msg-bot:last-child .msg-text p').first().textContent()
+    check(!said.startsWith('Opening') && said.length > 40, `ask about this: Kairo answers the question ("${said}")`)
+    const cut = () =>
+      page.evaluate(() => {
+        const bottom = (s) => document.querySelector(s).getBoundingClientRect().bottom
+        return Math.round(bottom('.msg-bot:last-child .msg-actions') - bottom('.chat-log'))
+      })
+    const before = await cut()
+    await page.setViewportSize({ width: 1440, height: 720 })
+    await page.waitForTimeout(400)
+    const after = await cut()
+    check(before <= 0 && after <= 0, `ask about this: the links are not cut off (${before}, ${after}px)`)
+    // The "/" menu took the place of the suggestion buttons.
+    check((await page.locator('.chat-chips').count()) === 0, 'chat menu: no suggestion buttons after the first answer')
+    const rows = () => page.locator('.chat-menu li').allTextContents()
+    await page.click('.chat-slash')
+    check((await rows()).length === 6, 'chat menu: the / button opens three questions and three actions')
+    await page.keyboard.press('Escape')
+    check((await page.locator('.chat-menu').count()) === 0, 'chat menu: Escape closes it')
+    await page.keyboard.type('/res')
+    const left = await rows()
+    check(left.length === 1 && left[0].startsWith('Download resume'), 'chat menu: /res leaves only the resume')
+    const download = page.waitForEvent('download')
+    await page.keyboard.press('Enter')
+    check((await download).suggestedFilename().endsWith('.pdf'), 'chat menu: Enter downloads the resume')
+    check((await page.inputValue('#chat-input')) === '', 'chat menu: the box is empty again')
+    await page.keyboard.type('/')
+    const menuAxe = await new AxeBuilder({ page }).include('.chat').analyze()
+    const bad = menuAxe.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)
+    check(bad.length === 0, `chat menu: accessible while open ${bad}`)
+    await page.mouse.click(300, 500)
+    check((await page.locator('.chat-menu').count()) === 0, 'chat menu: a click elsewhere closes it')
+    await page.click('.chat-slash')
+    await page.keyboard.press('ArrowDown')
+    const second = await page.locator('.chat-menu [aria-selected="true"]').textContent()
+    await page.keyboard.press('Enter')
+    await page.waitForFunction((q) => [...document.querySelectorAll('.msg-user')].at(-1)?.textContent === q, second)
+    check(true, `chat menu: arrow keys and Enter ask a question ("${second}")`)
+    check(errors.length === 0, `ask about this: no console errors ${errors[0] ?? ''}`)
+    await ctx.close()
+  }
+
   // Project walk-throughs.
   for (const slug of ['archiva', 'pbip-sentinel', 'markpull']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })

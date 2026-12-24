@@ -440,7 +440,13 @@ export function answer(question) {
   if (pIndex >= 0 && !hits(q, ['projects'])) {
     const e = experiments[pIndex]
     return {
-      text: `${e.tourLine} It's built with ${list(e.stack.slice(0, 3))}.`,
+      text: [
+        e.tourLine,
+        e.problem && `The problem it solves: ${e.problem}`,
+        `It's built with ${list(e.stack.slice(0, 3))}.`,
+      ]
+        .filter(Boolean)
+        .join('\n'),
       actions: [
         caseStudy(e),
         ...projectLinks(e).map(([kind, href]) => ({

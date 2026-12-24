@@ -1,6 +1,6 @@
 // Kairo's page actions: only listed commands run, and only when the visitor asks for an action.
 import { describe as group, expect, it } from 'vitest'
-import { asAction, asksToAct, check, describe, detect, readTag } from '../src/chat/commands.js'
+import { asAction, asksToAct, check, describe, detect, dropAnnouncement, readTag } from '../src/chat/commands.js'
 import { experiments } from '../src/data.js'
 import { projectSlug } from '../src/projectSlug.js'
 
@@ -39,6 +39,27 @@ group('the live model’s tag', () => {
       arg: projectSlug(withoutDemo),
     })
     expect(check({ do: 'walkthrough', arg: projectSlug(withDemo) }).do).toBe('walkthrough')
+  })
+})
+
+group('a question answered as if it were a request', () => {
+  it('loses the sentence that says something is opening', () => {
+    expect(dropAnnouncement('Opening Archiva case study.')).toBe('')
+    expect(dropAnnouncement('Opening the Archi')).toBe('') // still arriving
+    expect(dropAnnouncement('Opening Archiva. It answers questions about a PDF.')).toBe(
+      'It answers questions about a PDF.',
+    )
+    for (const c of [
+      { do: 'open', arg: slugs[0] },
+      { do: 'results', arg: slugs[0] },
+      { do: 'section', arg: 'work' },
+    ])
+      expect(dropAnnouncement(describe(c))).toBe('')
+  })
+
+  it('keeps a real answer', () => {
+    for (const t of ['Archiva answers questions about a PDF.', 'Starting in 2024, he worked on APIs.'])
+      expect(dropAnnouncement(t)).toBe(t)
   })
 })
 

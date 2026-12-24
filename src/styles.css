@@ -1172,8 +1172,82 @@ html.has-cursor textarea {
 }
 .chat-form {
   display: flex;
+  position: relative; /* the menu stands on it */
   gap: var(--s-2);
   padding: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+/* The "/" button and the menu it opens above the box (ChatMenu.jsx). */
+.chat-slash {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--wash);
+  color: var(--nav-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast);
+}
+.chat-slash:hover:not(:disabled),
+.chat-slash[aria-expanded='true'] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.chat-slash:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.chat-menu {
+  position: absolute;
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-sm);
+}
+.chat-menu li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.chat-menu li[aria-selected='true'] {
+  background: rgba(var(--accent-rgb), 0.14);
+}
+.chat-menu .chat-menu-none {
+  color: var(--text-3);
+  cursor: default;
+}
+.chat-menu-slash {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+/* A thin line between the questions and the actions. */
+.chat-menu .is-first-action {
+  margin-top: 9px;
+}
+.is-first-action::before {
+  content: '';
+  position: absolute;
+  inset: -5px 10px auto;
   border-top: 1px solid var(--line);
 }
 .chat-form input {
@@ -1308,8 +1382,12 @@ html.has-cursor textarea {
   .chat-chips button {
     padding: 8px var(--s-3);
   }
-  .chat-send {
+  .chat-send,
+  .chat-slash {
     width: 44px;
+  }
+  .chat-menu li {
+    min-height: 40px;
   }
 }
 

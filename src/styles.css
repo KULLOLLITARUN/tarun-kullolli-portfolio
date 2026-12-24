@@ -1020,7 +1020,7 @@ html.has-cursor textarea {
   vertical-align: top;
 }
 .reactor {
-  --reactor-start: 1700ms; /* the panel itself fades in after 1500ms (.chat) */
+  --reactor-start: 1900ms; /* the panel itself fades in after 1500ms (.chat) */
   position: absolute;
   left: 0;
   top: 50%;
@@ -1043,6 +1043,9 @@ html.has-cursor textarea {
 .reactor-shine {
   stop-color: rgb(var(--shell-hi-rgb));
 }
+.reactor-open {
+  opacity: 0;
+}
 .reactor-lit {
   opacity: 0;
   transition: opacity var(--t-fast);
@@ -1050,16 +1053,12 @@ html.has-cursor textarea {
 .is-answering .reactor-lit {
   opacity: 0.35;
 }
-.reactor-core,
-.reactor-ignite {
+.reactor-core {
   transform-origin: 50px 50px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chat.is-visible .reactor-coil {
-    animation: reactor-on 180ms ease-out calc(var(--reactor-start) + var(--i) * 60ms) backwards;
-  }
-  .chat.is-visible .reactor-ignite {
-    animation: reactor-ignite 400ms var(--ease) calc(var(--reactor-start) + 620ms) backwards;
+  .chat.is-visible .reactor-open {
+    animation: reactor-run 1.2s linear calc(var(--reactor-start) + var(--i) * 90ms);
   }
   .is-thinking .reactor-lit {
     animation: reactor-run 1.2s linear calc(var(--i) * 120ms) infinite;
@@ -1074,15 +1073,10 @@ html.has-cursor textarea {
     animation: chat-status 220ms var(--ease);
   }
 }
-@keyframes reactor-on {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes reactor-ignite {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
+/* Phones and tablets have the chat on screen from the start, so there is no fade to wait for. */
+@media (max-width: 899px) {
+  .reactor {
+    --reactor-start: 500ms;
   }
 }
 @keyframes reactor-run {

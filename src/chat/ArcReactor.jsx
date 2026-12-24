@@ -1,5 +1,5 @@
-// The chat header's icon: a small arc reactor that shows what Kairo is doing. The coils light up one
-// by one when the chat opens; after that `state` ('idle' | 'listening' | 'thinking' | 'answering' |
+// The chat header's icon: a small arc reactor that shows what Kairo is doing. It is
+// complete from the first frame, and one light runs round the coils when the chat opens; after that `state` ('idle' | 'listening' | 'thinking' | 'answering' |
 // 'offline') picks the motion in styles.css. Decorative: the words beside it say the same.
 const COILS = Array.from({ length: 10 }, (_, i) => i)
 
@@ -28,9 +28,11 @@ export default function ArcReactor({ state }) {
       <circle cx="50" cy="50" r="48.8" fill="none" stroke="#8fa3b3" />
       {COILS.map((i) => (
         <g key={i} transform={`rotate(${i * 36} 50 50)`}>
-          <g className="reactor-coil" style={{ '--i': i }}>
+          <g style={{ '--i': i }}>
             <rect x="41" y="3.5" width="18" height="18" rx="1.5" fill="#10151b" />
             <rect x="43" y="6" width="14" height="13" fill="url(#reactor-metal)" />
+            {/* Its own element, so the end of a "thinking" run never replays the opening one. */}
+            <rect className="reactor-open" x="43" y="6" width="14" height="13" fill="#8fe9ff" />
             <rect className="reactor-lit" x="43" y="6" width="14" height="13" fill="#8fe9ff" />
           </g>
         </g>
@@ -38,10 +40,7 @@ export default function ArcReactor({ state }) {
       <circle cx="50" cy="50" r="27" fill="#0c141c" />
       <circle cx="50" cy="50" r="25.5" fill="none" stroke="#4cc9ff" strokeWidth="3" strokeDasharray="5.3 2.71" />
       <circle cx="50" cy="50" r="20" fill="none" stroke="#a9d8ee" strokeWidth="3" />
-      {/* Two elements: the outer one powers up once, the inner one beats, so a beat ending never replays it. */}
-      <g className="reactor-ignite">
-        <circle className="reactor-core" cx="50" cy="50" r="14" fill="url(#reactor-core)" />
-      </g>
+      <circle className="reactor-core" cx="50" cy="50" r="14" fill="url(#reactor-core)" />
     </svg>
   )
 }

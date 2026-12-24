@@ -39,6 +39,21 @@ export const SHELL_FADE = {
   alpha: 0.22, // how bright they stay
 }
 
+// The shell reads as one clear ball: most streaks lie on a thin layer and run the same way round it,
+// and streaks and arcs are bright at the outline and quiet across the face.
+export const SHELL = {
+  axis: [0.35, 0.9, 0.25], // the streaks run round this tilted axis, like lines of latitude
+  aligned: 0.85, // the share of streaks that do; the rest point anywhere
+  onLayer: 0.88, // the share of streaks on the thin layer; the rest are loose
+  layer: [0.985, 1.01], // where the layer lies (fraction of the radius)
+  loose: [0.95, 1.05],
+  streakFace: 0.3, // brightness in the middle of the face
+  streakRim: 1.1, // added at the outline
+  arcFace: 0.22,
+  arcRim: 0.78,
+  falloff: 1.5, // how quickly it dims away from the outline
+}
+
 // Extra "act" on top of the state's own: typing, the flash and the real-text speaking pulse make
 // the sheet edges, scratches and bolts livelier.
 export const ENERGY = { typing: 0.35, flash: 0.5, speech: 0.3, max: 1.3 }

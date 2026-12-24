@@ -9,6 +9,7 @@ import {
   FLASH,
   HEART,
   MASS,
+  SHELL,
   SHELL_FADE,
   SMALL_MAX,
   THINK,
@@ -202,12 +203,12 @@ export default function KairoOrb({
         sy: Math.sin(sa) * sd,
         d: Math.random(), // its start delay, 0 to 1 of the spread
         p,
-        t: tangentAt(p),
-        len: rnd(0.012, 0.075),
+        t: Math.random() < SHELL.aligned ? norm(cross(SHELL.axis, p)) : tangentAt(p),
+        len: rnd(0.03, 0.1),
         h: rnd(-7, 7),
         l: rnd(55, 76),
         a: rnd(0.25, 1),
-        rad: rnd(0.95, 1.05),
+        rad: rnd(...(Math.random() < SHELL.onLayer ? SHELL.layer : SHELL.loose)),
         k: Math.random(), // when it peels off as the page scrolls (0 to 1 of the spread)
         ph: rnd(0, TAU),
       }
@@ -272,8 +273,8 @@ export default function KairoOrb({
     }
     for (const s of shell) s.cb = (s.h < -2.33 ? 0 : s.h < 2.33 ? 1 : 2) * 2 + (s.l < 65.5 ? 0 : 1)
 
-    // arcs stay out near the shell (from 0.8 of the radius) so they do not tangle the glass inside
-    const arcs = Array.from({ length: Math.max(10, Math.round(80 * density)) }, () => {
+    // arcs stay out at the shell (from 0.95 of the radius) so they do not tangle the glass inside
+    const arcs = Array.from({ length: Math.max(10, Math.round(56 * density)) }, () => {
       const n = randUnit()
       const a = tangentAt(n)
       const b = cross(n, a)
@@ -287,7 +288,7 @@ export default function KairoOrb({
       return {
         a,
         b,
-        r: rnd(0.8, 1.03),
+        r: rnd(0.95, 1),
         segs,
         spin: rnd(-0.25, 0.25),
         w: rnd(0.6, 1.7),
@@ -628,11 +629,13 @@ export default function KairoOrb({
           const d = Math.hypot(a[0] - c0, a[1] - c0) / (R * sc)
           for (const w of C.waves) boost += w.a * Math.exp(-(((d - w.r) / w.w) ** 2))
         }
+        const edge = Math.max(0, 1 - Math.abs(z0)) // 1 at the outline, 0 in the middle of the face
+        const rim = SHELL.streakFace + SHELL.streakRim * edge ** SHELL.falloff
         // The colour is solid and the alpha goes in globalAlpha: the same result as an hsla() string,
         // without building a string for every streak every frame.
-        const al = Math.min(1, s.a * dA(z0) * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
+        const al = Math.min(1, s.a * rim * (0.55 + 0.45 * sh) * fade * (1 + 2 * boost))
         if (al < 0.004) continue
-        const lw = (0.7 + dA(z0) * 0.9) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
+        const lw = (0.85 + 0.75 * edge) * k * (1 + 0.6 * boost) * (1 + DRIFT.thick * aw)
         // Streaks of one colour, lift step, opacity step and width share a single path. While the page
         // scrolls, a falling piece's colour lifts toward white as it goes (LIFT_STEPS levels of it).
         const lv = Math.round(al * (AL_STEPS - 1))
@@ -706,7 +709,9 @@ export default function KairoOrb({
               arcPts[at + i * 2 + 1] = c0 + (vy * cp_ - zr * sp_) * R * f
               zs += z
             }
-            const lv = Math.round(Math.min(1, c.al * dA(zs / (n + 1)) * (0.8 + 0.2 * env)) * (ARC_STEPS - 1))
+            const edge = Math.max(0, 1 - Math.abs(zs / (n + 1)))
+            const rim = SHELL.arcFace + SHELL.arcRim * edge ** SHELL.falloff
+            const lv = Math.round(Math.min(1, c.al * rim * (0.8 + 0.2 * env)) * (ARC_STEPS - 1))
             if (lv < 1) {
               arcPts.length = at
               continue

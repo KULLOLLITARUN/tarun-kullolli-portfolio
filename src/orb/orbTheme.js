@@ -94,6 +94,15 @@ export const WAKE = {
   heartDim: 0.25, // how bright the heart is at the very start (0 to 1)
 }
 
+// As the page scrolls away the core shrinks to a small point of light while the shell comes apart, and
+// grows back with it on the way up, so the orb is rebuilt as one thing (hero only).
+export const CORE_SCROLL = {
+  over: 0.5, // it is a point from this far into the scroll effect (0 to 1)
+  point: 0.14, // the point's size, as a fraction of the full core
+  dim: 0.35, // the point's brightness
+  fade: [0.55, 0.92], // then the point itself fades out
+}
+
 // 1b. On wake-up the shell's streaks fly in from scattered spots and settle into the orb (hero only).
 export const ASSEMBLE = {
   duration: 2.8, // how long the whole assembly takes; the name's particles fly in for as long

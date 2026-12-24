@@ -6,6 +6,7 @@ import {
   ASSEMBLE,
   CONTRACT,
   EASE,
+  CORE_SCROLL,
   FLASH,
   HEART,
   MASS,
@@ -477,7 +478,6 @@ export default function KairoOrb({
       // wake-up sizes and fades, the typing heart and the send squeeze
       const wS = C.wakeShell
       const shellM = WAKE.shellFrom + (1 - WAKE.shellFrom) * wS
-      const innerM = WAKE.innerFrom + (1 - WAKE.innerFrom) * C.wakeInner
       if (scrollApart) {
         refreshLayout()
         const nowMs = performance.now()
@@ -510,8 +510,12 @@ export default function KairoOrb({
       // While scrolling, the fine layers (clouds, glitter, dust, scratches, the small glass sheets) are skipped.
       const lite = scrolling
       const outerFade = 1 - smoothstep(0.05, 0.6, sa) // arcs, rings and glow go first
-      const innerFade = 1 - smoothstep(0.1, 0.7, sa) // then the glass mass and the heart
-      const innerA = Math.min(1, C.wakeInner) * innerFade
+      // the glass mass and the heart shrink to a point as the shell comes apart, then the point fades
+      const grown = 1 - smoothstep(0, CORE_SCROLL.over, sa)
+      const innerM =
+        (WAKE.innerFrom + (1 - WAKE.innerFrom) * C.wakeInner) * (CORE_SCROLL.point + (1 - CORE_SCROLL.point) * grown)
+      const innerFade = 1 - smoothstep(CORE_SCROLL.fade[0], CORE_SCROLL.fade[1], sa)
+      const innerA = Math.min(1, C.wakeInner) * innerFade * (CORE_SCROLL.dim + (1 - CORE_SCROLL.dim) * grown)
       const heartA = (WAKE.heartDim + (1 - WAKE.heartDim) * innerA) * innerFade
       const heartK = 1 + TYPING.heartSwell * C.heart + FLASH.heartSwell * C.flashGlow
       sc =
@@ -841,7 +845,7 @@ export default function KairoOrb({
         const sheetN = lite ? Math.min(6, sheets.length) : sheets.length
         for (let si = 0; si < sheetN; si++) {
           const sh = sheets[si]
-          const gro = clamp01(C.wakeInner * (1 + MASS.stagger) - (si / sheetN) * MASS.stagger)
+          const gro = clamp01(C.wakeInner * grown * (1 + MASS.stagger) - (si / sheetN) * MASS.stagger)
           if (gro <= 0) continue
           const sm = innerM * (0.55 + 0.45 * gro)
           ctx.globalAlpha = innerA * gro
@@ -1141,7 +1145,7 @@ export default function KairoOrb({
       }
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'source-over'
-      if (!small) lightRef.current?.(C.light * innerFade, inner)
+      if (!small) lightRef.current?.(C.light * innerFade * grown, inner)
     }
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches

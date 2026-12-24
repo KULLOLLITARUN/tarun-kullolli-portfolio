@@ -11,6 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "questions": "node scripts/questions.mjs",
+    "check-kairo": "node scripts/checkKairo.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",

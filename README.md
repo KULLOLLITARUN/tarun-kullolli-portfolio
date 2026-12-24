@@ -54,18 +54,19 @@ npm run dev            # http://localhost:5173
 
 The dev server also serves `/api/chat`, mirroring the Vercel function, so the assistant works locally. Without a `GROQ_API_KEY` the chat still works with the offline engine.
 
-| Command              | What it does                                                                                       |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Start the dev server                                                                               |
-| `npm run build`      | Production build into `dist/`                                                                      |
-| `npm run preview`    | Serve the production build locally                                                                 |
-| `npm test`           | Run the test suite (Vitest)                                                                        |
-| `npm run test:watch` | Re-run tests on every change                                                                       |
-| `npm run lint`       | Lint with ESLint (includes the accessibility rules); any warning fails                             |
-| `npm run unused`     | Find unused files, exports and packages (Knip)                                                     |
-| `npm run format`     | Format the code with Prettier (`format:check` only checks)                                         |
-| `npm run smoke`      | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome) |
-| `npm run questions`  | Print the latest questions visitors asked Kairo (needs the Upstash variables)                      |
+| Command               | What it does                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Start the dev server                                                                                 |
+| `npm run build`       | Production build into `dist/`                                                                        |
+| `npm run preview`     | Serve the production build locally                                                                   |
+| `npm test`            | Run the test suite (Vitest)                                                                          |
+| `npm run test:watch`  | Re-run tests on every change                                                                         |
+| `npm run lint`        | Lint with ESLint (includes the accessibility rules); any warning fails                               |
+| `npm run unused`      | Find unused files, exports and packages (Knip)                                                       |
+| `npm run format`      | Format the code with Prettier (`format:check` only checks)                                           |
+| `npm run smoke`       | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome)   |
+| `npm run questions`   | Print the latest questions visitors asked Kairo (needs the Upstash variables)                        |
+| `npm run check-kairo` | Ask the live model 12 fixed questions and check each answer (uses the Groq allowance; a few minutes) |
 
 ## Environment variables
 
@@ -109,6 +110,7 @@ server/rateLimit.js    Per-visitor and daily limits (Upstash, in-memory fallback
 server/questionLog.js  Optional anonymous question log (Upstash Redis)
 server/seoPages.js     Case study pages, sitemap and robots.txt, written by the build
 scripts/questions.mjs  Reads the question log (npm run questions)
+scripts/checkKairo.mjs Checks the live answers (npm run check-kairo); the questions and rules are in kairoChecks.mjs
 tests/                 Vitest tests: offline engine, prompt, chat server, printed resume, data checks
 .github/workflows/     CI (lint, tests, build, smoke test, Lighthouse) and a secret scan; dependabot.yml sits beside it
 src/data.js            All site content

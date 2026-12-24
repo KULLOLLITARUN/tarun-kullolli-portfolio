@@ -13,5 +13,9 @@ export function menuItems(questions, typed = '') {
   const all = [...questions.slice(0, 3).map((label) => ({ label })), ...DO]
   const q = typed.startsWith('/') ? typed.slice(1).trim().toLowerCase() : ''
   if (!q) return all
-  return all.filter(({ label, slash }) => slash?.startsWith(`/${q}`) || ` ${label.toLowerCase()}`.includes(` ${q}`))
+  // A shortcut being typed comes before rows that only contain the letters.
+  const isShortcut = ({ slash }) => !!slash?.startsWith(`/${q}`)
+  return all
+    .filter((item) => isShortcut(item) || ` ${item.label.toLowerCase()}`.includes(` ${q}`))
+    .sort((a, b) => isShortcut(b) - isShortcut(a))
 }

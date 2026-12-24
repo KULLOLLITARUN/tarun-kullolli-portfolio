@@ -1076,6 +1076,44 @@ html.has-cursor textarea {
 .msg-actions button:hover {
   text-decoration: underline;
 }
+/* Where an answer comes from, and two questions to go on with. */
+.msg-from {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.msg-from button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font: inherit;
+  cursor: pointer;
+}
+.msg-from button:hover {
+  text-decoration: underline;
+}
+.msg-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.msg-next button {
+  padding: 6px var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--wash);
+  font-size: var(--fs-xs);
+  color: var(--nav-text);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast);
+}
+.msg-next button:hover {
+  border-color: var(--amber);
+  color: var(--text);
+}
 /* The one-time line saying this answer came from the offline script. */
 .msg-note {
   margin-top: var(--s-2);

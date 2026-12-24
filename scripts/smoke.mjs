@@ -423,11 +423,20 @@ try {
     await page.waitForSelector('.chat.is-visible', { timeout: 30000 })
     await page.fill('#chat-input', 'Tell me about Archiva')
     await page.press('#chat-input', 'Enter')
-    await page.waitForSelector('.msg-actions a:has-text("Open Archiva case study")', { timeout: 20000 })
+    await page.waitForSelector('.msg-from button:has-text("Archiva")', { timeout: 20000 })
     check(
-      (await page.getAttribute('.msg-actions a:has-text("Open Archiva case study")', 'href')) === '#project/archiva',
-      'chat: offline answer offers "Open Archiva case study"',
+      (await page.locator('.msg-actions a:has-text("View code")').count()) === 1,
+      'chat: the link to the code is there',
     )
+    check((await page.locator('.msg-next button').count()) === 2, 'chat: two questions to go on with')
+    await page.click('.msg-from button')
+    await page.waitForSelector('#project-detail', { timeout: 8000 })
+    check(
+      (await page.evaluate(() => location.pathname)) === '/work/archiva',
+      'chat: the source under an answer opens the case study',
+    )
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('#project-detail', { state: 'detached' })
     check((await page.locator('.msg-note').count()) === 1, 'chat: says once that the answer is offline')
     // A long answer is read from its first line, not its last.
     await page.fill('#chat-input', 'What are his skills?')

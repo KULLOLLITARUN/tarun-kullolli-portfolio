@@ -2,7 +2,6 @@
 // Used when the live model (/api/chat) is unavailable; it also supplies follow-up chips and links.
 import { acts, certifications, currentJob, education, experiments, profile, skills } from '../data.js'
 import { isRealLink, projectLinks } from '../links.js'
-import { projectSlug } from '../projectSlug.js'
 import { GUIDE } from './siteGuide.js'
 import { countWord, shortCompany } from '../text.js'
 
@@ -17,9 +16,7 @@ const NOW = `He's an AI engineer at ${shortCompany(currentJob.org)}, since ${sin
 const allSkills = skills.flatMap((g) => g.items)
 
 // An action is a link (href) or a button that fires a window event the page listens for (event).
-const GO = (arg, label) => ({ label, command: { do: 'section', arg } })
 const START_TOUR = { label: 'Start the tour', event: 'start-tour' }
-const caseStudy = (e) => ({ label: `Open ${e.title} case study`, href: `#project/${projectSlug(e)}` })
 
 const contactActions = [
   { label: 'Email Tarun', href: `mailto:${profile.email}` },
@@ -208,7 +205,6 @@ const INTENTS = [
       text: hits(q, ['now', 'current', 'currently'])
         ? NOW
         : `${NOW}\nBefore that he was a ${before.title} at ${before.org} (${before.period}).`,
-      actions: [GO('career', 'See his career')],
       followUps: ['What projects has he built?', 'What are his skills?', 'How can I contact him?'],
     }),
   },
@@ -228,7 +224,6 @@ const INTENTS = [
     ],
     answer: () => ({
       text: `He has built ${countWord(experiments.length)} projects on his own: ${list(experiments.map((e) => e.title))}. The code for all of them is on GitHub.`,
-      actions: [GO('work', 'See his work')],
       followUps: experiments.slice(0, 3).map((e) => `Tell me about ${e.title}`),
     }),
   },
@@ -273,7 +268,6 @@ const INTENTS = [
         text: ai.length
           ? `He works mostly with: ${ai.join(', ')}.`
           : `${first} works as an ${currentJob?.title || profile.role}${currentJob ? ` at ${currentJob.org}` : ''}. His AI projects: ${list(experiments.map((e) => `${e.title} (${e.subtitle})`))}.`,
-        actions: undefined,
         followUps: ['What are his skills?', 'Where does he work now?', 'How can I contact him?'],
       }
     },
@@ -440,21 +434,12 @@ export function answer(question) {
   if (pIndex >= 0 && !hits(q, ['projects'])) {
     const e = experiments[pIndex]
     return {
-      text: [
-        e.tourLine,
-        e.problem && `The problem it solves: ${e.problem}`,
-        `It's built with ${list(e.stack.slice(0, 3))}.`,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-      actions: [
-        caseStudy(e),
-        ...projectLinks(e).map(([kind, href]) => ({
-          label: kind === 'live' ? 'Live demo' : 'View code',
-          href,
-          external: true,
-        })),
-      ],
+      text: `${e.tourLine}\nIt's built with ${list(e.stack.slice(0, 3))}.`,
+      actions: projectLinks(e).map(([kind, href]) => ({
+        label: kind === 'live' ? 'Live demo' : 'View code',
+        href,
+        external: true,
+      })),
       followUps: experiments
         .filter((x) => x !== e)
         .slice(0, 2)

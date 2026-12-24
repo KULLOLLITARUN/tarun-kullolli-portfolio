@@ -8,6 +8,7 @@ import ChatMenu from './ChatMenu.jsx'
 import { faceState, noteAnswer } from './faceState.js'
 import { createLiveGate } from './liveGate.js'
 import { menuItems } from './menu.js'
+import { sourceOf } from './source.js'
 
 // The live model starts off-topic replies with this tag (see prompt.js); it is never shown.
 const OFF_TOPIC = /^\s*\[off-topic\]\s*/i
@@ -28,6 +29,7 @@ const run = (command) => window.dispatchEvent(new CustomEvent('kairo-do', { deta
 async function askLive(history, onText) {
   if (!liveGate.canTry()) return null
   let text = ''
+  let broke = false
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
@@ -48,10 +50,11 @@ async function askLive(history, onText) {
       onText(text)
     }
   } catch {
-    /* keep whatever arrived */
+    broke = true // keep whatever arrived
   }
   if (!text.trim()) {
-    liveGate.fail()
+    // The model now and then finishes without a word: that one answer is offline, but it is not down.
+    if (broke) liveGate.fail()
     return null
   }
   liveGate.ok()
@@ -74,7 +77,8 @@ function follow(el) {
   if (top > el.scrollTop) el.scrollTop = top
 }
 
-function Message({ m }) {
+// next: questions to ask after this answer (the last one only).
+function Message({ m, next, onAsk }) {
   const text = m.shown ?? m.text
   return (
     <li className={`msg msg-${m.from}`}>
@@ -82,6 +86,14 @@ function Message({ m }) {
         {text.split('\n').map((line, i) => (
           <p key={i}>{line}</p>
         ))}
+        {m.source && m.shown === undefined && (
+          <p className="msg-from">
+            From{' '}
+            <button type="button" onClick={() => run(m.source.command)}>
+              {m.source.label}
+            </button>
+          </p>
+        )}
         {m.actions && m.shown === undefined && (
           <p className="msg-actions">
             {m.actions.map((a) =>
@@ -108,6 +120,17 @@ function Message({ m }) {
           </p>
         )}
         {m.note && m.shown === undefined && <p className="msg-note">{m.note}</p>}
+        {next?.length > 0 && (
+          <ul className="msg-next" aria-label="Ask next">
+            {next.map((q) => (
+              <li key={q}>
+                <button type="button" data-cursor="ask" onClick={() => onAsk(q)}>
+                  {q}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </li>
   )
@@ -262,7 +285,7 @@ export default function Chat({ visible }) {
 
     // The live model's command tag ([do:…], checked against the list), if it sent one.
     const tagged = () => (live ? check(readTag(streamed).command) : null)
-    // The text to type out right now. The command and off-topic tags and markdown bold are never shown.
+    // The text to type out right now. The tags and markdown bold are never shown.
     const target = () => {
       if (!live) return offlineText
       const said = streamed.replace(DO_TAG, '').replace(OFF_TOPIC, '').replace(/\*\*/g, '')
@@ -317,8 +340,9 @@ export default function Chat({ visible }) {
               else if (!actions?.some(same)) actions = [...(actions || []), button]
               if (!actions?.length) actions = undefined
             }
+            const source = command && asked ? null : sourceOf(full)
             setMessages((ms) =>
-              ms.map((m) => (m.id === id ? { ...m, text: full, actions, note, shown: undefined } : m)),
+              ms.map((m) => (m.id === id ? { ...m, text: full, source, actions, note, shown: undefined } : m)),
             )
             faceState.talking = false
             setBusy(false)
@@ -345,6 +369,9 @@ export default function Chat({ visible }) {
     ended = true
     startTyping()
   }
+
+  // Two questions to go on with, under the latest answer: none that were asked already.
+  const nextQuestions = chips.filter((c) => !messages.some((m) => m.from === 'user' && m.text === c)).slice(0, 2)
 
   // "Ask Kairo about this project" buttons elsewhere on the page.
   const askFromPage = useEffectEvent((question) => {
@@ -373,8 +400,13 @@ export default function Chat({ visible }) {
       </header>
 
       <ol className="chat-log" ref={log} data-lenis-prevent>
-        {messages.map((m) => (
-          <Message key={m.id} m={m} />
+        {messages.map((m, i) => (
+          <Message
+            key={m.id}
+            m={m}
+            next={!busy && i > 0 && i === messages.length - 1 ? nextQuestions : undefined}
+            onAsk={ask}
+          />
         ))}
         {busy && messages.at(-1)?.from === 'user' && (
           <li className="msg msg-bot typing" aria-hidden="true">
@@ -391,7 +423,7 @@ export default function Chat({ visible }) {
         {announce}
       </p>
 
-      {/* Before the first question only: after it they are in the "/" menu, and the answers get the room. */}
+      {/* Before the first question only: after it, two stand under the latest answer and the rest are in the "/" menu. */}
       {messages.length === 1 && chips.length > 0 && (
         <ul className="chat-chips" aria-label="Suggested questions">
           {chips.map((c) => (

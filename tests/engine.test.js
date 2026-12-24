@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { answer, GREETING, STARTER_CHIPS } from '../src/chat/engine.js'
 import { experiments, profile } from '../src/data.js'
 import { projectSlug } from '../src/projectSlug.js'
+import { sourceOf } from '../src/chat/source.js'
 
 describe('offline engine', () => {
   it('introduces itself as Kairo and offers the site-guide chip', () => {
@@ -14,7 +15,7 @@ describe('offline engine', () => {
     for (const e of experiments) {
       const a = answer(`Tell me about ${e.title}`)
       expect(a.text).toContain(e.title)
-      expect(a.text).toContain(e.problem)
+      expect(a.text.split(/\s+/).length).toBeLessThanOrEqual(50)
       expect(a.text).toContain(e.stack[0])
     }
   })
@@ -84,12 +85,11 @@ describe('offline engine', () => {
     expect(answer('   ').text).toMatch(/Ask me anything/)
   })
 
-  it('offers an "Open case study" link for each project, to its own #project address', () => {
+  it('names where a project answer comes from, and keeps the link to its code', () => {
     for (const e of experiments) {
-      const open = answer(`Tell me about ${e.title}`).actions.find((a) => /case study/.test(a.label))
-      expect(open.label).toBe(`Open ${e.title} case study`)
-      expect(open.href).toMatch(/^#project\/[a-z0-9-]+$/)
-      expect(open.href).toBe(`#project/${projectSlug(e)}`)
+      const a = answer(`Tell me about ${e.title}`)
+      expect(sourceOf(a.text).command.arg).toBe(projectSlug(e))
+      expect(a.actions.map((x) => x.label)).toContain('View code')
     }
   })
 

@@ -17,4 +17,8 @@ describe('the chat menu', () => {
     expect(labels(QS, '/mark')).toEqual(['Tell me about Markpull'])
     expect(labels(QS, '/zzz')).toEqual([])
   })
+
+  it('puts the shortcut being typed first', () => {
+    expect(labels(['What does he email about?'], '/em')[0]).toBe('Copy email address')
+  })
 })

@@ -132,7 +132,7 @@ try {
     await page.waitForSelector('.mascot.is-touring')
     check((await page.locator('.nav-sheet').count()) === 0, 'phone: tour starts and closes the menu')
     check(
-      (await page.locator('.kairo-orb-hero, .chat-orb, .tour canvas').count()) === 0,
+      (await page.locator('.kairo-orb-hero, .chat-reactor, .tour canvas').count()) === 0,
       'phone: Kairo is the clock, no orb',
     )
     // On phones Kairo stands in the tour bar and says its line there; the bubble stays hidden.
@@ -487,6 +487,16 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForSelector('#project-detail', { state: 'detached' })
     check((await page.locator('.msg-note').count()) === 1, 'chat: says once that the answer is offline')
+    // The header's words and its arc reactor follow what Kairo is doing.
+    const status = () =>
+      page.evaluate(() => [
+        document.querySelector('.chat-status').textContent,
+        document.querySelector('.reactor').classList[1],
+      ])
+    check((await status()).join() === 'Offline mode,is-offline', 'chat header: offline')
+    await page.fill('#chat-input', 'Hi')
+    check((await status()).join() === 'Listening,is-listening', 'chat header: listening while the visitor types')
+    await page.fill('#chat-input', '')
     // A long answer is read from its first line, not its last.
     await page.fill('#chat-input', 'What are his skills?')
     await page.press('#chat-input', 'Enter')

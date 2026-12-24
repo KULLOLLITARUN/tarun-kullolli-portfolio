@@ -22,6 +22,8 @@
   --accent-rgb: 245, 181, 68;
   --accent-hi-rgb: 255, 200, 97;
   --accent-pale-rgb: 255, 244, 214;
+  --shell-rgb: 245, 181, 68; /* the orb's shell and the chat reactor's coils */
+  --shell-hi-rgb: 255, 200, 97;
   --glass-rgb: 125, 211, 252;
   --glass-soft-rgb: 186, 230, 253;
   --glass-hi-rgb: 165, 243, 252;
@@ -1007,21 +1009,101 @@ html.has-cursor textarea {
 .chat-head .dim {
   font-size: var(--fs-xs);
 }
-/* The avatar is 30px but the header line is about 19px tall: the slot takes only the line's height and
-   the canvas hangs out of it, so the header keeps its height (44px) and the log gets no scrollbar. */
-.chat-head .chat-orb-slot {
+/* The reactor is 34px but the header line is about 19px tall: the slot takes only the line's height and
+   the icon hangs out of it, so the header keeps its height (44px) and the log gets no scrollbar. */
+.chat-head .chat-reactor {
   position: relative;
   display: inline-block;
-  width: 30px;
+  width: 34px;
   height: 19px;
-  margin: 0 8px 0 -4px;
+  margin: 0 8px 0 -2px;
   vertical-align: top;
 }
-.chat-head .chat-orb {
+.reactor {
+  --reactor-start: 1700ms; /* the panel itself fades in after 1500ms (.chat) */
   position: absolute;
   left: 0;
   top: 50%;
-  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 5px rgba(76, 201, 255, 0.55));
+  transition: filter var(--t-med);
+}
+.reactor:is(.is-thinking, .is-answering) {
+  filter: drop-shadow(0 0 9px rgba(76, 201, 255, 0.9));
+}
+.reactor.is-offline {
+  filter: saturate(0.35) brightness(0.75);
+}
+.reactor-shade {
+  stop-color: color-mix(in srgb, rgb(var(--shell-rgb)) 48%, #000);
+}
+.reactor-shine {
+  stop-color: rgb(var(--shell-hi-rgb));
+}
+.reactor-lit {
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.is-answering .reactor-lit {
+  opacity: 0.35;
+}
+.reactor-core,
+.reactor-ignite {
+  transform-origin: 50px 50px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat.is-visible .reactor-coil {
+    animation: reactor-on 180ms ease-out calc(var(--reactor-start) + var(--i) * 60ms) backwards;
+  }
+  .chat.is-visible .reactor-ignite {
+    animation: reactor-ignite 400ms var(--ease) calc(var(--reactor-start) + 620ms) backwards;
+  }
+  .is-thinking .reactor-lit {
+    animation: reactor-run 1.2s linear calc(var(--i) * 120ms) infinite;
+  }
+  .is-listening .reactor-core {
+    animation: reactor-beat 340ms ease-in-out infinite alternate;
+  }
+  .is-answering .reactor-core {
+    animation: reactor-beat 480ms ease-in-out infinite alternate;
+  }
+  .chat-status {
+    animation: chat-status 220ms var(--ease);
+  }
+}
+@keyframes reactor-on {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reactor-ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes reactor-run {
+  0% {
+    opacity: 0.95;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes reactor-beat {
+  to {
+    transform: scale(1.14);
+  }
+}
+@keyframes chat-status {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 .chat-log {
   flex: 0 1 auto;

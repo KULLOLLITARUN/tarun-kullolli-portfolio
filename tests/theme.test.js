@@ -130,10 +130,15 @@ describe('availableThemes', () => {
 })
 
 describe('applyTheme', () => {
-  it('sets all 12 colour variables as "r, g, b", the theme name and the scene state', () => {
+  it('sets every colour variable as "r, g, b", the theme name and the scene state', () => {
     const p = page()
     applyTheme('dawn')
-    expect(Object.keys(p.props)).toHaveLength(TOKENS.length)
+    expect(Object.keys(p.props)).toHaveLength(TOKENS.length + 2) // and the shell pair
+    expect(p.props['--shell-rgb']).toBe('167, 139, 250')
+    applyTheme('solar') // has no shell colour of its own: the accent, not the last theme’s violet
+    expect(p.props['--shell-rgb']).toBe(p.props['--accent-rgb'])
+    expect(p.props['--shell-hi-rgb']).toBe(p.props['--accent-hi-rgb'])
+    applyTheme('dawn')
     expect(p.props['--accent-rgb']).toBe('252, 176, 128')
     expect(p.props['--accent-hi-rgb']).toBe('254, 202, 160')
     expect(p.props['--tick-a-rgb']).toBe('167, 139, 250')

@@ -20,7 +20,7 @@ import {
 import { themeState } from '../theme.js'
 
 // Kairo's holographic orb: a gold shell and, inside it, an electric glass mass.
-// Outer layers (shell streaks, circuit arcs, tick rings, outer glow): the theme's accent colour
+// Outer layers (shell streaks, circuit arcs, tick rings, outer glow): the theme's shell colour (theme.js)
 // in every state. Inner layers (translucent glass sheets, scratches, rim loops,
 // the white-hot heart with its rays, bolts, clouds, glitter and dust): one eased inner colour that
 // changes with the state (orb/orbTheme.js INNER). Ported from docs/kairo-orb/kairo-orb-reference.html.
@@ -43,7 +43,7 @@ const tangentAt = (p) => {
   return norm([r[0] - d * p[0], r[1] - d * p[1], r[2] - d * p[2]])
 }
 
-// The orb's base colour: the theme's accent as hue and saturation (floored, so a pale accent does
+// The orb's base colour: the theme's shell colour as hue and saturation (floored, so a pale one does
 // not wash out to grey).
 function hueOf(rgb) {
   const [r, g, b] = rgb.map((x) => x / 255)
@@ -186,7 +186,7 @@ export default function KairoOrb({
     const readTheme = () => {
       if (theme === themeState.colors) return
       theme = themeState.colors
-      pal = hueOf(theme.accent)
+      pal = hueOf(theme.shell ?? theme.accent)
       palVer++
     }
     readTheme()

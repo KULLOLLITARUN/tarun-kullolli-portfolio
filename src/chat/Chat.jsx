@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import KairoOrb from '../components/KairoOrb.jsx'
 import { useNarrow, useReducedMotion, useWide } from '../hooks.js'
+import ArcReactor from './ArcReactor.jsx'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
 import { asAction, asksToAct, check, describe, detect, DO_TAG, dropAnnouncement, readTag } from './commands.js'
@@ -140,6 +140,16 @@ function Message({ m, next, onAsk }) {
   )
 }
 
+// The header's words for what Kairo is doing.
+const STATUS = {
+  idle: 'Ask about my resume',
+  listening: 'Listening',
+  thinking: 'Thinking',
+  answering: 'Answering',
+  offline: 'Offline mode',
+}
+const LISTEN_MS = 1200 // how long after the last key he still counts as listening
+
 export default function Chat({ visible }) {
   const [messages, setMessages] = useState([{ id: 0, from: 'bot', text: GREETING }])
   const [chips, setChips] = useState(STARTER_CHIPS)
@@ -147,6 +157,7 @@ export default function Chat({ visible }) {
   const [opened, setOpened] = useState(false) // the "/" menu, by its button
   const [active, setActive] = useState(0) // its highlighted row
   const [busy, setBusy] = useState(false)
+  const [listening, setListening] = useState(false) // the visitor is typing
   const [announce, setAnnounce] = useState('')
   const [wait, setWait] = useState(0) // 0 = quick, 1 = the answer is taking a while
   const [mode, setMode] = useState(null) // 'live' | 'offline' after the first answer
@@ -156,6 +167,7 @@ export default function Chat({ visible }) {
   const form = useRef(null)
   const field = useRef(null)
   const timers = useRef([])
+  const listenTimer = useRef(0)
   const reduce = useReducedMotion()
   const wide = useWide()
   const phone = useNarrow()
@@ -209,6 +221,7 @@ export default function Chat({ visible }) {
   useEffect(
     () => () => {
       timers.current.forEach(clearTimeout)
+      clearTimeout(listenTimer.current)
       faceState.thinking = false
       faceState.talking = false
     },
@@ -271,6 +284,8 @@ export default function Chat({ visible }) {
     closeMenu()
     setInput('')
     setBusy(true)
+    clearTimeout(listenTimer.current)
+    setListening(false) // sent: a quick answer must not end on "Listening"
     setChips([])
     setMessages((ms) => [...ms, { id: nextId++, from: 'user', text: q }])
     faceState.thinking = true
@@ -393,6 +408,10 @@ export default function Chat({ visible }) {
   // Two questions to go on with, under the latest answer: none that were asked already.
   const nextQuestions = chips.filter((c) => !messages.some((m) => m.from === 'user' && m.text === c)).slice(0, 2)
 
+  const resting = mode === 'offline' ? 'offline' : 'idle'
+  const working = messages.at(-1)?.from === 'user' ? 'thinking' : 'answering'
+  const status = busy ? working : listening ? 'listening' : resting
+
   // "Ask Kairo about this project" buttons elsewhere on the page.
   const askFromPage = useEffectEvent((question) => {
     if (busy) setInput(question)
@@ -414,13 +433,15 @@ export default function Chat({ visible }) {
       <header className="chat-head">
         <strong>
           {wide && (
-            <span className="chat-orb-slot">
-              <KairoOrb size={30} density={0.2} ticks={false} paused={!visible} className="chat-orb" />
+            <span className="chat-reactor">
+              <ArcReactor state={status} />
             </span>
           )}
           Kairo
         </strong>
-        <span className="dim">{mode === 'offline' ? 'Offline mode' : 'Ask about my resume'}</span>
+        <span className="dim chat-status" key={status}>
+          {STATUS[status]}
+        </span>
       </header>
 
       <ol className="chat-log" ref={log} data-lenis-prevent>
@@ -501,6 +522,9 @@ export default function Chat({ visible }) {
             setInput(e.target.value)
             setOpened(false) // typing a question; a slash keeps it open
             setActive(0)
+            setListening(true)
+            clearTimeout(listenTimer.current)
+            listenTimer.current = setTimeout(() => setListening(false), LISTEN_MS)
             orbController.type() // the heart brightens, a soft ring goes out
           }}
           placeholder={phone ? 'Ask, or press /' : 'Ask, or press / for ideas'}

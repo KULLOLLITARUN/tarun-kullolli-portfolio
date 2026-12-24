@@ -3,6 +3,9 @@
 // and the particle scene eases its colours toward `themeState.colors`.
 // Recruiter mode uses plain Night, except that a chosen light theme (Day) carries over.
 
+// `shell` and `shellHi` colour the orb's shell and the chat reactor's coils. Themes without them use
+// accent and accentHi; the three that have them would otherwise look the same as Night or Solar there.
+
 export const THEMES = [
   {
     id: 'night',
@@ -26,6 +29,8 @@ export const THEMES = [
     accent: [252, 176, 128], // apricot: a warm sunrise peach, not red
     accentHi: [254, 202, 160],
     accentPale: [255, 236, 218],
+    shell: [167, 139, 250], // violet
+    shellHi: [222, 212, 255],
     glass: [196, 181, 253],
     glassSoft: [221, 214, 254],
     glassHi: [216, 180, 254],
@@ -42,6 +47,8 @@ export const THEMES = [
     accent: [245, 200, 104], // warm gold: buttons, labels, the name highlight
     accentHi: [252, 222, 146],
     accentPale: [255, 243, 214],
+    shell: [76, 212, 152], // green
+    shellHi: [190, 255, 214],
     glass: [96, 204, 172], // sea green: glass cards and the particle river
     glassSoft: [152, 228, 202],
     glassHi: [142, 232, 184],
@@ -92,6 +99,8 @@ export const THEMES = [
     accent: [250, 179, 135],
     accentHi: [252, 205, 174],
     accentPale: [253, 234, 222],
+    shell: [222, 150, 196], // dusty pink
+    shellHi: [255, 214, 238],
     glass: [245, 194, 231],
     glassSoft: [243, 200, 232],
     glassHi: [250, 215, 240],
@@ -182,6 +191,8 @@ export function applyTheme(id) {
   const t = byId(id)
   const root = document.documentElement
   for (const k of TOKENS) root.style.setProperty(cssName(k), t[k].join(', '))
+  root.style.setProperty('--shell-rgb', (t.shell ?? t.accent).join(', '))
+  root.style.setProperty('--shell-hi-rgb', (t.shellHi ?? t.accentHi).join(', '))
   root.dataset.theme = t.id
   // Browser chrome (address bar) follows the page colour; styles.css sets --bg for Day.
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.light ? '#f5f6fa' : '#000000')

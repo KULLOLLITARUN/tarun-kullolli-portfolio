@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dockPose, dockSide, jumpPose, springStep, tickWobble } from './kairoMotion.js'
+import { dockPose, dockSide, footTap, jumpPose, springStep, tickWobble, waveRaise } from './kairoMotion.js'
 
 describe('jumpPose', () => {
   it('is at rest before the start and after the end', () => {
@@ -14,6 +14,24 @@ describe('jumpPose', () => {
   })
   it('scales the height', () => {
     expect(Math.abs(jumpPose(0.375, 20).y)).toBeGreaterThan(Math.abs(jumpPose(0.375, 10).y))
+  })
+})
+
+describe('waveRaise', () => {
+  it('starts and ends with the arm down, and holds it up in between', () => {
+    for (const k of [-1, 0, 1, 2]) expect(waveRaise(k)).toBe(0)
+    for (const k of [0.25, 0.5, 0.75]) expect(waveRaise(k)).toBe(1)
+  })
+  it('is the same forwards and backwards', () => {
+    for (const k of [0.05, 0.1, 0.2]) expect(waveRaise(k)).toBeCloseTo(waveRaise(1 - k))
+  })
+})
+
+describe('footTap', () => {
+  it('lifts the toe three times and ends flat', () => {
+    for (const k of [0, 1]) expect(footTap(k)).toBe(0)
+    for (const k of [1 / 6, 0.5, 5 / 6]) expect(footTap(k)).toBeCloseTo(1)
+    for (const k of [1 / 3, 2 / 3]) expect(footTap(k)).toBeCloseTo(0)
   })
 })
 

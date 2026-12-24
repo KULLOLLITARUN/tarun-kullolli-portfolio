@@ -1,3 +1,5 @@
+import { smoothstep } from './math.js'
+
 // A hop with squash and stretch for Kairo, as a pose for progress k (0 to 1) and height h (px):
 // crouch (anticipation), stretch tall in the air, squash on landing, one small rebound.
 // Returns the body offset y (negative is up) and the vertical scale sy; k outside 0..1 is at rest.
@@ -13,6 +15,17 @@ export function jumpPose(k, h) {
     y: h * (0.3 * crouch - air + 0.15 * land - 0.05 * rebound),
     sy: 1 - 0.09 * crouch + 0.07 * air - 0.1 * land + 0.03 * rebound,
   }
+}
+
+// How far the waving arm is up (0 to 1) for progress k of a wave: up, held while it waves, down again.
+// The same forwards and backwards, so a wave can be picked up again on its way down.
+export function waveRaise(k) {
+  return k > 0 && k < 1 ? smoothstep(0, 0.22, Math.min(k, 1 - k)) : 0
+}
+
+// Three taps of the foot for progress k: how far the toe is lifted (0 to 1).
+export function footTap(k) {
+  return k > 0 && k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) : 0
 }
 
 // One step of a damped spring (angle x in degrees, speed v) that the body's motion kicks, so

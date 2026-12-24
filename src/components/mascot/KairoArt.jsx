@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { DARK, Hand, INK, LIGHT, SHOE } from './Hand.jsx'
-import { armPath, DIAL, EYES, handTransform, POSE } from './poses.js'
+import { armPath, DIAL, EYES, handTransform, legPath, LEGS, POSE } from './poses.js'
 
 const PALE = 'rgb(var(--glass-pale-rgb))'
 
@@ -72,13 +72,14 @@ function KairoArt({ ref, onPress }) {
       <ellipse cx="160" cy="366" rx="86" ry="11" fill="url(#tick-floor)" />
 
       {/* Legs and shoes are outside the bobbing body, so the feet stay planted */}
-      <g stroke={INK} strokeWidth="7" strokeLinecap="round">
-        <line data-part="leg0" x1="138" y1="268" x2="132" y2="348" />
-        <line data-part="leg1" x1="182" y1="268" x2="188" y2="348" />
+      <g fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round">
+        {LEGS.map((leg, i) => (
+          <path key={i} data-part={`leg${i}`} d={legPath(leg.hip, 268, leg.foot)} />
+        ))}
       </g>
       <g style={{ fill: SHOE }} stroke={INK} strokeWidth="4" strokeLinejoin="round">
         <path d="M108,360 Q108,342 130,343 Q148,344 148,360 Z" />
-        <path d="M172,360 Q172,344 190,343 Q212,342 212,360 Z" />
+        <path data-part="shoe1" d="M172,360 Q172,344 190,343 Q212,342 212,360 Z" />
       </g>
 
       <g data-part="body">
@@ -164,7 +165,7 @@ function KairoArt({ ref, onPress }) {
           <Arm name="left" pose={POSE.leftHip} />
         </g>
         <g data-part="right">
-          <Arm name="right" pose={POSE.rightWave} />
+          <Arm name="right" pose={POSE.rightRest} />
         </g>
 
         <g data-part="dots" opacity="0" style={{ fill: PALE }}>

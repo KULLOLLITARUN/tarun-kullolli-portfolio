@@ -1,9 +1,9 @@
 import { faceState } from '../../chat/faceState.js'
 import { IDLE, moodForHour } from '../../kairoMoods.js'
-import { jumpPose, springStep, tickWobble } from '../../kairoMotion.js'
-import { approach } from '../../math.js'
+import { footTap, jumpPose, springStep, tickWobble, waveRaise } from '../../kairoMotion.js'
+import { approach, easeInOutCubic, rnd } from '../../math.js'
 import { partsOf, r2, r3 } from './parts.js'
-import { armPath, DIAL, EYES, handTransform, mixPose, POSE } from './poses.js'
+import { arcPose, armPath, DIAL, EYES, handTransform, legPath, LEGS, mixPose, POSE } from './poses.js'
 
 const SLEEP_MS = 30000 // without any input
 const WAVE_MS = 2200
@@ -56,12 +56,18 @@ export function animateKairo(svg, { visible, reduce }) {
   const nod = move(700)
   const hop = move(600)
   const arrive = move(700)
-  if (visible) wave.start(born + 900)
+  const shift = move(1300) // onto the other leg
+  const tap = move(1500) // the foot
+  if (visible && !reduce) wave.start(born + 900)
   if (visible && !reduce) arrive.start(born + 700)
 
   let nextBlink = born + 2500
   let nextFlick = born + 1500
-  let nextWave = born + 14000
+  let nextWave = born + 20000
+  let nextShift = born + 5000
+  let nextTap = born + 16000
+  let weight = -1 // which leg he stands on: -1 the left one on screen, 1 the right one
+  let lean = 0 // the body follows the eyes, a little later (-1…1)
   const idle = { kind: null, from: -1, next: born + 20000, v: 0 }
   const eye = { x: 0, y: 0 }
   const flick = { x: 0, y: 0 }
@@ -237,7 +243,7 @@ export function animateKairo(svg, { visible, reduce }) {
     }
     if (faceState.relief !== seenRelief) {
       seenRelief = faceState.relief
-      wave.start(now)
+      if (!reduce) wave.start(now)
     }
     if (faceState.relief && !reduce) jump((now - faceState.relief) / 700, 16)
     jump(hop.progress(now), 10)
@@ -256,15 +262,35 @@ export function animateKairo(svg, { visible, reduce }) {
     return Math.max(loud, burst)
   }
 
+  // Standing: every so often the weight goes onto the other leg, and while nothing happens a foot taps.
+  const standing = (now, dt, waved) => {
+    const calm = !reduce && sleep < 0.1 && faceState.mood === 0 && waved === 0
+    if (calm && !shift.running && now > nextShift) {
+      shift.start(now)
+      nextShift = now + rnd(6000, 10000)
+    }
+    let w = weight
+    if (shift.running) {
+      const k = shift.progress(now)
+      if (k === null) w = weight = -weight
+      else w = weight * (1 - 2 * easeInOutCubic(k))
+    }
+    if (calm && visible && !shift.running && !faceState.thinking && !faceState.talking && now > nextTap) {
+      tap.start(now)
+      nextTap = now + rnd(22000, 36000)
+    }
+    lean = approach(lean, reduce ? 0 : eye.x * (1 - sleep), dt, 2.5)
+    return { w, tapped: footTap(tap.progress(now)) }
+  }
+
   // On arrival and every so often; never while dozing or with a hand on the hip.
   const waving = (now) => {
     if (sleep > 0.1 || faceState.mood >= 2) nextWave = now + 4000
-    if (visible && !wave.running && now > nextWave) {
+    if (visible && !reduce && !wave.running && now > nextWave) {
       wave.start(now)
-      nextWave = now + 14000 + Math.random() * 6000
+      nextWave = now + rnd(20000, 30000)
     }
-    const k = wave.progress(now)
-    return k > 0 ? Math.sin(k * Math.PI) : 0
+    return waveRaise(wave.progress(now))
   }
 
   const poseArm = (name, raw) => {
@@ -274,11 +300,23 @@ export function animateKairo(svg, { visible, reduce }) {
     set(part[`${name}Core`], 'd', d)
     set(part[`${name}Hand`], 'transform', handTransform(p))
   }
-  const arms = (t, waved) => {
-    const swing =
-      (waved * Math.sin(t * 11) * 22 + (faceState.talking ? Math.sin(t * 5) * 6 : 0) + 10 * stretch) * (1 - onHip)
-    set(part.right, 'transform', `rotate(${r2(swing)} 256 168)`)
-    poseArm('right', mixPose(POSE.rightWave, POSE.rightHip, onHip))
+  const arms = (t, waved, tilt) => {
+    // Right: it hangs loose, straight down however the body leans. A wave comes from the elbow: the hand
+    // goes over and back, and the upper arm hardly moves.
+    const raised = Math.max(waved, stretch)
+    const right = mixPose(arcPose(POSE.rightRest, POSE.rightOut, POSE.rightUp, raised), POSE.rightHip, onHip)
+    const side = waved * (1 - onHip) * Math.sin(t * 11)
+    for (const [i, by] of [
+      [4, 5],
+      [6, 16],
+      [8, 19],
+      [10, 20],
+    ])
+      right[i] += side * by
+    const hang = (1 - raised) * (1 - onHip)
+    const idle = reduce ? 0 : Math.sin(t * 1.3) * 2.5 + (faceState.talking ? Math.sin(t * 5) * 6 : 0)
+    set(part.right, 'transform', `rotate(${r2((idle - tilt * 0.8) * hang + 6 * stretch)} ${right[0]} ${right[1]})`)
+    poseArm('right', right)
 
     // Left: on the hip, up to the chin (thinking, or a glance at the wrist), or raised for a stretch.
     const up = Math.max(think, wrist * 0.8)
@@ -296,7 +334,7 @@ export function animateKairo(svg, { visible, reduce }) {
     set(part.left, 'transform', `rotate(${sway.toFixed(2)} 66 200)`)
   }
 
-  const body = (dt, t, { lift, y, squash }, shaking, waved) => {
+  const body = (dt, t, { lift, y, squash }, shaking, waved, { w, tapped }, tilted) => {
     const [, confused] = mood
     // It bobs (slow breathing while dozing) and the legs stretch, so the feet stay planted.
     const bob = reduce ? 0 : Math.sin(t * (2.2 - sleep * 1.4)) * 3 + lift + y - 10 * stretch
@@ -310,16 +348,19 @@ export function animateKairo(svg, { visible, reduce }) {
     prevBob = bob
     set(part.bell0, 'transform', `rotate(${r2(-bells.x)} 96 96) rotate(-28 96 82)`)
     set(part.bell1, 'transform', `rotate(${r2(bells.x)} 224 96) rotate(28 224 82)`)
-    const shift = Math.sin(t * 70) * 3 * shaking
+    const x = Math.sin(t * 70) * 3 * shaking + 6 * w
     const tilt = Math.sin(t * 45) * 2.5 * shaking + 7 * confused - 4 * think - 4 * yawn
     set(
       part.body,
       'transform',
-      `translate(${r2(shift)} ${r2(bob)}) rotate(${r2(tilt)} 160 175) translate(160 280) scale(${r3(1 / Math.sqrt(squash))} ${r3(squash)}) translate(-160 -280)`,
+      `translate(${r2(x)} ${r2(bob)}) rotate(${r2(tilted)} 160 290) rotate(${r2(tilt)} 160 175) translate(160 280) scale(${r3(1 / Math.sqrt(squash))} ${r3(squash)}) translate(-160 -280)`,
     )
-    set(part.leg0, 'x1', r2(138 + shift))
-    set(part.leg1, 'x1', r2(182 + shift))
-    for (const leg of [part.leg0, part.leg1]) set(leg, 'y1', r2(268 + bob))
+    // The leg without the weight bends at the knee.
+    LEGS.forEach(({ hip, foot, side }, i) => {
+      const free = (1 - side * w) / 2 + (side > 0 ? tapped * 0.4 : 0)
+      set(part[`leg${i}`], 'd', legPath(r2(hip + x), r2(268 + bob), foot, r2(side * 9 * free)))
+    })
+    set(part.shoe1, 'transform', `rotate(${r2(-13 * tapped)} 176 360)`)
     const rattle = shaking > 0 ? Math.sin(t * 60) * 20 * shaking : waved > 0.2 ? Math.sin(t * 40) * 10 : 0
     set(part.hammer, 'transform', `rotate(${r2(rattle + knob.x)} 160 70)`)
   }
@@ -359,8 +400,10 @@ export function animateKairo(svg, { visible, reduce }) {
     const jump = jumps(now)
     const shaking = alarm(now, t)
     const waved = waving(now)
-    arms(t, waved)
-    body(dt, t, jump, shaking, waved)
+    const stand = standing(now, dt, waved)
+    const tilted = 2.5 * stand.w + 4 * lean + 4 * waved // degrees: weight, gaze and wave
+    arms(t, waved, tilted)
+    body(dt, t, jump, shaking, waved, stand, tilted)
     clock(now, dt)
     raf = requestAnimationFrame(frame)
   }

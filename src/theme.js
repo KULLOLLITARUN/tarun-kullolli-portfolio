@@ -4,7 +4,8 @@
 // Recruiter mode uses plain Night, except that a chosen light theme (Day) carries over.
 
 // `shell` and `shellHi` colour the orb's shell and the chat reactor's coils. Themes without them use
-// accent and accentHi; the three that have them would otherwise look the same as Night or Solar there.
+// accent and accentHi. Dawn, Aurora and Mocha would look the same as Night or Solar there, and Day's
+// accent is too dark for metal (only the reactor shows Day's: phones have no orb).
 
 export const THEMES = [
   {
@@ -123,6 +124,8 @@ export const THEMES = [
     accent: [180, 83, 9],
     accentHi: [146, 64, 14],
     accentPale: [217, 119, 6],
+    shell: [222, 112, 28], // copper: the accent, brighter
+    shellHi: [255, 196, 130],
     glass: [2, 132, 199],
     glassSoft: [56, 130, 180],
     glassHi: [14, 165, 233],

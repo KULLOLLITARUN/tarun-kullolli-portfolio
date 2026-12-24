@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useNarrow, useReducedMotion, useWide } from '../hooks.js'
+import { useNarrow, useReducedMotion } from '../hooks.js'
 import ArcReactor from './ArcReactor.jsx'
 import { orbController } from '../orb/orbController.js'
 import { answer, GREETING, STARTER_CHIPS } from './engine.js'
@@ -169,7 +169,6 @@ export default function Chat({ visible }) {
   const timers = useRef([])
   const listenTimer = useRef(0)
   const reduce = useReducedMotion()
-  const wide = useWide()
   const phone = useNarrow()
 
   // Each time the chat opens, the orbs wake up from a dim point.
@@ -432,11 +431,9 @@ export default function Chat({ visible }) {
       <div className="chat-light" aria-hidden="true" />
       <header className="chat-head">
         <strong>
-          {wide && (
-            <span className="chat-reactor">
-              <ArcReactor state={status} />
-            </span>
-          )}
+          <span className="chat-reactor">
+            <ArcReactor state={status} />
+          </span>
           Kairo
         </strong>
         <span className="dim chat-status" key={status}>

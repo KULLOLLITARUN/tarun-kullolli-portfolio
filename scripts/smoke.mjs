@@ -131,10 +131,7 @@ try {
     await page.waitForSelector('.tour')
     await page.waitForSelector('.mascot.is-touring')
     check((await page.locator('.nav-sheet').count()) === 0, 'phone: tour starts and closes the menu')
-    check(
-      (await page.locator('.kairo-orb-hero, .chat-reactor, .tour canvas').count()) === 0,
-      'phone: Kairo is the clock, no orb',
-    )
+    check((await page.locator('.kairo-orb-hero, .tour canvas').count()) === 0, 'phone: Kairo is the clock, no orb')
     // On phones Kairo stands in the tour bar and says its line there; the bubble stays hidden.
     await page.waitForSelector('.tour-line:not(.tour-sizer)')
     check(
@@ -423,6 +420,12 @@ try {
     await page.waitForSelector('.chat.is-visible', { timeout: 30000 })
     const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#chat-input')).fontSize))
     check(size >= 16, `phone chat: the box does not make iPhones zoom in (${size}px)`)
+    const fits = await page.evaluate(() => {
+      const icon = document.querySelector('.reactor').getBoundingClientRect()
+      const head = document.querySelector('.chat-head').getBoundingClientRect()
+      return icon.width > 0 && icon.top >= head.top && icon.bottom <= head.bottom
+    })
+    check(fits, 'phone chat: the arc reactor fits in the header')
     await page.fill('#chat-input', 'Tell me about Archiva')
     await page.press('#chat-input', 'Enter')
     check((await page.locator('.mascot-bubble').count()) === 0, 'phone chat: his bubble goes when a question is sent')

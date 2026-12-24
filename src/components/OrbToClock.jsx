@@ -80,9 +80,9 @@ export default function OrbToClock({ orb: hasOrb }) {
           a: rnd(0.5, 1),
         }
       })
-      // Light on the dark themes; on Day's light page the colour as it is.
+      // Light on the dark themes; on Day's light page the dark accent as it is.
       const { shell, accent, light } = themeState.colors
-      ink = (shell ?? accent).map((c) => Math.round(light ? c : c + (255 - c) * 0.35)).join(',')
+      ink = (light ? accent : (shell ?? accent)).map((c) => Math.round(light ? c : c + (255 - c) * 0.35)).join(',')
       blend = light ? 'source-over' : 'lighter'
     }
 

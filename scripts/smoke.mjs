@@ -468,6 +468,42 @@ try {
     await ctx.close()
   }
 
+  // What a search engine finds on a case study's own address: a page about the project, and links to the others.
+  {
+    const { ctx, page } = await open(browser, { width: 1280, height: 900 })
+    const titles = () => page.locator('h1').allTextContents()
+    check((await titles()).join().startsWith('Tarun Kullolli'), 'search: the home page is titled with the name')
+    const links = await page.locator('.holo-open').evaluateAll((all) => all.map((a) => a.getAttribute('href')))
+    check(
+      links.length > 1 && links.every((l) => l.startsWith('/work/')),
+      `search: the cards link to the case studies (${links.length})`,
+    )
+    // By position: the cards float, so they never hold still for click().
+    await page.evaluate(() =>
+      document.querySelector('.holo-open').scrollIntoView({ block: 'center', behavior: 'instant' }),
+    )
+    await page.waitForTimeout(300)
+    const box = await page.locator('.holo-open').first().boundingBox()
+    const opened = ctx.waitForEvent('page')
+    await page.keyboard.down('ControlOrMeta')
+    await page.mouse.click(box.x + 20, box.y + box.height / 2)
+    await page.keyboard.up('ControlOrMeta')
+    const tab = await opened
+    await tab.waitForSelector('#project-detail')
+    check((await page.locator('#project-detail').count()) === 0, 'search: Ctrl+click opens a case study in a new tab')
+    check(
+      (await tab.locator('h1').allTextContents()).join() === (await tab.locator('#pd-title').textContent()),
+      'search: a case study is titled with its project, and nothing else is',
+    )
+    await tab.click('.pd-close')
+    await tab.waitForSelector('#project-detail', { state: 'detached' })
+    check(
+      (await tab.locator('h1').textContent()).startsWith('Tarun Kullolli'),
+      'search: closing it brings the name back',
+    )
+    await ctx.close()
+  }
+
   // Phone: a tap on a screenshot opens it full screen, and Back closes only the screenshot.
   {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true })

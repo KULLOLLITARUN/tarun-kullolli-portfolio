@@ -9,6 +9,8 @@ import { SITE } from './site.js'
 
 export { SITE }
 
+const COUNTRY_CODES = { India: 'IN' } // schema.org asks for the two-letter code
+
 export function structuredData() {
   const [city, country] = (profile.location || '').split(',').map((s) => s.trim())
   const person = {
@@ -20,7 +22,11 @@ export function structuredData() {
     email: `mailto:${profile.email}`,
     sameAs: Object.values(profile.links).filter(isRealLink),
     ...(city && {
-      address: { '@type': 'PostalAddress', addressLocality: city, ...(country && { addressCountry: country }) },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: city,
+        ...(country && { addressCountry: COUNTRY_CODES[country] ?? country }),
+      },
     }),
     ...(currentJob && { worksFor: { '@type': 'Organization', name: currentJob.org } }),
     ...(education[0] && { alumniOf: { '@type': 'CollegeOrUniversity', name: education[0].school } }),

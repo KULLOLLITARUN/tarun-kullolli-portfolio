@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { setCaseStudyOpen } from '../caseStudyOpen.js'
 import { hasWebGL } from '../device.js'
 import { scrollToId, useMediaQuery, useReducedMotion } from '../hooks.js'
 import { projectLinks } from '../links.js'
@@ -69,7 +70,7 @@ function retryLoop(e) {
 function Section({ label, children, className = '', id }) {
   return (
     <section id={id} className={`pd-sec ${className}`}>
-      <h4 className="pd-label">{label}</h4>
+      <h2 className="pd-label">{label}</h2>
       {children}
     </section>
   )
@@ -100,6 +101,11 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
   const meta = [e.year, e.role].filter(Boolean).join(', ')
   const stage = useMediaQuery('(min-width: 900px)') && hasWebGL()
 
+  useLayoutEffect(() => {
+    setCaseStudyOpen(true)
+    return () => setCaseStudyOpen(false)
+  }, [])
+
   // Bring the card into view and move focus to its title (for keyboard and screen readers).
   useEffect(() => {
     scrollToId('project-detail', instant ? 0 : undefined)
@@ -125,9 +131,9 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
             <span aria-hidden="true">✕</span>
           </button>
         </div>
-        <h3 id="pd-title" ref={title} tabIndex={-1}>
+        <h1 id="pd-title" ref={title} tabIndex={-1}>
           {e.title}
-        </h3>
+        </h1>
         <p className="pd-lead">{e.card}</p>
         <p className="pd-meta">{[e.subtitle, meta].filter(Boolean).join('. ')}</p>
       </header>

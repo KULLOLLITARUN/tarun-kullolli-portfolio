@@ -22,6 +22,9 @@ function projectFromHash() {
   return i >= 0 ? i : null
 }
 
+// A click meant for a new tab or window, which is left to the browser.
+const elsewhere = (e) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+
 const detail = () => document.getElementById('project-detail')
 
 export default function Experiments() {
@@ -221,10 +224,20 @@ export default function Experiments() {
               <article className="holo" onPointerMove={tilt} onPointerLeave={untilt} data-cursor-box>
                 <span className="holo-glare" aria-hidden="true" />
                 <h3>
-                  {/* Stretched over the whole card, so clicking anywhere opens the project. */}
-                  <button type="button" className="holo-open" onClick={() => openProject(i)} data-cursor="open">
+                  {/* Stretched over the whole card, so clicking anywhere opens the project. A link, so search
+                      engines can follow it and Ctrl+click opens a new tab. */}
+                  <a
+                    href={workUrl(i)}
+                    className="holo-open"
+                    onClick={(ev) => {
+                      if (elsewhere(ev)) return
+                      ev.preventDefault()
+                      openProject(i)
+                    }}
+                    data-cursor="open"
+                  >
                     {e.title}
-                  </button>
+                  </a>
                 </h3>
                 <p className="card-sub">{e.card}</p>
                 <p className="card-result">{e.result}</p>

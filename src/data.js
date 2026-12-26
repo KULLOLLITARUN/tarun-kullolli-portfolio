@@ -46,6 +46,9 @@ export const experiments = [
     title: 'Archiva',
     card: "Ask your own documents a question. It shows its sources, and says so when the answer isn't there.",
     subtitle: 'Self-healing agentic RAG over your own documents',
+    // The description in search results and link previews: at most 155 characters, or it gets cut off.
+    search:
+      'Archiva answers questions strictly from your own documents and cites its sources. Hybrid retrieval, reranking and self-healing retries, with 523 tests.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -122,6 +125,8 @@ export const experiments = [
     title: 'PBIP Sentinel',
     card: 'Finds problems in Power BI projects before they ship.',
     subtitle: 'Static analysis & CI quality gate for Power BI projects',
+    search:
+      'PBIP Sentinel finds problems in Power BI projects before they ship: 13 rules, a health score and a CI gate. All 94 findings held up across 11 real models.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -194,6 +199,8 @@ export const experiments = [
     slug: 'markpull',
     aliases: ['agentic-web-scraper'], // the old share link keeps working
     subtitle: 'Plain-English web extraction, with every record marked on the page',
+    search:
+      'Say what you want from a web page in plain words. Markpull returns clean data with every record marked on the page, and exports JSON, CSV or Excel.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -259,6 +266,8 @@ export const experiments = [
     title: 'AegisScan',
     card: 'A security scanner that checks code with fixed rules first, then with an LLM.',
     subtitle: 'Hybrid security scanner: static analysis plus LLM review',
+    search:
+      'AegisScan checks code with Bandit, Semgrep and GitLeaks, then with an LLM, and scrubs secrets first. Runs as a CLI, a CI gate and a web dashboard.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:

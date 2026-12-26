@@ -2,7 +2,7 @@
 // at build time (vite.config.js, closeBundle). Each page is the normal app shell with its own title,
 // description, canonical and share tags, and the project's text as plain HTML for crawlers that skip
 // JavaScript. In a browser the app starts with that case study open (src/components/Experiments.jsx).
-import { experiments, profile } from '../src/data.js'
+import { experiments, profile, skills } from '../src/data.js'
 import { isRealLink } from '../src/links.js'
 import { projectSlug } from '../src/projectSlug.js'
 import { SITE } from './site.js'
@@ -13,16 +13,20 @@ export const esc = (s) =>
 export const projectPath = (p) => `work/${projectSlug(p)}`
 const projectUrl = (p) => `${SITE}${projectPath(p)}`
 
-const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n - 1))}…`)
+// The link-preview picture, made by scripts/previews.mjs.
+export const previewPath = (p) => `previews/${projectSlug(p)}.jpg`
+
+const languages = skills.find((g) => g.group === 'Languages').items
 
 export function projectMeta(p) {
   // Search results show about 60 characters of a title: the descriptive form when it fits, else a short one.
   const long = `${p.title}: ${p.subtitle}`
   return {
     title: long.length <= 60 ? long : `${p.title} case study | ${profile.name}`,
-    // The README-based description is long; search results show about 155 characters.
-    description: clip(p.description, 155),
+    description: p.search,
     url: projectUrl(p),
+    image: `${SITE}${previewPath(p)}`,
+    imageAlt: `${p.title}: ${p.card}`,
   }
 }
 
@@ -56,7 +60,9 @@ function projectJsonLd(p) {
     description: p.description,
     url: projectUrl(p),
     ...(isRealLink(p.links?.code) && { codeRepository: p.links.code }),
-    ...(p.stack?.length && { programmingLanguage: p.stack }),
+    image: `${SITE}${previewPath(p)}`,
+    programmingLanguage: p.stack.filter((s) => languages.includes(s)),
+    keywords: p.stack.join(', '),
     author: { '@type': 'Person', name: profile.name, url: SITE },
   }
   return JSON.stringify(d).replace(/</g, '\\u003c')
@@ -90,6 +96,8 @@ export function projectPageHtml(homeHtml, p) {
   )
   for (const k of ['og:title', 'twitter:title']) h = setMeta(h, k, m.title)
   for (const k of ['og:description', 'twitter:description']) h = setMeta(h, k, m.description)
+  for (const k of ['og:image', 'twitter:image']) h = setMeta(h, k, m.image)
+  h = setMeta(h, 'og:image:alt', m.imageAlt)
   h = setMeta(h, 'og:url', m.url)
   h = setMeta(h, 'og:type', 'article')
   h = swap(

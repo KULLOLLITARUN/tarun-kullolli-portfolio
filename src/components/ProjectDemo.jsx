@@ -78,7 +78,7 @@ export default function ProjectDemo({ title, demo }) {
 
   return (
     <section id="pd-demo" ref={root} className="pd-sec pd-demo" aria-label={`How ${title} works, step by step`}>
-      <h4 className="pd-label">How it works</h4>
+      <h2 className="pd-label">How it works</h2>
 
       <ol className="demo-nodes" aria-hidden="true">
         {stages.map((s, k) => (

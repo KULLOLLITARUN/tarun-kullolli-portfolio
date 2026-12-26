@@ -19,6 +19,7 @@ describe('structured data for search engines', () => {
   it('links his real profiles and has his city', () => {
     expect(p.sameAs).toEqual(Object.values(profile.links).filter((u) => u && u !== '#'))
     expect(p.address.addressLocality).toBe(profile.location.split(',')[0].trim())
+    expect(p.address.addressCountry).toBe('IN')
   })
 
   it('leaves the phone number out', () => {

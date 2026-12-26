@@ -4,6 +4,7 @@ import { currentJob, profile } from '../data.js'
 import { hasWebGL } from '../device.js'
 import { useReducedMotion, useWide } from '../hooks.js'
 import { openingDue } from '../opening/state.js'
+import { useCaseStudyOpen } from '../caseStudyOpen.js'
 import { shortCompany } from '../text.js'
 import Chat from '../chat/Chat.jsx'
 import { LIGHT } from '../orb/orbTheme.js'
@@ -139,6 +140,16 @@ function HeroOrb({ visible: revealed, reduce, heroRef, onFail }) {
         <KairoOrb size={size} tail={tail} scrollApart={!reduce} onFail={onFail} onLight={onLight} paused={!revealed} />
       </div>
     </>
+  )
+}
+
+// The page's main heading, unless a case study is open (caseStudyOpen.js).
+function MainTitle() {
+  const Tag = useCaseStudyOpen() ? 'p' : 'h1'
+  return (
+    <Tag id="hero-title" className="sr-only">
+      {profile.name}, {ROLE}
+    </Tag>
   )
 }
 
@@ -296,9 +307,7 @@ export default function Hero({ onTour }) {
         ) : null}
       </div>
 
-      <h1 id="hero-title" className="sr-only">
-        {profile.name}, {ROLE}
-      </h1>
+      <MainTitle />
 
       <div className="hero-left">
         {/* Crisp name; the particle name lands exactly on this element, then dissolves.

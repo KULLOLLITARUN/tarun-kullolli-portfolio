@@ -1792,16 +1792,9 @@ html.has-cursor textarea {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-/* The whole card opens the case study: the title button is stretched over it. */
+/* The whole card opens the case study: the title link is stretched over it. */
 .holo-open {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 .holo-open::after {
   content: '';
@@ -1959,7 +1952,7 @@ html.has-cursor textarea {
   margin-bottom: var(--s-6);
   border-bottom: 1px solid var(--line);
 }
-.pd-head h3 {
+.pd-head h1 {
   text-wrap: balance;
   font-size: var(--fs-2xl);
   font-weight: 500;
@@ -1967,7 +1960,7 @@ html.has-cursor textarea {
   letter-spacing: -0.02em;
   padding-right: 52px; /* clear of the close button */
 }
-.pd-head h3:focus {
+.pd-head h1:focus {
   outline: none;
 }
 .pd-lead {
@@ -2102,7 +2095,7 @@ html.has-cursor textarea {
   gap: var(--s-5);
 }
 .pd-label {
-  margin-bottom: var(--s-2);
+  margin: 1.33em 0 var(--s-2);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);

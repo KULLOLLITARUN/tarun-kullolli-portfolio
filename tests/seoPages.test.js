@@ -1,8 +1,9 @@
 // The page built for each case study, the sitemap and robots.txt (server/seoPages.js).
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { experiments } from '../src/data.js'
 import { SITE } from '../server/site.js'
-import { projectMeta, projectPageHtml, projectPath, robotsTxt, sitemapXml } from '../server/seoPages.js'
+import { previewPath, projectMeta, projectPageHtml, projectPath, robotsTxt, sitemapXml } from '../server/seoPages.js'
 import { staticContentHtml } from '../server/staticContent.js'
 import { structuredDataJson } from '../server/structuredData.js'
 
@@ -26,6 +27,12 @@ const home = `<html><head>
   name="twitter:description"
   content="home"
 />
+<meta property="og:image" content="home.jpg" />
+<meta
+  property="og:image:alt"
+  content="home"
+/>
+<meta name="twitter:image" content="home.jpg" />
 <script type="application/ld+json">{"home":true}</script>
 </head><body><div id="root"><main class="static-content">home</main></div></body></html>`
 
@@ -33,7 +40,10 @@ describe('case study pages', () => {
   it.each(experiments.map((e) => [e.title, e]))('%s gets its own title, description and address', (_, p) => {
     const m = projectMeta(p)
     expect(m.title.length).toBeLessThanOrEqual(60)
-    expect(m.description.length).toBeLessThanOrEqual(160)
+    // Whole in search results: neither cut off nor too short to say anything.
+    expect(m.description).toMatch(/\.$/)
+    expect(m.description.length).toBeGreaterThanOrEqual(120)
+    expect(m.description.length).toBeLessThanOrEqual(155)
     expect(m.url).toBe(`${SITE}${projectPath(p)}`)
     const html = projectPageHtml(home, p)
     expect(html).toContain(`<title>${m.title.replace(/&/g, '&amp;')}</title>`)
@@ -43,10 +53,20 @@ describe('case study pages', () => {
     expect(html).not.toContain('{"home":true}')
     expect(html).toContain(`<h1>`)
     expect(html).toContain('SoftwareSourceCode')
+    expect(html).not.toContain('home.jpg')
+    expect(html).toContain(`property="og:image" content="${SITE}${previewPath(p)}"`)
+    expect(existsSync(`public/${previewPath(p)}`), 'run npm run previews').toBe(true)
+  })
+
+  it('name only real languages as programming languages', () => {
+    const html = projectPageHtml(home, experiments[0])
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+    expect(data.programmingLanguage).toEqual(['Python'])
+    expect(data.keywords).toContain('FastAPI')
   })
 
   it('have different titles, descriptions and addresses', () => {
-    for (const key of ['title', 'description', 'url']) {
+    for (const key of ['title', 'description', 'url', 'image']) {
       const all = experiments.map((p) => projectMeta(p)[key])
       expect(new Set(all).size, key).toBe(all.length)
     }

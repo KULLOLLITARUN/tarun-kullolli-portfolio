@@ -65,6 +65,7 @@ The dev server also serves `/api/chat`, mirroring the Vercel function, so the as
 | `npm run unused`      | Find unused files, exports and packages (Knip)                                                       |
 | `npm run format`      | Format the code with Prettier (`format:check` only checks)                                           |
 | `npm run smoke`       | Browser smoke test of the production build (run `npm run build` first; uses your installed Chrome)   |
+| `npm run previews`    | Make the link-preview picture of each case study (uses your installed Chrome)                        |
 | `npm run questions`   | Print the latest questions visitors asked Kairo (needs the Upstash variables)                        |
 | `npm run check-kairo` | Ask the live model 12 fixed questions and check each answer (uses the Groq allowance; a few minutes) |
 
@@ -99,6 +100,7 @@ All site content lives in [`src/data.js`](src/data.js): profile, projects, caree
 
 - **Project screenshots** go in `public/projects/` and are listed in each project's `shots` field.
 - **The resume PDF** behind the download buttons is `public/resume.pdf`, generated from the printed resume. After editing `data.js`, run `npm run build` then `npm run resume`, and commit the PDF.
+- **Link-preview pictures** of the case studies are in `public/previews/`. After changing a project's name, card line or screenshot, run `npm run previews` and commit them.
 - **Kairo's guide to the site** is in [`src/chat/siteGuide.js`](src/chat/siteGuide.js). Update it when a section or feature changes.
 
 ## Project structure

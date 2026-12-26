@@ -6,6 +6,7 @@ import { projectLinks } from '../links.js'
 import { openZoom } from '../zoom.js'
 import { StackFlow } from './Holo.jsx'
 import ProjectDemo from './ProjectDemo.jsx'
+import SafeScene from './SafeScene.jsx'
 
 // The screenshot as a lit 3D slab (ShotStage.jsx): desktop screens with WebGL only, loaded when a
 // case study opens. Everywhere else the plain image below is all there is.
@@ -49,9 +50,11 @@ function Shot({ shot: s, stage }) {
           </button>
         )}
         {stage && (
-          <Suspense fallback={null}>
-            <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} onLost={lost} />
-          </Suspense>
+          <SafeScene onFail={lost}>
+            <Suspense fallback={null}>
+              <ShotStage src={s.src} radius={6} hostRef={frame} reduce={reduce} onReady={ready} onLost={lost} />
+            </Suspense>
+          </SafeScene>
         )}
       </div>
       {s.caption && <figcaption>{s.caption}</figcaption>}

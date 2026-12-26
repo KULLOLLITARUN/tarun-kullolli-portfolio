@@ -14,6 +14,7 @@ import Opening from './Opening.jsx'
 import OrbGather from './OrbGather.jsx'
 import OrbToClock from './OrbToClock.jsx'
 import RoleDots from './RoleDots.jsx'
+import SafeScene from './SafeScene.jsx'
 
 // "AI Engineer at Quintesys, Bangalore"
 const ROLE = `${currentJob.title} at ${shortCompany(currentJob.org)}, ${profile.location.split(',')[0]}`
@@ -289,21 +290,23 @@ export default function Hero({ onTour }) {
         ) : null}
         {/* Loading the scene is heavy, so "Welcome" gets going first. */}
         {particles && fontsReady && film !== 'starting' ? (
-          <Suspense fallback={null}>
-            <ParticleScene
-              split={split}
-              resolved={resolved}
-              nameAnchor={nameRef}
-              reduce={reduce}
-              wide={wide}
-              // Move aside as soon as the golden sweep (2.4s) has crossed the name.
-              onFormed={() => {
-                splitTimer.current = setTimeout(() => setSplit(true), 2400)
-              }}
-              onSwept={() => setResolved(true)}
-              onLost={onLost}
-            />
-          </Suspense>
+          <SafeScene onFail={onLost}>
+            <Suspense fallback={null}>
+              <ParticleScene
+                split={split}
+                resolved={resolved}
+                nameAnchor={nameRef}
+                reduce={reduce}
+                wide={wide}
+                // Move aside as soon as the golden sweep (2.4s) has crossed the name.
+                onFormed={() => {
+                  splitTimer.current = setTimeout(() => setSplit(true), 2400)
+                }}
+                onSwept={() => setResolved(true)}
+                onLost={onLost}
+              />
+            </Suspense>
+          </SafeScene>
         ) : null}
       </div>
 

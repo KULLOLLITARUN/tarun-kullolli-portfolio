@@ -370,6 +370,21 @@ try {
     await ctx.close()
   }
 
+  // The 3D scenes are decoration: when their files can't be loaded, the page and a case study still show.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await seenOpening(ctx)
+    await ctx.route(/(ParticleScene|ShotStage)-.*\.js/, (r) => r.abort())
+    const page = await ctx.newPage()
+    await page.goto(URL, { waitUntil: 'load' })
+    const named = await page.waitForSelector('.hero-name.is-resolved', { timeout: 8000 }).catch(() => null)
+    check(!!named && (await page.locator('.nav').isVisible()), 'without the 3D sky: the page and the name still show')
+    await page.goto(`${URL}work/archiva`, { waitUntil: 'load' })
+    await page.waitForTimeout(1500)
+    check(await page.locator('.pd-shot img').isVisible(), 'without the 3D screenshot: the plain picture shows')
+    await ctx.close()
+  }
+
   // Project walk-throughs.
   for (const slug of ['archiva', 'pbiscan', 'markpull']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })

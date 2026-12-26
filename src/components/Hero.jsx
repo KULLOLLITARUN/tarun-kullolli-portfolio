@@ -159,9 +159,9 @@ export default function Hero({ onTour }) {
   const [split, setSplit] = useState(() => reduce || !particles)
   // Phase 3 ("resolved"): the particles hand over to the crisp, solid name.
   const [resolved, setResolved] = useState(() => reduce || !particles)
-  // Before phase 1, on a visitor's first load on a laptop, the opening (src/opening) covers the page. It is
+  // Before phase 1, on a visitor's first load, the opening (src/opening) covers the page. It is
   // 'starting', 'playing', then 'leaving' while the name forms, or 'cut' when it is skipped.
-  const [film, setFilm] = useState(() => (wide && particles && !reduce && openingDue() ? 'starting' : null))
+  const [film, setFilm] = useState(() => (particles && !reduce && openingDue() ? 'starting' : null))
   const [skippable] = useState(!!film)
   const covered = film === 'starting' || film === 'playing'
   const onFilmStart = useCallback(() => setFilm((f) => (f === 'starting' ? 'playing' : f)), [])
@@ -190,17 +190,17 @@ export default function Hero({ onTour }) {
     return () => document.documentElement.classList.remove('is-opening')
   }, [covered])
 
-  // On that first load any key, click, tap or turn of the wheel skips to the page, and so does making the
-  // window too narrow for the orb.
+  // On that first load any key, click, tap or turn of the wheel skips to the page, and so does turning
+  // a tablet, which swaps the orb and the clock.
   useEffect(() => {
     if (!skippable || split) return
-    const narrow = window.matchMedia('(max-width: 899px)')
+    const turned = window.matchMedia('(max-width: 899px)')
     const events = ['pointerdown', 'keydown', 'wheel']
     for (const e of events) window.addEventListener(e, endIntro, { passive: true })
-    narrow.addEventListener('change', endIntro)
+    turned.addEventListener('change', endIntro)
     return () => {
       for (const e of events) window.removeEventListener(e, endIntro)
-      narrow.removeEventListener('change', endIntro)
+      turned.removeEventListener('change', endIntro)
     }
   }, [skippable, split, endIntro])
 

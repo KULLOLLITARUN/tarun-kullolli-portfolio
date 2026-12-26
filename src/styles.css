@@ -1523,6 +1523,15 @@ html.has-cursor textarea {
     min-height: 980px;
   }
 }
+/* Held upright, a tablet is taller than the hero: the top of the next section waits until the name moves aside. */
+@media screen and (min-width: 641px) and (max-width: 899px) {
+  .js .hero.intro + * {
+    transition: opacity 900ms var(--ease);
+  }
+  .js .hero.intro:not(.is-split) + * {
+    opacity: 0;
+  }
+}
 /* Short phones (about 640-720px tall): a smaller name and Kairo. */
 @media (max-width: 899px) and (max-height: 720px) {
   .hero {

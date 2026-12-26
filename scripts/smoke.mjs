@@ -123,7 +123,7 @@ try {
     await ctx.close()
   }
 
-  // The opening: once per visit, on laptops only, and any key, click or turn of the wheel skips it.
+  // The opening: once per visit, on laptops and tablets, and any key, click or turn of the wheel skips it.
   {
     const visit = async (path = '', options = {}) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options })
@@ -170,7 +170,24 @@ try {
       check((await film(page)) === 0, `opening: not ${name}`)
       await ctx.close()
     }
+    // Held upright, a tablet shows the top of the next section under the hero.
+    const upright = async () => {
+      const options = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }
+      const { ctx, page, errors } = await visit('', options)
+      const next = (o) =>
+        page.waitForFunction((o) => getComputedStyle(document.querySelector('#experiments')).opacity === o, o)
+      await nav(page, '0')
+      await next('0')
+      check((await film(page)) === 1, 'opening: plays on an upright tablet, with the next section out of sight')
+      await page.touchscreen.tap(400, 400)
+      await page.waitForSelector('.hero-name.is-resolved', { timeout: 3000 })
+      await arrived(page)
+      await next('1')
+      check(errors.length === 0, `opening: a tap skips to the page on a tablet ${errors[0] ?? ''}`)
+      await ctx.close()
+    }
     await whole()
+    await upright()
     await skipped('a key', (page) => page.keyboard.press('Tab'))
     await skipped('a click', (page) => page.mouse.click(400, 400))
     await skipped('scrolling', (page) => page.mouse.wheel(0, 200))

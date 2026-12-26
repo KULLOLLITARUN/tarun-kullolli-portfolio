@@ -22,12 +22,12 @@ const sweepX = (k) => -8 + 16 * (0.5 - 0.5 * Math.cos(Math.PI * k))
 // The name's place during the intro (a), and after it has moved aside (b) until the real element has
 // been measured. World units: the camera is at z = 10 with a 35° field of view.
 function places({ width: w, height: h }, wide) {
-  if (wide)
-    return {
-      a: { x: 0, y: h * 0.05, s: Math.min(1, (w * 0.84) / TEXT_W) },
-      b: { x: -w * 0.25, y: h * 0.11, s: Math.min((w * 0.38) / TEXT_W, h * 0.05) },
-    }
-  return { a: { x: 0, y: h * 0.08, s: (w * 0.8) / TEXT_W }, b: { x: 0, y: h * 0.31, s: (w * 0.56) / TEXT_W } }
+  return {
+    a: { x: 0, y: h * 0.05, s: Math.min(1, (w * 0.84) / TEXT_W) }, // the opening ends here too (film.js)
+    b: wide
+      ? { x: -w * 0.25, y: h * 0.11, s: Math.min((w * 0.38) / TEXT_W, h * 0.05) }
+      : { x: 0, y: h * 0.31, s: (w * 0.56) / TEXT_W },
+  }
 }
 
 const vectors = (Type, n) => Array.from({ length: n }, () => new Type())

@@ -28,11 +28,7 @@ uniform float uTime;
 uniform float uProgress;
 uniform float uSplit;
 uniform float uFade;
-// After the opening the particles start as its globe (film.js): 1 = yes, its turn, size and colour.
-uniform float uGlobe;
-uniform float uTurn;
-uniform float uGrow;
-uniform vec3 uTint;
+uniform float uGrow; // the size of the ball they start as, 0…1: it comes closer during the opening (film.js)
 uniform vec2 uMouse;
 uniform float uSize;
 uniform float uPixelRatio;
@@ -72,7 +68,6 @@ uniform float uBtnCount;
 attribute vec2 aWord;
 attribute vec3 aTarget;
 attribute vec3 aStart;
-attribute float aLand;
 attribute float aRand;
 attribute float aDelay;
 attribute float aCardSel;
@@ -159,17 +154,15 @@ void main() {
   float p = clamp((uProgress - aDelay * 0.55) / 0.45, 0.0, 1.0);
   p = p * p * p * (p * (p * 6.0 - 15.0) + 10.0);
   vec3 s = aStart;
-  s.xz = rot(mix(uTime * 0.25, uTurn, uGlobe)) * s.xz;
-  s.yz = rot(mix(0.4, -0.3, uGlobe)) * s.yz;
-  // The globe's far side and its seas are dim.
-  float globeLight = mix(1.0, (0.06 + 0.94 * smoothstep(-0.25, 0.9, s.z)) * mix(0.3, 1.0, aLand), uGlobe);
+  s.xz = rot(uTime * 0.25) * s.xz;
+  s.yz = rot(0.4) * s.yz;
   s *= uGrow;
   vec3 target = mix(position, aTarget, uSplit);
   vec3 pos = mix(s, target, p);
   pos.z += sin(p * 3.14159) * (aRand - 0.5) * 3.0;
   // Mid-split particles lift off the plane, then settle again.
   pos.z += sin(uSplit * 3.14159) * (aRand - 0.5) * 1.6;
-  pos.xy += vec2(sin(uTime * 0.9 + aRand * 60.0), cos(uTime * 0.7 + aRand * 45.0)) * mix(mix(0.03, 0.012 * uGrow, uGlobe), 0.005, p);
+  pos.xy += vec2(sin(uTime * 0.9 + aRand * 60.0), cos(uTime * 0.7 + aRand * 45.0)) * mix(0.03 * uGrow, 0.005, p);
 
   // ── Journey: a river of particles flowing from the name to each card ──
   // Only runs once the journey is on (uCount > 0). During the intro every particle skips it, so
@@ -272,8 +265,7 @@ void main() {
   // The name is white; once the particles leave it they turn mostly the cards' glass colour (cyan in
   // Night) with 40% accent mixed in, so the stream shares the orb's colour; about 1 in 8 is pure accent.
   float journeyT = uCount > 0.5 ? smoothstep(0.0, 0.2, dd) : 0.0;
-  vec3 white = mix(uTint, vec3(0.96), mix(1.0, smoothstep(0.0, 0.7, p), uGlobe));
-  vec3 col = mix(white, mix(uGlass, uAccent, 0.4), journeyT); // part glass, part accent: one colour story with the orb
+  vec3 col = mix(vec3(0.96), mix(uGlass, uAccent, 0.4), journeyT); // part glass, part accent: one colour story with the orb
   col = mix(col, uAccent, step(0.88, aRand) * smoothstep(0.0, 0.15, dd));
   // Particles forming the finale word turn its accent colour as they settle into it.
   col = mix(col, uAccent, (1.0 - kind) * smoothstep(0.5, 1.0, e4));
@@ -304,7 +296,7 @@ void main() {
   // Particles that land on a card's face (not its outline) dim to 30% as they arrive, so the text
   // stays calm while the card is still fading in. The glowing outline and the onward legs are unchanged.
   float face = (1.0 - edge) * smoothstep(0.85, 1.0, e) * (1.0 - e2);
-  vAlpha = ((0.6 + 0.4 * aRand) * shimmer + scan * 0.6 + edge * cc * 0.3) * max(uFade, spot) * handover * (1.0 + 0.35 * flight) * lateVis * mix(1.0, 0.3, face) * mix(globeLight, 1.0, smoothstep(0.0, 0.35, p));
+  vAlpha = ((0.6 + 0.4 * aRand) * shimmer + scan * 0.6 + edge * cc * 0.3) * max(uFade, spot) * handover * (1.0 + 0.35 * flight) * lateVis * mix(1.0, 0.3, face) * mix(mix(0.2, 1.0, uGrow), 1.0, p);
   vForce = scan * 0.5 * uScanGold;
 }
 `

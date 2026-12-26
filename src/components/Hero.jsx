@@ -160,7 +160,7 @@ export default function Hero({ onTour }) {
   // Phase 3 ("resolved"): the particles hand over to the crisp, solid name.
   const [resolved, setResolved] = useState(() => reduce || !particles)
   // Before phase 1, on a visitor's first load on a laptop, the opening (src/opening) covers the page. It is
-  // 'starting', 'playing', then 'leaving' while the name forms from its globe, or 'cut' when it is skipped.
+  // 'starting', 'playing', then 'leaving' while the name forms, or 'cut' when it is skipped.
   const [film, setFilm] = useState(() => (wide && particles && !reduce && openingDue() ? 'starting' : null))
   const [skippable] = useState(!!film)
   const covered = film === 'starting' || film === 'playing'

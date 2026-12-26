@@ -1,37 +1,42 @@
 import { clamp01, rnd, smoothstep, TAU } from '../math.js'
 import { themeState } from '../theme.js'
-import { circle, comet, glow, mix, rgba, RING, WHITE } from './brush.js'
+import { circle, glow, mix, rgba, RING, WHITE } from './brush.js'
 import { createInk } from './ink.js'
-import { GLOBE_SPIN, opening } from './state.js'
+import { opening } from './state.js'
 import { showWelcome } from './welcome.js'
 
-// Draws the opening: "Welcome" in a ring (welcome.js), the ring thrown open, a tunnel of light, and the globe at its
-// end. The globe's dots are the name's own particles (NameField.jsx), drawn by the scene above this canvas.
-// Lengths are in units of the globe (its radius is GLOBE), from the globe's middle.
+// Runs the opening: "Welcome" in a dial (welcome.js), its rings thrown open, a tunnel of light, and at its end
+// the ball of dots that becomes the name (NameField.jsx), drawn by the scene above this canvas. Lengths are in
+// units of that ball (its radius is BALL), from its middle.
 
 // Seconds. The word is complete at 1 s and stays readable until the ring lights up.
 const AT = {
   lit: 1.75, // the ring lights up; waits here until the particle scene is ready
   burst: 2.05,
   travel: [2, 4.5],
-  globe: [3.2, 4.5],
-  comet: [4.15, 5],
-  fly: 4.95, // the globe lets go of its dots
-  end: 6.45, // its rim is out
+  ball: [3.2, 4.5], // the ball of dots comes closer
+  fly: 4.95, // its dots leave to write the name
+  end: 6.15, // the sky is back
 }
 const MAX_WAIT_S = 3 // for the particle scene
-const MAX_TOTAL_S = 10 // until the globe lets go: a computer too slow for the film gets the page instead
+const MAX_TOTAL_S = 10 // until the dots leave: a computer too slow for the film gets the page instead
 const MAX_DPR = 1.5
 
-const GLOBE = 260
+const BALL = 260
 const FOCAL = 430
 const FAR = 15
 const TRIP = 17 // how deep the tunnel is
-const FACING = (-66 * Math.PI) / 180 // the side of the globe that faces the visitor when it lets go
 
 const during = ([from, to], t) => clamp01((t - from) / (to - from))
-// How far along the tunnel (0…1): off slowly, faster, and slowing down at the globe.
+// How far along the tunnel (0…1): off slowly, faster, and slowing down at the ball.
 const travelled = (t) => smoothstep(0, 1, during(AT.travel, t) ** 1.35)
+
+// One unit in pixels: the ball is 1.725 of the scene's 6.306 units of height, and smaller where the window is
+// too narrow for the name (NameField.jsx, places).
+export function filmUnit(w, h) {
+  const unit = h / 6.306
+  return (1.725 * unit * Math.min(1, ((w / unit) * 0.84) / 10)) / BALL
+}
 
 // Broken rings at their own depth: thin lines, wide glassy blocks and rows of ticks.
 const createRings = () =>
@@ -79,26 +84,18 @@ function drawFlash(g, t, colour) {
   circle(g, RING, 11, rgba(mix(colour, WHITE, 0.45), 0.95 * alpha))
 }
 
-// The dark ball behind the dots, and its rim.
-function drawGlobe(g, radius, colour, alpha) {
+// Darkness behind the ball, so the tunnel does not show through it.
+function drawShade(g, radius, alpha) {
   if (radius <= 1 || alpha <= 0) return
-  const disc = (fill) => {
-    g.fillStyle = fill
-    g.beginPath()
-    g.arc(0, 0, radius, 0, TAU)
-    g.fill()
-  }
+  const shade = g.createRadialGradient(0, 0, radius * 0.8, 0, 0, radius * 1.15)
+  shade.addColorStop(0, rgba([0, 0, 0], 0.9 * alpha))
+  shade.addColorStop(1, rgba([0, 0, 0], 0))
   g.globalCompositeOperation = 'source-over'
-  disc(rgba([1, 6, 16], 0.94 * alpha))
+  g.fillStyle = shade
+  g.beginPath()
+  g.arc(0, 0, radius * 1.15, 0, TAU)
+  g.fill()
   g.globalCompositeOperation = 'lighter'
-  const haze = g.createRadialGradient(0, 0, radius * 0.55, 0, 0, radius)
-  haze.addColorStop(0, rgba(colour, 0.04 * alpha))
-  haze.addColorStop(1, rgba(colour, 0.42 * alpha))
-  disc(haze)
-  circle(g, radius, radius * 0.13, rgba(colour, 0.09 * alpha))
-  circle(g, radius, radius * 0.05, rgba(colour, 0.2 * alpha))
-  circle(g, radius, 2.2, rgba(mix(colour, WHITE, 0.45), 0.95 * alpha))
-  glow(g, radius * 2, colour, 0.3 * alpha)
 }
 
 // ---- The tunnel, drawn by the graphics card (ink.js). `reach` is the distance to the screen's corner. ----
@@ -147,10 +144,10 @@ function drawTunnel(ink, { rings, streaks }, t, colour, reach) {
     ink.line(q.x * tail, q.y * tail, q.x * head, q.y * head, w, pale, al * 0.05, al)
   }
 
-  // "Welcome"'s ring, thrown open past the edges.
+  // The lit ring round "Welcome", thrown open past the edges.
   const k = clamp01((t - AT.burst) / 0.65)
   if (k > 0 && k < 1) {
-    const r = RING * (1 + 7.5 * k ** 1.6)
+    const r = RING * (1 + 4.7 * k ** 1.6)
     const w = 7 + 60 * k
     const al = 0.85 * (1 - k) ** 0.8
     ink.arc(r - w, r, 0, TAU, bright, 0, al)
@@ -159,8 +156,8 @@ function drawTunnel(ink, { rings, streaks }, t, colour, reach) {
 }
 
 // Plays the film on `canvas`, with "Welcome" in `host` above it. onStart: "Welcome" is moving, so the
-// particle scene may load; onFly: the globe has let go of its dots, so the page may come in; onEnd: the
-// last of it has faded; onFail: it cannot go on. Returns a function that stops it.
+// particle scene may load; onFly: the dots are leaving, so the page may come in; onEnd: the last of it has
+// faded; onFail: it cannot go on. Returns a function that stops it.
 export function playOpening(canvas, host, { onStart, onFly, onEnd, onFail }) {
   const g = canvas.getContext('2d')
   const ink = createInk()
@@ -174,10 +171,7 @@ export function playOpening(canvas, host, { onStart, onFly, onEnd, onFail }) {
   const fit = () => {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight]
     const dpr = Math.min(MAX_DPR, Math.max(1, window.devicePixelRatio))
-    // The globe on screen: the scene's shell of particles, 1.725 of its 6.306 units of height, and
-    // smaller where the window is too narrow for the name (NameField.jsx, places).
-    const unit = h / 6.306
-    const k = (1.725 * unit * Math.min(1, ((w / unit) * 0.84) / 10)) / GLOBE
+    const k = filmUnit(w, h)
     host.style.setProperty('--unit', `${k}px`)
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
@@ -210,13 +204,7 @@ export function playOpening(canvas, host, { onStart, onFly, onEnd, onFail }) {
     glow(g, 420, colour, 0.5 * lit + 0.2 * trip)
     drawFlash(g, t, colour)
 
-    const radius = GLOBE * opening.grow
-    drawGlobe(g, radius, colour, 1 - smoothstep(0.25, AT.end - AT.fly, flown))
-    const round = during(AT.comet, t)
-    if (round > 0 && round < 1) {
-      const alpha = smoothstep(0, 0.2, round) * (1 - smoothstep(0.7, 1, round))
-      comet(g, radius * 1.08, -2.4 + round * 4.6, 0.12 + 0.5 * round, 9, colour, alpha, 0)
-    }
+    drawShade(g, BALL * opening.grow, 1 - smoothstep(-0.1, 0.5, flown))
   }
 
   let raf = 0
@@ -244,8 +232,7 @@ export function playOpening(canvas, host, { onStart, onFly, onEnd, onFail }) {
     } else waited += real
     if (waited > MAX_WAIT_S || (!flown && total > MAX_TOTAL_S)) return onFail()
 
-    opening.grow = smoothstep(...AT.globe, t) ** 1.5
-    opening.turn = FACING + (AT.fly - t) * GLOBE_SPIN
+    opening.grow = smoothstep(...AT.ball, t) ** 1.5
     // A little of the sky round the word once the scene is there, none in the tunnel, all of it as the dots leave.
     if (opening.ready) stars = Math.min(1, stars + real / 0.6)
     const start = 0.22 * smoothstep(0, 1, stars) * (1 - smoothstep(AT.burst, AT.burst + 0.3, t))

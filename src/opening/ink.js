@@ -1,5 +1,5 @@
 // Lines and arcs of light, drawn by the graphics card in one go: the tunnel has thousands a frame, too
-// many for a 2D canvas. Positions are the film's own (film.js), measured from the middle of the globe.
+// many for a 2D canvas. Positions are the film's own (film.js), measured from the middle of the ball of dots.
 
 const VERTEX = `
 attribute vec2 aAt;
@@ -8,7 +8,7 @@ uniform vec2 uScale;
 varying vec4 vColour;
 void main() {
   vColour = aColour;
-  gl_Position = vec4(aAt * uScale + vec2(0.0, 0.1), 0.0, 1.0); // the globe's middle is 45% down the screen
+  gl_Position = vec4(aAt * uScale + vec2(0.0, 0.1), 0.0, 1.0); // 45% down the screen
 }`
 const FRAGMENT = `
 precision mediump float;

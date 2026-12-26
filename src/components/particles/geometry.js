@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { profile } from '../../data.js'
-import { globePoint } from '../../opening/land.js'
 import { themeState } from '../../theme.js'
 import { namePoints, wordPoints } from './letters.js'
 import { orbPalette, paintOrbs, paintStars, starPalette } from './palette.js'
@@ -15,12 +14,10 @@ function geometry(attributes) {
 }
 
 // The name's particles. Besides the two layouts of the name, each one knows where it starts (a shell
-// round the middle; after the opening, a globe with most of its dots on land) and where it lands on a
-// card and in the Contact word later in the journey.
-export function nameGeometry(wide, globe) {
+// round the middle) and where it lands on a card and in the Contact word later in the journey.
+export function nameGeometry(wide) {
   const { a, b, delay, count } = namePoints(profile.name.toUpperCase().split(' '), wide ? 10000 : 6000)
   const start = new Float32Array(count * 3)
-  const land = new Float32Array(count)
   const rand = new Float32Array(count)
   const cardSel = new Float32Array(count)
   const uv = new Float32Array(count * 2)
@@ -32,14 +29,7 @@ export function nameGeometry(wide, globe) {
     const y = 1 - (i / (count - 1)) * 2
     const r = Math.sqrt(1 - y * y)
     const R = 1.7 + (Math.random() - 0.5) * 0.18
-    if (globe) {
-      land[i] = Math.random() < 0.88 ? 1 : 0
-      const size = 1.7 * (0.99 + Math.random() * 0.02)
-      start.set(
-        globePoint(!!land[i]).map((v) => v * size),
-        i * 3,
-      )
-    } else start.set([Math.cos(golden * i) * r * R, y * R, Math.sin(golden * i) * r * R], i * 3)
+    start.set([Math.cos(golden * i) * r * R, y * R, Math.sin(golden * i) * r * R], i * 3)
     rand[i] = Math.random()
     cardSel[i] = Math.random()
     // 55% land on the card's outline, the rest inside it.
@@ -61,7 +51,6 @@ export function nameGeometry(wide, globe) {
     position: [a, 3],
     aTarget: [b, 3],
     aStart: [start, 3],
-    aLand: [land, 1],
     aRand: [rand, 1],
     aDelay: [delay, 1],
     aCardSel: [cardSel, 1],

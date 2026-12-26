@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { globePoint, isLand } from '../src/opening/land.js'
+import { filmUnit } from '../src/opening/film.js'
 import { THEMES } from '../src/theme.js'
 
 // A stand-in browser: where the visitor arrives, and this visit's storage.
@@ -58,33 +58,12 @@ describe('what the particle scene is told', () => {
   })
 })
 
-describe('the globe', () => {
-  it('knows land from sea', () => {
-    for (const [lon, lat] of [
-      [77.6, 13], // Bangalore
-      [2.3, 48.8], // Paris
-      [-100, 40], // the United States
-      [-55, -10], // Brazil
-      [25, 0], // central Africa
-      [134, -25], // Australia
-    ])
-      expect(isLand(lon, lat), `${lon}, ${lat}`).toBe(true)
-    for (const [lon, lat] of [
-      [-30, 0], // the Atlantic
-      [-150, 0], // the Pacific
-      [75, -30], // the Indian Ocean
-    ])
-      expect(isLand(lon, lat), `${lon}, ${lat}`).toBe(false)
-  })
-
-  it('puts dots on a ball, on land or at sea as asked', () => {
-    for (const land of [true, false])
-      for (let i = 0; i < 50; i++) {
-        const [x, y, z] = globePoint(land)
-        expect(Math.hypot(x, y, z)).toBeCloseTo(1)
-        const degrees = 180 / Math.PI
-        expect(isLand(Math.atan2(x, z) * degrees, Math.asin(y) * degrees)).toBe(land)
-      }
+describe('the size of the film', () => {
+  it('follows the height of the window, and shrinks where the name would not fit', () => {
+    const wide = filmUnit(1920, 950)
+    expect(wide * 260).toBeCloseTo(259.9, 0)
+    expect(filmUnit(1920, 475)).toBeCloseTo(wide / 2)
+    expect(filmUnit(1000, 950)).toBeLessThan(wide)
   })
 })
 

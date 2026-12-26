@@ -2,15 +2,16 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { experiments, projectsWith, skills } from '../data.js'
 import { projectSlug } from '../projectSlug.js'
 
-// On the map: the skills a project shows. The others are named in one line under it.
-const groups = skills
-  .map((g) => ({ ...g, items: g.items.filter((name) => projectsWith(name).length) }))
-  .filter((g) => g.items.length)
-const others = skills.flatMap((g) => g.items).filter((name) => !projectsWith(name).length)
-// The first group on the left of the projects, the others on the right.
+// In each group the skills a project shows come first; the others have a hollow star and no lines.
+const shown = (name) => projectsWith(name).length > 0
+const groups = skills.map((g) => ({
+  ...g,
+  items: [...g.items.filter(shown), ...g.items.filter((name) => !shown(name))],
+}))
+// The first and last groups on the left of the projects, the others on the right: about as many on each side.
 const SIDES = [
-  ['left', groups.slice(0, 1)],
-  ['right', groups.slice(1)],
+  ['left', [groups[0], ...groups.slice(1).slice(-1)]],
+  ['right', groups.slice(1, -1)],
 ]
 const all = groups.flatMap((g) => g.items)
 const usedBy = (project) => all.filter((name) => projectsWith(name).includes(project))
@@ -102,11 +103,11 @@ export default function SkillMap() {
         <p className="sky-note">
           {chosen ? (
             <>
-              {chosen.title} uses {usedBy(chosen).length} of these.{' '}
+              {chosen.title} uses {usedBy(chosen).length} of these skills.{' '}
               <a href={`#project/${projectSlug(chosen)}`}>Read the case study</a>
             </>
           ) : (
-            'The brighter the star, the more projects use it. Pick a project to see the skills behind it.'
+            'The brighter the star, the more projects use it. Hollow stars are other skills I have. Pick a project to see the skills behind it.'
           )}
         </p>
         {SIDES.map(([side, list]) => (
@@ -120,15 +121,19 @@ export default function SkillMap() {
                     return (
                       <li
                         key={name}
-                        className={`sky-skill${lit(litSkill(name))}`}
+                        className={`sky-skill${shown(name) ? '' : ' is-hollow'}${lit(litSkill(name))}`}
                         style={{ '--n': projects.length }}
-                        onPointerEnter={(ev) => ev.pointerType === 'mouse' && setPointed({ skill: name })}
+                        onPointerEnter={(ev) =>
+                          ev.pointerType === 'mouse' && shown(name) && setPointed({ skill: name })
+                        }
                         onPointerLeave={() => setPointed(null)}
                       >
                         <span className="sky-star" data-star={name} aria-hidden="true" />
                         <span>
                           {name}
-                          <span className="sr-only">, used in {projects.map((e) => e.title).join(', ')}</span>
+                          {shown(name) && (
+                            <span className="sr-only">, used in {projects.map((e) => e.title).join(', ')}</span>
+                          )}
                         </span>
                       </li>
                     )
@@ -139,7 +144,6 @@ export default function SkillMap() {
           </div>
         ))}
       </div>
-      {others.length > 0 && <p className="sky-also">Also worked with: {others.join(', ')}.</p>}
     </div>
   )
 }

@@ -175,3 +175,23 @@ alike. Two separate runs one after the other are useless on a laptop: the later 
   of anything on the orb clock are stretched the same way.
 - Replacing the five radial gradients per redraw with sprites: five calls, not the bottleneck.
 - Lowering the 30 fps redraw cap further: already decided in `aa29009`.
+
+## The opening, and the glow's shaders (branch `welcome-opening`, December 2026)
+
+How it was measured: headless Chrome with the graphics card on (`--use-angle=d3d11`), 1920x950, production
+builds, a new browser for each run, old and new build in turn, two runs each. The old build is `087f914`.
+
+| Idea                                                                                                                                 | Commit      | Before                                                                                                                             | After                                                                                                                                                 | Verdict | Why                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Load the glow before the first frame and compile the scene's shaders for the surface it draws on (`Precompile`, `ParticleScene.jsx`) | this branch | longest frame of the intro 1,382-1,399 ms; Lighthouse desktop blocking time 1,590-1,610 ms, score 70 (with no opening in the page) | longest frame 416-433 ms; blocking time 640-740 ms, score 72-74, speed index 1.3-1.5 s against 1.2 s (with the opening); phone unchanged (90, 400 ms) | kept    | three.js keeps a separate program per kind of surface. The shaders were compiled for the screen, then again, on the main thread, when the glow arrived. The opening put that stall in the middle of the tunnel, where it was easy to see. |
+
+These two builds also differ by the opening itself, so the figures are for the branch as a whole. In a
+single pair of runs of the opening with and without this change, its longest frame was 566-718 ms and then 200 ms.
+Both sets were taken while the name animation ran at twice its speed on laptops; it has since gone back to its
+normal speed. One run after that: longest frame 200 ms.
+
+"Welcome" then lagged: the scene loads while it shows, and each long task froze the ring and the letters. It
+was drawn on a canvas by the main thread. Now each piece is painted once and the browser animates it on its
+compositor (`src/opening/welcome.js`), and the scene starts loading only once it is moving. Longest gap
+between pictures shown on screen in the first 4.8 s (Chrome trace, `Display::DrawAndSwap`, two runs each):
+production build 176-205 ms before, 33-49 ms after; dev server 251-268 ms before, 39-46 ms after. Kept.

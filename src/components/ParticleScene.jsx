@@ -1,11 +1,11 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { WebGLRenderTarget } from 'three'
+import { opening } from '../opening/state.js'
 import NameField from './particles/NameField.jsx'
 import { createQualityGovernor } from '../orb/adaptiveQuality.js'
 import ShootingStars from './particles/ShootingStars.jsx'
 import StarField from './particles/StarField.jsx'
-
-const Glow = lazy(() => import('./Glow.jsx'))
 
 // The pointer in -1…1, read from the window because the canvas sits underneath the page.
 function usePointer() {
@@ -61,25 +61,38 @@ function AdaptiveResolution() {
 
 // Compiles the shaders before the first frame. Left to that frame, compiling holds the page for more
 // than half a second; compileAsync lets the GPU process do it. The timer starts the scene anyway if it
-// never finishes.
-function Precompile({ onDone }) {
+// never finishes. The glow draws the scene onto a surface of its own, which needs its own version of every
+// shader, so it is loaded first and the shaders are compiled for such a surface.
+function Precompile({ glow, onDone }) {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   useEffect(() => {
     let alive = true
-    const done = () => alive && onDone()
+    let Glow = null
+    let surface = null
+    const done = () => alive && onDone(() => Glow)
     const timer = setTimeout(done, 1500)
-    try {
-      gl.compileAsync(scene, camera).then(done, done)
-    } catch {
-      done()
+    const compile = () => {
+      if (!alive) return
+      if (Glow) gl.setRenderTarget((surface = new WebGLRenderTarget(1, 1)))
+      try {
+        return gl.compileAsync(scene, camera)
+      } finally {
+        gl.setRenderTarget(null)
+      }
     }
+    const loading = glow ? import('./Glow.jsx').then((m) => (Glow = m.default)) : Promise.resolve()
+    loading
+      .catch(() => {}) // no glow, then
+      .then(compile)
+      .then(done, done)
     return () => {
       alive = false
       clearTimeout(timer)
+      surface?.dispose()
     }
-  }, [gl, scene, camera, onDone])
+  }, [gl, scene, camera, glow, onDone])
   return null
 }
 
@@ -99,11 +112,24 @@ function WatchContext({ onLost }) {
   return null
 }
 
+// Tells the opening that the scene is running, once its first few (slow) frames are done.
+function Ready() {
+  const frames = useRef(0)
+  useFrame(() => {
+    if (++frames.current > 5) opening.ready = true
+  })
+  return null
+}
+
 // The particle sky behind the page and the name that forms in it (desktop and tablet; Hero.jsx decides).
 export default function ParticleScene({ split, resolved, nameAnchor, reduce, wide, onFormed, onSwept, onLost }) {
   const ndc = usePointer()
   const [compiled, setCompiled] = useState(false)
-  const [onCompiled] = useState(() => () => setCompiled(true))
+  const [Glow, setGlow] = useState(null) // on wide screens
+  const [onCompiled] = useState(() => (glow) => {
+    setGlow(glow)
+    setCompiled(true)
+  })
   return (
     <Canvas
       camera={{ position: [0, 0, 10], fov: 35 }}
@@ -113,7 +139,7 @@ export default function ParticleScene({ split, resolved, nameAnchor, reduce, wid
     >
       <WatchContext onLost={onLost} />
       <AdaptiveResolution />
-      <Precompile onDone={onCompiled} />
+      <Precompile glow={wide && !reduce} onDone={onCompiled} />
       <StarField ndc={ndc} wide={wide} reduce={reduce} split={split} />
       {!reduce && <ShootingStars />}
       <NameField
@@ -127,11 +153,8 @@ export default function ParticleScene({ split, resolved, nameAnchor, reduce, wid
         onFormed={onFormed}
         onSwept={onSwept}
       />
-      {wide && !reduce && (
-        <Suspense fallback={null}>
-          <Glow />
-        </Suspense>
-      )}
+      {Glow && wide && !reduce && <Glow />}
+      {compiled && <Ready />}
     </Canvas>
   )
 }

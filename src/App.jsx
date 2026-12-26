@@ -13,6 +13,7 @@ import RecruiterView from './components/RecruiterView.jsx'
 import PrintResume from './components/PrintResume.jsx'
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'))
 const Tour = lazy(() => import('./components/Tour.jsx'))
+import { openingSeen } from './opening/state.js'
 import { applyTheme, availableThemes, recruiterTheme, setTheme, storedTheme } from './theme.js'
 import { recruiterFromSearch } from './urlFlags.js'
 import { SECTIONS } from './chat/commands.js'
@@ -64,6 +65,11 @@ export default function App() {
       toastTimer.current = setTimeout(() => setToast(null), TOAST_FADE_MS)
     }, 2400)
   }, [])
+
+  // Leaving recruiter mode goes straight to the page, not through the opening.
+  useEffect(() => {
+    if (recruiter) openingSeen()
+  }, [recruiter])
 
   // Time-of-day themes (Kairo's alarm): recruiter mode stays on the plain Night colours, except
   // that a chosen light theme (Day) carries over.

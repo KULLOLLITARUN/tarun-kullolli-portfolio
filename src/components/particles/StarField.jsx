@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { approach } from '../../math.js'
+import { opening } from '../../opening/state.js'
 import { themeState } from '../../theme.js'
 import { orbGeometry, starGeometry } from './geometry.js'
 import { orbPalette, paintOrbs, paintStars, starPalette } from './palette.js'
@@ -13,6 +14,7 @@ const TEXT =
 const calmUniforms = () => ({
   uScroll: { value: 0 },
   uAspect: { value: 1 },
+  uSky: { value: 1 },
   uCalm: { value: Array.from({ length: MAX_CALM }, () => new THREE.Vector4()) },
 })
 
@@ -68,6 +70,7 @@ export default function StarField({ ndc, wide, reduce, split }) {
     ]) {
       const u = material.current.uniforms
       u.uTime.value = reduce ? 0 : clock.elapsedTime
+      u.uSky.value = opening.sky
       u.uScroll.value = scroll * speed
       u.uPixelRatio.value = gl.getPixelRatio()
       u.uAspect.value = viewport.aspect

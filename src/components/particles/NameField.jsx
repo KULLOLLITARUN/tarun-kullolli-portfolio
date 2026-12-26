@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { approach, easeInOutCubic, smoothstep } from '../../math.js'
+import { GLOBE_SPIN, opening } from '../../opening/state.js'
 import { nameGeometry } from './geometry.js'
 import { clearJourney, createJourney } from './journey.js'
 import { TEXT_W } from './letters.js'
@@ -40,8 +41,10 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
   const group = useRef()
   const material = useRef()
   const journey = useRef(null)
+  const [globe] = useState(() => opening.on) // the opening hands over its globe of dots
   const state = useRef({
     time: 0,
+    turn: 0, // the globe's
     progress: reduce ? 1 : 0, // forming
     split: reduce && split ? 1 : 0, // moving aside
     formed: false,
@@ -53,7 +56,7 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
     spot: { k: 0, px: 0, py: 0, x: 0, y: 0, R: 1, r: 1, mask: '' },
   })
 
-  const geometry = useMemo(() => nameGeometry(wide), [wide])
+  const geometry = useMemo(() => nameGeometry(wide, globe), [wide, globe])
   useEffect(() => () => geometry.dispose(), [geometry])
 
   useEffect(() => () => journey.current?.dispose(), [])
@@ -74,6 +77,10 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
     uSize: { value: 30 },
     uProgress: { value: reduce ? 1 : 0 },
     uSplit: { value: 0 },
+    uGlobe: { value: globe ? 1 : 0 },
+    uTurn: { value: 0 },
+    uGrow: { value: 1 },
+    uTint: { value: new THREE.Color() },
     uFade: { value: 1 },
     uMouse: { value: new THREE.Vector2(99, 99) },
     uSpot: { value: new THREE.Vector4(0, 0, 1, 0) },
@@ -110,7 +117,11 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
   // settles into place. After the white one the crisp name takes over.
   const intro = (u, s, dt) => {
     const early = resolved && !s.swept && !reduce
-    if (early) Object.assign(s, { hurry: true, swept: true, gold: null, white: -SWEEP_S })
+    if (early) {
+      Object.assign(s, { hurry: true, swept: true, gold: null, white: -SWEEP_S })
+      if (!s.progress) s.progress = s.split = 1 // nothing has flown yet: straight to the end
+    }
+    if (opening.on) s.time = 0
     if (!reduce && s.time > 0.2) s.progress = Math.min(1, s.progress + dt / (s.hurry ? HURRY_S : FORM_S))
     u.uProgress.value = s.progress
     if (!s.formed && s.progress >= 1) {
@@ -183,6 +194,12 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
     u.uIce.value.lerp(tmp.setRGB(...themeRGB('glassSoft')), k)
 
     intro(u, s, dt)
+    if (globe && s.progress < 1) {
+      s.turn = opening.on ? opening.turn : s.turn - dt * GLOBE_SPIN
+      u.uTurn.value = s.turn
+      u.uTint.value.setRGB(...themeRGB('tunnel')).lerp(tmp.setRGB(1, 1, 1), 0.6)
+    }
+    u.uGrow.value = opening.grow
     const e = easeInOutCubic(s.split)
     u.uSplit.value = wide ? e : 1 // narrow screens stack the name from the start
 
@@ -241,7 +258,7 @@ export default function NameField({ split, resolved, anchor, reduce, ndc, wide, 
     u.uMouse.value.copy(s.mouse)
     const hover = CAN_HOVER && on && dissolve < 0.02
     spotlight(u, s, dt, { name, rect: hover ? rect : null, canvas, viewport, at, later })
-    group.current.visible = u.uFade.value > 0.001 || s.spot.k > 0
+    group.current.visible = opening.grow > 0.01 && (u.uFade.value > 0.001 || s.spot.k > 0)
 
     for (const write of later) write()
   })

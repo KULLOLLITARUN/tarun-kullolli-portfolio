@@ -1,13 +1,15 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
 import { currentJob, profile } from '../data.js'
 import { hasWebGL } from '../device.js'
 import { useReducedMotion, useWide } from '../hooks.js'
+import { openingDue } from '../opening/state.js'
 import { shortCompany } from '../text.js'
 import Chat from '../chat/Chat.jsx'
 import { LIGHT } from '../orb/orbTheme.js'
 import KairoOrb from './KairoOrb.jsx'
 import Mascot from './Mascot.jsx'
+import Opening from './Opening.jsx'
 import OrbGather from './OrbGather.jsx'
 import OrbToClock from './OrbToClock.jsx'
 import RoleDots from './RoleDots.jsx'
@@ -157,15 +159,50 @@ export default function Hero({ onTour }) {
   const [split, setSplit] = useState(() => reduce || !particles)
   // Phase 3 ("resolved"): the particles hand over to the crisp, solid name.
   const [resolved, setResolved] = useState(() => reduce || !particles)
-  // The browser took the graphics away: carry on without particles, with everything already in place.
-  const onLost = useCallback(() => {
-    setParticles(false)
-    setSplit(true)
-    setResolved(true)
-  }, [])
+  // Before phase 1, on a visitor's first load on a laptop, the opening (src/opening) covers the page. It is
+  // 'starting', 'playing', then 'leaving' while the name forms from its globe, or 'cut' when it is skipped.
+  const [film, setFilm] = useState(() => (wide && particles && !reduce && openingDue() ? 'starting' : null))
+  const [skippable] = useState(!!film)
+  const covered = film === 'starting' || film === 'playing'
+  const onFilmStart = useCallback(() => setFilm((f) => (f === 'starting' ? 'playing' : f)), [])
+  const onFilmFly = useCallback(() => setFilm('leaving'), [])
+  const onFilmEnd = useCallback(() => setFilm(null), [])
+
   // The pause between the golden sweep and moving the name aside; cleared if the hero goes away first.
   const splitTimer = useRef()
   useEffect(() => () => clearTimeout(splitTimer.current), [])
+  // Everything in place at once.
+  const endIntro = useCallback(() => {
+    clearTimeout(splitTimer.current)
+    setFilm((f) => f && 'cut')
+    setSplit(true)
+    setResolved(true)
+  }, [])
+  // The browser took the graphics away: carry on without particles.
+  const onLost = useCallback(() => {
+    setParticles(false)
+    endIntro()
+  }, [endIntro])
+
+  // The navigation stays out of sight while the page is covered.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('is-opening', covered)
+    return () => document.documentElement.classList.remove('is-opening')
+  }, [covered])
+
+  // On that first load any key, click, tap or turn of the wheel skips to the page, and so does making the
+  // window too narrow for the orb.
+  useEffect(() => {
+    if (!skippable || split) return
+    const narrow = window.matchMedia('(max-width: 899px)')
+    const events = ['pointerdown', 'keydown', 'wheel']
+    for (const e of events) window.addEventListener(e, endIntro, { passive: true })
+    narrow.addEventListener('change', endIntro)
+    return () => {
+      for (const e of events) window.removeEventListener(e, endIntro)
+      narrow.removeEventListener('change', endIntro)
+    }
+  }, [skippable, split, endIntro])
 
   // Normally the particle scene resolves the name after its white sweep (onSwept);
   // this is only a safety net in case frames stall.
@@ -179,21 +216,19 @@ export default function Hero({ onTour }) {
   useEffect(() => {
     if (resolved) return
     const onScroll = () => {
-      if (window.scrollY < 8) return
-      clearTimeout(splitTimer.current)
-      setSplit(true)
-      setResolved(true)
+      if (window.scrollY >= 8) endIntro()
     }
     onScroll() // the page may open partway down
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [resolved])
+  }, [resolved, endIntro])
 
-  // Safety net: never leave visitors waiting if WebGL is slow to start.
+  // Safety net: never leave visitors waiting if WebGL is slow to start (the opening has its own).
   useEffect(() => {
+    if (covered) return
     const t = setTimeout(() => setSplit(true), 7000)
     return () => clearTimeout(t)
-  }, [])
+  }, [covered])
 
   useEffect(() => {
     if (!split || reduce) return
@@ -231,7 +266,18 @@ export default function Hero({ onTour }) {
       aria-labelledby="hero-title"
     >
       <div className="hero-canvas" aria-hidden="true">
-        {particles && fontsReady ? (
+        {film ? (
+          <Opening
+            ready={fontsReady}
+            cut={film === 'cut'}
+            onStart={onFilmStart}
+            onFly={onFilmFly}
+            onEnd={onFilmEnd}
+            onFail={endIntro}
+          />
+        ) : null}
+        {/* Loading the scene is heavy, so "Welcome" gets going first. */}
+        {particles && fontsReady && film !== 'starting' ? (
           <Suspense fallback={null}>
             <ParticleScene
               split={split}

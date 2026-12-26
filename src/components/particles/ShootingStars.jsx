@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { opening } from '../../opening/state.js'
 import { streakGeometry } from './geometry.js'
 import { fragment, STREAKS, streakVertex } from './shaders.js'
 import { MATERIAL, useUniforms } from './useUniforms.js'
@@ -27,6 +28,7 @@ export default function ShootingStars() {
   }))
 
   useFrame(({ gl, viewport }, delta) => {
+    if (opening.on) return
     const dt = Math.min(delta, 0.05)
     const u = material.current.uniforms
     u.uPixelRatio.value = gl.getPixelRatio()

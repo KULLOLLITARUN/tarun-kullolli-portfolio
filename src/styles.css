@@ -409,7 +409,14 @@ html.has-cursor textarea {
   gap: var(--s-4);
   height: 72px;
   padding: 0 var(--gutter);
-  transition: translate 280ms var(--ease);
+  transition:
+    translate 280ms var(--ease),
+    opacity 400ms var(--ease);
+}
+/* Out of sight during the opening (Hero.jsx), unless the keyboard is in it. */
+.is-opening .nav:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
 }
 /* Away while the page scrolls down, unless the keyboard is in it. */
 .nav.is-away:not(:has(:focus-visible)) {
@@ -616,6 +623,46 @@ html.has-cursor textarea {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+/* The opening's film, under the particles (Opening.jsx). It fades when it is skipped. */
+.opening {
+  position: absolute;
+  inset: 0;
+}
+.opening.is-cut {
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+.opening-film {
+  width: 100%;
+  height: 100%;
+}
+/* "Welcome" (welcome.js): its pieces sit round the middle of the globe. --unit is one of the film's units. */
+.opening-welcome {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+}
+.opening-welcome > * {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.opening-welcome > canvas {
+  width: calc(var(--size) * var(--unit));
+  height: calc(var(--size) * var(--unit));
+  left: calc(var(--size) * var(--unit) / -2);
+  top: calc(var(--size) * var(--unit) / -2);
+}
+.opening-welcome > p {
+  margin: 0;
+  translate: -50% -50%;
+  font: 600 calc(37 * var(--unit)) / 1 var(--font-wide);
+  white-space: nowrap;
+  color: #fff;
+}
+.opening-welcome span {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 /* Left column: name, role, pitch and links share one left edge (aligned with the menu). */
 .hero-left {

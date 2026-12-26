@@ -6,6 +6,7 @@
 // `shell` and `shellHi` colour the orb's shell and the chat reactor's coils. Themes without them use
 // accent and accentHi. Dawn, Aurora and Mocha would look the same as Night or Solar there, and Day's
 // accent is too dark for metal (only the reactor shows Day's: phones have no orb).
+// `tunnel` is the light of the opening (src/opening/film.js); Day has none, as phones do not play it.
 
 export const THEMES = [
   {
@@ -23,6 +24,7 @@ export const THEMES = [
     tickB: [29, 78, 216],
     shoe: [245, 158, 11],
     kicker: [96, 165, 250], // a second star colour, and recruiter mode's headings
+    tunnel: [52, 170, 255],
   },
   {
     id: 'dawn',
@@ -41,6 +43,7 @@ export const THEMES = [
     tickB: [109, 40, 217],
     shoe: [251, 146, 60],
     kicker: [167, 139, 250],
+    tunnel: [150, 120, 255],
   },
   {
     id: 'aurora',
@@ -59,6 +62,7 @@ export const THEMES = [
     tickB: [16, 110, 82],
     shoe: [245, 190, 80],
     kicker: [76, 212, 152],
+    tunnel: [52, 214, 160],
   },
   {
     id: 'solar',
@@ -75,6 +79,7 @@ export const THEMES = [
     tickB: [190, 18, 60],
     shoe: [250, 204, 21],
     kicker: [252, 211, 77],
+    tunnel: [255, 158, 52],
   },
   {
     // Twilight: cool slate glass, a silver accent, and a warm orange touch on Kairo's shoes.
@@ -92,6 +97,7 @@ export const THEMES = [
     tickB: [58, 82, 140],
     shoe: [255, 168, 108],
     kicker: [140, 168, 210],
+    tunnel: [128, 166, 224],
   },
   {
     // After Catppuccin Mocha: peach accent on a pink glass with a plum wash. Kairo is mauve-pink.
@@ -111,6 +117,7 @@ export const THEMES = [
     tickB: [162, 76, 150],
     shoe: [249, 226, 175],
     kicker: [203, 166, 247],
+    tunnel: [240, 140, 206],
   },
   {
     // The only light theme, offered on phones only (see NARROW_QUERY). The page goes light; the glass

@@ -35,8 +35,12 @@ async function waitForServer() {
   throw new Error('preview server did not start (did you run `npm run build`?)')
 }
 
+// A visitor who has already seen the opening this visit: the page starts at the name.
+const seenOpening = (ctx) => ctx.addInitScript(() => sessionStorage.setItem('tk-opening', '1'))
+
 async function open(browser, viewport, theme = 'night') {
   const ctx = await browser.newContext({ viewport })
+  await seenOpening(ctx)
   await ctx.addInitScript((t) => localStorage.setItem('tk-theme', t), theme)
   const page = await ctx.newPage()
   const errors = []
@@ -119,6 +123,65 @@ try {
     await ctx.close()
   }
 
+  // The opening: once per visit, on laptops only, and any key, click or turn of the wheel skips it.
+  {
+    const visit = async (path = '', options = {}) => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options })
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+      await page.goto(URL + path, { waitUntil: 'load' })
+      await page.waitForSelector('.nav')
+      return { ctx, page, errors }
+    }
+    const film = (page) => page.locator('.opening').count()
+    const nav = (page, opacity) =>
+      page.waitForFunction((o) => getComputedStyle(document.querySelector('.nav')).opacity === o, opacity)
+    // The page is there: the crisp name, the menu, the chat, and no film left over.
+    const arrived = async (page) => {
+      await page.waitForSelector('.hero-name.is-resolved', { timeout: 25000 })
+      await page.waitForSelector('.opening', { state: 'detached' })
+      await nav(page, '1')
+      await page.locator('.chat').waitFor({ state: 'visible' })
+    }
+    const whole = async () => {
+      const { ctx, page, errors } = await visit()
+      await nav(page, '0')
+      check((await film(page)) === 1, 'opening: plays on the first visit, with the menu out of sight')
+      await arrived(page)
+      check(errors.length === 0, `opening: ends on the page, no console errors ${errors[0] ?? ''}`)
+      await page.reload({ waitUntil: 'load' })
+      await page.waitForSelector('.nav')
+      check((await film(page)) === 0, 'opening: a refresh does not play it again')
+      await ctx.close()
+    }
+    const skipped = async (name, act) => {
+      const { ctx, page, errors } = await visit()
+      await nav(page, '0')
+      await act(page)
+      await page.waitForSelector('.hero-name.is-resolved', { timeout: 3000 })
+      await arrived(page)
+      check(errors.length === 0, `opening: ${name} skips to the page ${errors[0] ?? ''}`)
+      await ctx.close()
+    }
+    const none = async (name, path, options) => {
+      const { ctx, page } = await visit(path, options)
+      check((await film(page)) === 0, `opening: not ${name}`)
+      await ctx.close()
+    }
+    await whole()
+    await skipped('a key', (page) => page.keyboard.press('Tab'))
+    await skipped('a click', (page) => page.mouse.click(400, 400))
+    await skipped('scrolling', (page) => page.mouse.wheel(0, 200))
+    await Promise.all([
+      none('on phones', '', { viewport: { width: 393, height: 852 } }),
+      none('with reduced motion', '', { reducedMotion: 'reduce' }),
+      none('in recruiter mode', '?recruiter'),
+      none('on a link to a section', '#contact'),
+    ])
+  }
+
   // Phone: burger menu and the tour.
   {
     const { ctx, page, errors } = await open(browser, { width: 393, height: 852 })
@@ -158,6 +221,7 @@ try {
   {
     const lastStop = async (viewport, theme, options) => {
       const ctx = await browser.newContext({ viewport, ...options })
+      await seenOpening(ctx)
       await ctx.addInitScript((t) => localStorage.setItem('tk-theme', t), theme)
       const page = await ctx.newPage()
       const errors = []

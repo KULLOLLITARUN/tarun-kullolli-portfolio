@@ -16,9 +16,9 @@ describe('the checks on Kairo’s live answers', () => {
   })
 
   it('catch a number that is not in the resume', () => {
-    const reply = 'He built PBIP Sentinel, with 94\u202f% true positives.'
-    expect(check('Why should I hire him?', reply)).toEqual(['the number 94% is not in the resume'])
-    expect(check('Why should I hire him?', '94 of 94 findings were correct.')).toEqual([])
+    const reply = 'He built Markpull, with 30\u202f% of the stories right.'
+    expect(check('Why should I hire him?', reply)).toEqual(['the number 30% is not in the resume'])
+    expect(check('Why should I hire him?', '30 of 30 stories were correct.')).toEqual([])
   })
 
   it('catch "not on his resume" when the resume does answer it', () => {

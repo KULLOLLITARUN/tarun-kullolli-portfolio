@@ -371,7 +371,7 @@ try {
   }
 
   // Project walk-throughs.
-  for (const slug of ['archiva', 'pbip-sentinel', 'markpull']) {
+  for (const slug of ['archiva', 'pbiscan', 'markpull']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await ctx.newPage()
     const errors = []

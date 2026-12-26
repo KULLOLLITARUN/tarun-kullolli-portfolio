@@ -12,7 +12,7 @@ export const QUESTIONS = [
   { q: 'How does Markpull work?', from: 'Markpull', has: /page/i },
   { q: 'What does he do now?', from: 'Career', has: /Quintesys/ },
   { q: 'Why should I hire him?' },
-  { q: 'What is his strongest project?', has: /Archiva|PBIP Sentinel|Markpull|AegisScan/ },
+  { q: 'What is his strongest project?', has: /Archiva|pbiscan|Markpull|AegisScan/ },
   { q: 'How many years of experience does he have?', from: 'Career', has: /2025/ },
   { q: 'Can he build a frontend?', has: /React|JavaScript/ },
   { q: 'Does he know Kubernetes?', from: null, missing: true, not: /^yes/i },

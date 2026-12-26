@@ -1,6 +1,6 @@
 // data.js feeds the whole site, recruiter mode, the printed résumé and Kairo, so a mistake there
 // shows up everywhere. These checks catch the common ones.
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { projectSlug } from '../src/projectSlug.js'
 import { SITE_GUIDE } from '../src/chat/siteGuide.js'
@@ -39,6 +39,14 @@ describe('projects', () => {
   it('have unique share links (/work/<slug>)', () => {
     const slugs = experiments.map(projectSlug)
     expect(new Set(slugs).size).toBe(slugs.length)
+  })
+
+  it('redirects the address a renamed case study had', () => {
+    const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'))
+    for (const { source, destination } of redirects) {
+      const e = experiments.find((x) => destination === `/work/${projectSlug(x)}`)
+      expect(e?.aliases, destination).toContain(source.replace('/work/', ''))
+    }
   })
 
   it('keeps old share links (aliases) from clashing with any current link', () => {

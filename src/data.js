@@ -122,11 +122,12 @@ export const experiments = [
     },
   },
   {
-    title: 'PBIP Sentinel',
+    title: 'pbiscan',
+    aliases: ['pbip-sentinel'], // its earlier name; /work/pbip-sentinel redirects here (vercel.json)
     card: 'Finds problems in Power BI projects before they ship.',
     subtitle: 'Static analysis & CI quality gate for Power BI projects',
     search:
-      'PBIP Sentinel finds problems in Power BI projects before they ship: 13 rules, a health score and a CI gate. All 94 findings held up across 11 real models.',
+      'pbiscan finds problems in Power BI projects before they ship: 25 rules, a health score and a CI gate. It has been run on about 940 public projects.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -135,19 +136,17 @@ export const experiments = [
       'Anti-patterns, orphaned measures, gateway refresh blockers and memory bloat in Power BI projects reach production unless they are caught before reports are merged or deployed.',
     approach: [
       'Canonical model with a cycle-safe, transitive DAX dependency graph that tells truly unused measures apart from internal building blocks',
-      '13 rules across model architecture, DAX and report layout, each with a severity and confidence level',
+      '25 rules across model architecture, DAX and report layout, each with a severity and confidence level',
       'Safe, reversible fixes (pbiscan fix) with timestamped backups and an interactive review mode',
       'SARIF v2.1.0 and JUnit XML output, so it works as a quality gate in GitHub Code Scanning, Azure DevOps and Jenkins',
       'MCP server that lets AI agents (Claude Desktop, Cursor, Claude Code) query quality scores and measure lineage and propose fixes',
     ],
-    result: 'All 94 flagged issues confirmed correct across 11 real models',
-    tourLine:
-      'PBIP Sentinel audits Power BI projects: all 94 flagged issues were confirmed correct across 11 real models.',
+    result: 'Run on about 940 public Power BI projects',
+    tourLine: 'pbiscan checks Power BI projects against 25 rules, and has been run on about 940 public ones.',
     results: [
-      '94 of 94 classified findings were true positives across 11 real models (0 false positives)',
-      '0% crash rate across the corpus',
-      '384 automated tests passing in about 8 seconds',
-      'Live in-browser studio that runs fully client-side, kept honest by 34 parity tests against the Python engine',
+      'Run on about 940 public Power BI projects from GitHub; the false alarms that turned up are fixed and covered by tests',
+      'A column broken on purpose in copies of real projects, 68 times: the missing-column rule found every one',
+      'Live in-browser Studio that runs fully client-side; a parity test compares it with the Python engine on every test project',
     ],
     // The animated walk-through on the detailed card. Every line restates a README fact above.
     demo: {
@@ -163,7 +162,7 @@ export const experiments = [
         },
         {
           stage: 'Rules',
-          line: '13 rules across model architecture, DAX and report layout, each with a severity and a confidence level.',
+          line: '25 rules across model architecture, DAX and report layout, each with a severity and a confidence level.',
         },
         { stage: 'Scoring', line: 'Findings roll up into an evidence-backed health score.' },
         {
@@ -172,22 +171,24 @@ export const experiments = [
         },
         { stage: 'Fix', line: 'pbiscan fix applies safe, reversible fixes, with timestamped backups.' },
       ],
-      notes: ['All 94 flagged issues confirmed correct across 11 real models', '384 tests in about 8 seconds'],
+      notes: [
+        'Run on about 940 public Power BI projects',
+        'Rules that can be wrong are labelled with their confidence',
+      ],
     },
     architecture: ['PBIP', 'Extract', 'Canonical', 'Rules', 'Scoring', 'Reports'],
     shots: [
       {
-        src: '/projects/pbip-sentinel.webp',
+        src: '/projects/pbiscan.webp',
         width: 1600,
-        height: 726,
-        alt: 'PBIP Sentinel web workbench: a drop zone for a .pbip folder, a scan comparison button and two demo reports with health scores',
-        caption:
-          'The in-browser workbench: drop a .pbip folder and it is scanned locally, with nothing uploaded to a server.',
+        height: 662,
+        alt: 'pbiscan Studio: a box to open a .pbip project, next to a 3D map of a sample sales model that scored 82 with 5 findings',
+        caption: 'The in-browser Studio: open a .pbip project and it is read in the tab, with nothing uploaded.',
       },
     ],
     stack: ['Python', 'TypeScript', 'MCP', 'SARIF', 'Jinja'],
     uses: ['MCP servers'],
-    keywords: ['power bi', 'powerbi', 'pbiscan', 'scanner'], // help the chat assistant recognise it
+    keywords: ['power bi', 'powerbi', 'pbip', 'sentinel', 'scanner'], // help the chat assistant recognise it
     links: {
       code: 'https://github.com/KULLOLLITARUN/Power-BI-Report-Quality-Performance-Scanner',
       live: 'https://pbip-sentinel.netlify.app/',
@@ -256,6 +257,15 @@ export const experiments = [
       ],
     },
     architecture: ['Navigate', 'Distill', 'Extract', 'Validate', 'Locate'],
+    shots: [
+      {
+        src: '/projects/markpull.webp',
+        width: 1600,
+        height: 722,
+        alt: 'Markpull after reading books.toscrape.com: the page with each book highlighted and numbered, next to 20 records with title, price, star rating and stock',
+        caption: 'One run on Books to Scrape: 20 records, each numbered on the page it came from.',
+      },
+    ],
     stack: ['Python', 'FastAPI', 'Playwright', 'Groq', 'React'],
     keywords: ['markpull', 'scraper', 'web scraper', 'scraping', 'agentic', 'agentic web scraper'],
     links: {
@@ -295,9 +305,9 @@ export const experiments = [
       {
         src: '/projects/aegisscan.webp',
         width: 1600,
-        height: 755,
-        alt: 'AegisScan dashboard in night theme scanning a public Git URL: a 3D floor plan, a scan timeline and a findings panel',
-        caption: 'The survey console mid-scan: a 3D floor plan of the files, a replay timeline and the findings list.',
+        height: 721,
+        alt: 'AegisScan after scanning 4 files: a security score of 18.3 out of 100, a 3D floor plan with a pin for each finding, and a list of what to fix first',
+        caption: 'A finished scan of 4 files: 11 findings, each a pin on the floor plan, with the worst listed first.',
       },
     ],
     stack: ['Python', 'React', 'Bandit', 'Semgrep', 'Groq'],

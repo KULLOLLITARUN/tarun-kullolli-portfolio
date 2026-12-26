@@ -1,4 +1,5 @@
 {
+  "redirects": [{ "source": "/work/pbip-sentinel", "destination": "/work/pbiscan", "permanent": true }],
   "headers": [
     {
       "source": "/(.*)",

@@ -21,6 +21,7 @@ const AT = {
 const MAX_WAIT_S = 3 // for the particle scene
 const MAX_TOTAL_S = 10 // until the dots leave: a computer too slow for the film gets the page instead
 const MAX_DPR = 1.5
+const MAX_PIXELS = 2.9e6 // a laptop's own graphics keep up with this many; larger screens stretch the picture
 
 const BALL = 260
 const FOCAL = 430
@@ -170,7 +171,7 @@ export function playOpening(canvas, host, { onStart, onFly, onEnd, onFail }) {
   let view
   const fit = () => {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight]
-    const dpr = Math.min(MAX_DPR, Math.max(1, window.devicePixelRatio))
+    const dpr = Math.min(MAX_DPR, Math.max(1, window.devicePixelRatio), Math.sqrt(MAX_PIXELS / (w * h)))
     const k = filmUnit(w, h)
     host.style.setProperty('--unit', `${k}px`)
     canvas.width = Math.round(w * dpr)

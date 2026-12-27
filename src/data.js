@@ -344,6 +344,8 @@ export const experiments = [
     catch:
       'I tested it on 75 real, already fixed bugs it was never tuned on (without the LLM). It flagged the fixed lines in 10 of them, and in only 4 without rules that flag an API just for being used.',
     architecture: ['Ingest', 'Static', 'Redact', 'LLM', 'Correlate', 'Report'],
+    // A normal scan leaves the LLM out: drawn as a second path on the Architecture diagram.
+    skip: { from: 'Static', to: 'Correlate', label: 'no LLM' },
     shots: [
       {
         src: '/projects/aegisscan.webp',

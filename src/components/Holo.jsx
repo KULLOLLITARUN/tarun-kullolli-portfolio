@@ -12,11 +12,13 @@ const toDeg = (dx, dy) => +((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)
 // A project's pipeline (or its stack) drawn as a small system diagram: nodes linked by "data flow"
 // lines with arrows, in order. `ordered` numbers the stages; `loop` ({ from, to, label? }, from the
 // walk-through's retry step) draws the retry path back as a dashed curve under the diagram, named
-// "retry" unless the step gives its own label.
-export function StackFlow({ stack, seed, ordered = false, loop = null }) {
+// "retry" unless the step gives its own label. `skip` ({ from, to, label }, from the project's data)
+// draws a path that leaves stages out as a dashed curve over the diagram.
+export function StackFlow({ stack, seed, ordered = false, loop = null, skip = null }) {
   const nodes = stack.slice(0, 6)
   const W = 240
   const H = loop ? 132 : 110
+  const TOP = skip ? -24 : 0 // room above the nodes for the skip curve's label
   const width = (label) => Math.max(40, label.length * 5.4 + 14)
   const pts = nodes.map((label, i) => {
     const w = width(label)
@@ -31,9 +33,16 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
   const BOTTOM = 122
   const back = from && to && `M${from.x},${from.y + 10} C${from.x},${BOTTOM} ${to.x},${BOTTOM} ${to.x},${to.y + 10}`
   const backMid = from && to && 0.125 * (from.y + 10) + 0.75 * BOTTOM + 0.125 * (to.y + 10)
+  // The skip curve leaves the top of its first stage, arcs over the ones it leaves out and comes down
+  // into its last.
+  const sFrom = skip && pts.find((p) => p.label === skip.from)
+  const sTo = skip && pts.find((p) => p.label === skip.to)
+  const OVER = -30
+  const over = sFrom && sTo && `M${sFrom.x},${sFrom.y - 10} C${sFrom.x},${OVER} ${sTo.x},${OVER} ${sTo.x},${sTo.y - 10}`
+  const overMid = sFrom && sTo && 0.125 * (sFrom.y - 10) + 0.75 * OVER + 0.125 * (sTo.y - 10)
   return (
     <>
-      <svg className="holo-flow" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <svg className="holo-flow" viewBox={`0 ${TOP} ${W} ${H - TOP}`} aria-hidden="true">
         {pts.slice(1).map((p, i) => {
           const a = pts[i]
           const mx = (a.x + p.x) / 2
@@ -53,6 +62,15 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
             <Arrow x={to.x} y={to.y + 13} deg={-90} className="holo-loop-arrow" />
             <text x={(from.x + to.x) / 2} y={backMid + 8} textAnchor="middle">
               {loop.label || 'retry'}
+            </text>
+          </g>
+        )}
+        {over && (
+          <g className="holo-skip">
+            <path d={over} />
+            <Arrow x={sTo.x} y={sTo.y - 13} deg={90} className="holo-skip-arrow" />
+            <text x={(sFrom.x + sTo.x) / 2} y={overMid - 3} textAnchor="middle">
+              {skip.label}
             </text>
           </g>
         )}
@@ -90,6 +108,11 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
           {loop.label
             ? `${loop.from} goes back to ${loop.to} for ${loop.label}.`
             : `${loop.from} retries from ${loop.to}.`}
+        </p>
+      )}
+      {over && (
+        <p className="sr-only">
+          With {skip.label}, {skip.from} goes straight to {skip.to}.
         </p>
       )}
     </>

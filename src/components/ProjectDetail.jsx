@@ -71,6 +71,11 @@ function retryLoop(e) {
     ? { from: step.stage, to: step.loop, label: step.loopLabel }
     : null
 }
+// A path that leaves stages out (data.js `skip`), when both ends are in the diagram.
+function skipPath(e) {
+  const stages = e.architecture || []
+  return e.skip && stages.includes(e.skip.from) && stages.includes(e.skip.to) ? e.skip : null
+}
 
 function Section({ label, children, className = '', id }) {
   return (
@@ -179,7 +184,13 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
             </Section>
           )}
           <Section label={e.architecture ? 'Architecture' : 'Built with'} className="pd-arch">
-            <StackFlow stack={e.architecture || e.stack} seed={index} ordered={!!e.architecture} loop={retryLoop(e)} />
+            <StackFlow
+              stack={e.architecture || e.stack}
+              seed={index}
+              ordered={!!e.architecture}
+              loop={retryLoop(e)}
+              skip={skipPath(e)}
+            />
           </Section>
           <Section label="Stack" className="pd-stack">
             <p>{e.stack.join(', ')}</p>

@@ -1873,6 +1873,21 @@ html.has-cursor textarea {
   font-family: var(--font);
   font-size: 7.5px;
 }
+/* A path that leaves stages out (from the project's data): quieter than the retry. */
+.holo-skip path {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 2.5;
+}
+.holo-skip-arrow {
+  fill: var(--text-3);
+}
+.holo-skip text {
+  fill: var(--text-2);
+  font-family: var(--font);
+  font-size: 7.5px;
+}
 @media (prefers-reduced-motion: reduce) {
   .holo-card {
     animation: none;

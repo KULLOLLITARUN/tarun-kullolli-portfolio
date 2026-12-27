@@ -67,7 +67,9 @@ function Shot({ shot: s, stage }) {
 function retryLoop(e) {
   const step = e.demo?.steps.find((s) => s.loop)
   const stages = e.architecture || []
-  return step && stages.includes(step.stage) && stages.includes(step.loop) ? { from: step.stage, to: step.loop } : null
+  return step && stages.includes(step.stage) && stages.includes(step.loop)
+    ? { from: step.stage, to: step.loop, label: step.loopLabel }
+    : null
 }
 
 function Section({ label, children, className = '', id }) {

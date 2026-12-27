@@ -10,8 +10,9 @@ const Arrow = ({ x, y, deg, className = 'holo-arrow' }) => (
 const toDeg = (dx, dy) => +((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)
 
 // A project's pipeline (or its stack) drawn as a small system diagram: nodes linked by "data flow"
-// lines with arrows, in order. `ordered` numbers the stages; `loop` ({ from, to }, from the
-// walk-through's retry step) draws the retry path back as a dashed curve under the diagram.
+// lines with arrows, in order. `ordered` numbers the stages; `loop` ({ from, to, label? }, from the
+// walk-through's retry step) draws the retry path back as a dashed curve under the diagram, named
+// "retry" unless the step gives its own label.
 export function StackFlow({ stack, seed, ordered = false, loop = null }) {
   const nodes = stack.slice(0, 6)
   const W = 240
@@ -51,7 +52,7 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
             <path d={back} />
             <Arrow x={to.x} y={to.y + 13} deg={-90} className="holo-loop-arrow" />
             <text x={(from.x + to.x) / 2} y={backMid + 8} textAnchor="middle">
-              retry
+              {loop.label || 'retry'}
             </text>
           </g>
         )}
@@ -86,7 +87,9 @@ export function StackFlow({ stack, seed, ordered = false, loop = null }) {
       )}
       {back && (
         <p className="sr-only">
-          {loop.from} retries from {loop.to}.
+          {loop.label
+            ? `${loop.from} goes back to ${loop.to} for ${loop.label}.`
+            : `${loop.from} retries from ${loop.to}.`}
         </p>
       )}
     </>

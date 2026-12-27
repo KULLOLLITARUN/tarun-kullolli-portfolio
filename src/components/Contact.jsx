@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { profile } from '../data.js'
-import { scrollToId } from '../hooks.js'
+import { scrollToId, useNarrow } from '../hooks.js'
 import { isRealLink } from '../links.js'
-import { isNarrow } from '../theme.js'
 
 const SPARKS = ['#ffd27a', '#ffb340', '#ff7a10', '#fffdf8', '#7dd3fc']
 const FLIGHT_MS = 760
@@ -169,6 +168,7 @@ function RocketTop() {
   const [forming, setForming] = useState(false)
   const btnRef = useRef(null)
   const launching = useRef(0) // the timer while a rocket is in the air, else 0
+  const narrow = useNarrow()
   // Each time the rocket arrives (not on launch), build it from particles.
   useEffect(() => {
     if (!show || stillMotion()) return undefined
@@ -178,8 +178,9 @@ function RocketTop() {
       setForming(false)
     }
   }, [show])
+  // Watches the footer on phones and the Contact section otherwise, again when the width crosses over.
   useEffect(() => {
-    const el = isNarrow() ? document.querySelector('.footer') : document.getElementById('contact')
+    const el = narrow ? document.querySelector('.footer') : document.getElementById('contact')
     if (!el || !('IntersectionObserver' in window)) return undefined
     const io = new IntersectionObserver(
       ([e]) => {
@@ -190,11 +191,9 @@ function RocketTop() {
       { threshold: 0.35 },
     )
     io.observe(el)
-    return () => {
-      io.disconnect()
-      clearTimeout(launching.current)
-    }
-  }, [])
+    return () => io.disconnect()
+  }, [narrow])
+  useEffect(() => () => clearTimeout(launching.current), [])
   return createPortal(
     <button
       type="button"

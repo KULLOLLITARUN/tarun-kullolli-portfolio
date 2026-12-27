@@ -3,9 +3,16 @@ import { useReducedMotion } from '../hooks.js'
 
 const STEP_MS = 2400
 const END_HOLD_MS = 3200
+const MAX_STEP_MS = 6000
 
-// A step's side label: a branch outcome, or where a retry goes back to.
-const sideLabel = (s) => s.branch || (s.loop && `Retries from ${s.loop}`)
+// A step's side label: a branch outcome, or where a retry (or, with `loopLabel`, a follow-up) goes back to.
+const sideLabel = (s) =>
+  s.branch || (s.loop && (s.loopLabel ? `Back to ${s.loop} for ${s.loopLabel}` : `Retries from ${s.loop}`))
+// How long a step stays up while playing: long enough to read its words, from 2.4 s up to 6 s.
+const readMs = (s) => {
+  const chars = s.stage.length + s.line.length + (sideLabel(s) || '').length
+  return Math.min(MAX_STEP_MS, Math.max(STEP_MS, 800 + chars * 33))
+}
 
 // A step's words: its number, stage, line and side label.
 function StepText({ n, total, step, label }) {
@@ -26,8 +33,8 @@ function StepText({ n, total, step, label }) {
 }
 
 // A short, looping walk through how a project works, from data.js `demo`:
-//   steps: [{ stage, line, branch?, loop? }]  (stages appear in order; `branch` is a side outcome,
-//          `loop` says where a retry goes back to)
+//   steps: [{ stage, line, branch?, loop?, loopLabel? }]  (stages appear in order; `branch` is a side
+//          outcome, `loop` says where a retry goes back to, `loopLabel` names it when it isn't a retry)
 //   notes: ['Side facts shown under the pipeline']
 // It plays only while on screen and never when the visitor prefers reduced motion.
 export default function ProjectDemo({ title, demo }) {
@@ -56,9 +63,10 @@ export default function ProjectDemo({ title, demo }) {
 
   useEffect(() => {
     if (!playing || !inView) return
-    const t = setTimeout(() => setI((n) => (n >= last ? 0 : n + 1)), i === last ? END_HOLD_MS : STEP_MS)
+    const hold = i === last ? Math.max(END_HOLD_MS, readMs(steps[i])) : readMs(steps[i])
+    const t = setTimeout(() => setI((n) => (n >= last ? 0 : n + 1)), hold)
     return () => clearTimeout(t)
-  }, [i, playing, inView, last])
+  }, [i, playing, inView, last, steps])
 
   // Kairo's chat can ask for the walk-through (Experiments.jsx): play it from the start. Under
   // reduced motion it never plays by itself, so it just shows step 1.

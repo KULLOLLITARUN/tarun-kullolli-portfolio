@@ -284,31 +284,64 @@ export const experiments = [
     card: 'A security scanner that checks code with fixed rules first, then with an LLM.',
     subtitle: 'Hybrid security scanner: static analysis plus LLM review',
     search:
-      'AegisScan checks code with Bandit, Semgrep and GitLeaks, then with an LLM, and scrubs secrets first. Runs as a CLI, a CI gate and a web dashboard.',
+      'AegisScan checks code with Bandit, Semgrep and Gitleaks, then with an LLM, and scrubs secrets first. Runs as a CLI, a CI gate and a web dashboard.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
-      'A security and optimization scanner that combines Bandit, Semgrep and GitLeaks with structured LLM reasoning on Groq, to find vulnerabilities, secrets and performance anti-patterns in a codebase. It runs as a CLI, a CI gate and a web dashboard.',
+      'A security and optimization scanner that combines Bandit, Semgrep and Gitleaks with structured LLM reasoning on Groq, to find vulnerabilities, secrets and performance anti-patterns in a codebase. It runs as a CLI, a CI gate and a web dashboard.',
     problem:
       'Static tools miss context and LLMs alone are not deterministic, so a codebase needs both, with secrets kept out of what is sent to the model.',
     approach: [
-      'A 10-stage pipeline: workspace crawl with .gitignore support, file classifier, and per-language Tree-sitter chunking',
-      'Bandit, Semgrep and GitLeaks run concurrently; the LLM pass is triggered by risky patterns or static findings, or on every chunk with --deep',
-      'Secrets are scrubbed before any code reaches the model, with three privacy levels (standard, redact, strict)',
-      'Groq with model failover, rate limiting and backoff, then a graceful static-only fallback; high-confidence findings can get a generated git diff patch',
+      'A 9-stage pipeline: workspace crawl with .gitignore support, file classifier, and Tree-sitter chunking for seven languages',
+      'Bandit, Semgrep, Gitleaks and built-in checks run concurrently; the LLM pass is triggered by risky patterns or static findings, or on every eligible chunk with --deep',
+      'Recognisable secrets are scrubbed before any code reaches the model, with three privacy levels (standard, redact, strict)',
+      'Groq with model failover and rate limiting, then a graceful static-only fallback; high-confidence findings can get a generated git diff patch',
       'Deduplication, multi-tool confidence boosting and baseline suppression, then a score, HTML and JSON reports, SQLite scan history, and a --fail-on gate for CI',
       'A built-in web dashboard: a 3D floor plan with one tile per file and one pin per finding, a replay timeline, and an evidence inspector',
     ],
-    result: 'About 1,400 automated tests, plus a labelled benchmark suite',
+    result: '2,544 automated tests, plus a self-written benchmark suite',
     tourLine: 'AegisScan pairs static analysis with an LLM review, and pins each finding on a 3D floor plan.',
     results: [
-      'About 1,400 automated tests; the few that need a live LLM provider are opt-in',
-      'A benchmark of 55 files and 162 labelled issues: 86.5% precision and 100% recall on the labels the active tools cover (Semgrep off)',
+      '2,544 automated tests; the few that need a live LLM provider are opt-in',
+      'A self-written benchmark of 55 files: 91.7% precision; it found all 71 issues its active tools are meant to catch, and 58.6% of all 162 (Semgrep and gosec off)',
       'Hosted mode takes a folder upload or a public Git URL, behind an access token with scan limits',
       'States its limits up front: the benchmark is self-authored, so it shows that known rules still work, not how many real bugs it finds',
     ],
+    // The animated walk-through on the detailed card. Every line restates a README or code fact.
+    demo: {
+      steps: [
+        {
+          stage: 'Crawl',
+          line: 'Walk the folder, following .gitignore and skipping folders like node_modules; --changed-only keeps just the files Git reports as changed.',
+        },
+        { stage: 'Classify', line: 'Each file gets a language; binary, generated and over-1 MB files are left out.' },
+        { stage: 'Chunk', line: 'Tree-sitter splits code in seven languages into functions and classes.' },
+        { stage: 'Static', line: 'Bandit, Semgrep, Gitleaks and AegisScan’s own checks run at the same time.' },
+        {
+          stage: 'Trigger',
+          line: 'Only chunks with a static finding or a risky pattern go to the LLM; --deep sends every eligible chunk.',
+          branch: 'No finding, no LLM call',
+        },
+        {
+          stage: 'Redact',
+          line: 'Recognisable secrets are replaced before anything is sent; stricter levels also mask emails, IP addresses and string literals.',
+        },
+        {
+          stage: 'LLM',
+          line: 'Groq returns findings as JSON, and ones that misquote the code are dropped. If it asks for a function it wasn’t shown, that function is redacted and sent, once.',
+          loop: 'Redact',
+          loopLabel: 'more code', // not a retry after a failure
+        },
+        { stage: 'Correlate', line: 'Duplicates are merged, and a finding gains confidence when another tool agrees.' },
+        {
+          stage: 'Report',
+          line: 'Scores and results go to the terminal, HTML, SARIF or JSON; --fail-on fails the CI run past its threshold.',
+        },
+      ],
+      notes: ['2,544 automated tests', 'Self-written benchmark: 91.7% precision, all 71 in-scope issues found'],
+    },
     catch:
-      'I tested it on 75 real, already fixed bugs it was never tuned on (without the LLM). It flagged the fixed lines in 8 of them.',
+      'I tested it on 75 real, already fixed bugs it was never tuned on (without the LLM). It flagged the fixed lines in 10 of them, and in only 4 without rules that flag an API just for being used.',
     architecture: ['Ingest', 'Static', 'Redact', 'LLM', 'Correlate', 'Report'],
     shots: [
       {

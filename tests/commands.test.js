@@ -6,7 +6,6 @@ import { projectSlug } from '../src/projectSlug.js'
 
 const slugs = experiments.map(projectSlug)
 const withDemo = experiments.find((e) => e.demo)
-const withoutDemo = experiments.find((e) => !e.demo)
 
 group('the live model’s tag', () => {
   it('is read and removed from the start of the reply', () => {
@@ -34,11 +33,18 @@ group('the live model’s tag', () => {
   })
 
   it('opens a project without a walk-through instead of failing', () => {
-    expect(check({ do: 'walkthrough', arg: projectSlug(withoutDemo) })).toEqual({
-      do: 'open',
-      arg: projectSlug(withoutDemo),
-    })
     expect(check({ do: 'walkthrough', arg: projectSlug(withDemo) }).do).toBe('walkthrough')
+    // Every project has one at the moment, so take one away for this check.
+    const { demo } = withDemo
+    delete withDemo.demo
+    try {
+      expect(check({ do: 'walkthrough', arg: projectSlug(withDemo) })).toEqual({
+        do: 'open',
+        arg: projectSlug(withDemo),
+      })
+    } finally {
+      withDemo.demo = demo
+    }
   })
 })
 

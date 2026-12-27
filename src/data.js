@@ -393,9 +393,16 @@ export const education = [
 ]
 export const siteEducation = education.filter((e) => !e.printOnly)
 
-// TODO: replace '#' with certificate URLs.
 export const certifications = [
-  { name: 'Python Programming', issuer: 'DataFlair', link: '#' },
-  { name: 'Web Development Bootcamp', issuer: 'Udemy', link: '#' },
-  { name: 'SQL Skills', issuer: 'HackerRank', link: '#' },
+  {
+    name: 'Python Programming',
+    issuer: 'DataFlair',
+    link: 'https://drive.google.com/file/d/1Dbmje_b0eqottkDkYk-qbRy8EwmFgiwG/view',
+  },
+  {
+    name: 'Web Development Bootcamp',
+    issuer: 'Udemy',
+    link: 'https://drive.google.com/file/d/1lpq3v2lqZQ2GLeKWE7iHcpUHdE-xzmlj/view',
+  },
+  { name: 'SQL Skills', issuer: 'HackerRank', link: 'https://www.hackerrank.com/certificates/4a7a0f4fec6a' },
 ]

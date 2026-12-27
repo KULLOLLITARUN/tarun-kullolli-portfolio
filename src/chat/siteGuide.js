@@ -21,12 +21,12 @@ export const GUIDE = {
   career: 'Career: his timeline. On a phone or tablet a mini Kairo walks along it as you scroll.',
   skills: 'Skills: skills and tools, education and certifications.',
   contact:
-    'Contact: email (with a copy button), LinkedIn, GitHub and the resume PDF; his phone number is on the resume, or ask Kairo.',
+    'Contact: email (with a copy button), LinkedIn, GitHub and the resume (PDF or Word); his phone number is on the resume, or ask Kairo.',
   actions:
     'Kairo can also do things for you: ask it to open a project (or show its results, or play how it works), take you to a section, start the tour, switch to recruiter mode or copy his email.',
   recruiter: 'Recruiter mode (switch in the top bar): a plain one-page version of his resume, without animations.',
   command:
-    'Command menu: press Ctrl+K (Cmd+K on a Mac) or its button in the top bar to jump to a section, copy his email, download the resume, start the tour or change colours.',
+    'Command menu: press Ctrl+K (Cmd+K on a Mac) to jump to a section, copy his email, download the resume, start the tour or change colours.',
   colours: `Colours: click Kairo to pick a time of day (${themeNames}). On a phone there is also a light theme (${phoneThemes.join(', ')}).`,
   kairo:
     'Kairo is an orb on a computer and an alarm clock on a phone or tablet. The clock’s hands show your local time; it dozes off when left alone and gets grumpy at off-topic questions.',

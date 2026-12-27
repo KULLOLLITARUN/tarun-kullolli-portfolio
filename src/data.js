@@ -37,6 +37,7 @@ export const profile = {
 //   architecture: ['Stage 1', 'Stage 2', ...],  (up to 6 short labels; defaults to stack)
 //   shots: [{ src: '/projects/x.webp', width: 1600, height: 726, alt: 'What it shows', caption: 'Optional' }],
 //          (real screenshots in /public/projects, shown at the top of the detailed card)
+//   catch: 'One honest line, from its README: a limit, or what went wrong. Shown under the results.',
 //   uses: ['A skill'], (names from `skills` that this project shows, besides those in its stack)
 //   tourLine: 'The sentence Kairo says about it on the guided tour (required: one tour stop per project).'
 // Each project gets a page and shareable link: /work/<title-in-lowercase-with-dashes>.
@@ -104,6 +105,8 @@ export const experiments = [
       ],
       notes: ['Repeat questions (semantic cache, cosine ≥ 0.97) skip the LLM', '523 tests in CI, LLM calls mocked'],
     },
+    catch:
+      'It has no login. Anyone who can reach it can delete every document, so it is built to run on your own machine, not in public.',
     architecture: ['Rewrite', 'Retrieve', 'Rerank', 'Generate', 'Reflect', 'Heal'],
     shots: [
       {
@@ -176,6 +179,8 @@ export const experiments = [
         'Rules that can be wrong are labelled with their confidence',
       ],
     },
+    catch:
+      'Running it on about 940 public projects turned up several false alarms. I fixed those, but large company reports may still behave differently.',
     architecture: ['PBIP', 'Extract', 'Canonical', 'Rules', 'Scoring', 'Reports'],
     shots: [
       {
@@ -256,6 +261,8 @@ export const experiments = [
         '“Load more” page: 48 products after 3 presses, against 12 without',
       ],
     },
+    catch:
+      'On one test site, reading the page as plain text got every field right in only 3 of 8 runs. Keeping the headings and tables got 8 of 8, but I’ve only measured four pages, so it’s still off by default.',
     architecture: ['Navigate', 'Distill', 'Extract', 'Validate', 'Locate'],
     shots: [
       {
@@ -292,14 +299,16 @@ export const experiments = [
       'Deduplication, multi-tool confidence boosting and baseline suppression, then a score, HTML and JSON reports, SQLite scan history, and a --fail-on gate for CI',
       'A built-in web dashboard: a 3D floor plan with one tile per file and one pin per finding, a replay timeline, and an evidence inspector',
     ],
-    result: '382 automated tests, plus a labelled benchmark suite',
+    result: 'About 1,400 automated tests, plus a labelled benchmark suite',
     tourLine: 'AegisScan pairs static analysis with an LLM review, and pins each finding on a 3D floor plan.',
     results: [
-      '382 automated tests, with 4 opt-in live-provider tests skipped without credentials',
-      'A benchmark of 41 files and 120 labelled issues: 86.5% precision and 100% recall on the labels the active tools cover (Semgrep off)',
+      'About 1,400 automated tests; the few that need a live LLM provider are opt-in',
+      'A benchmark of 55 files and 162 labelled issues: 86.5% precision and 100% recall on the labels the active tools cover (Semgrep off)',
       'Hosted mode takes a folder upload or a public Git URL, behind an access token with scan limits',
-      'States its limits up front: the benchmark corpus is self-authored, and no LLM run has been recorded yet',
+      'States its limits up front: the benchmark is self-authored, so it shows that known rules still work, not how many real bugs it finds',
     ],
+    catch:
+      'I tested it on 75 real, already fixed bugs it was never tuned on (without the LLM). It flagged the fixed lines in 8 of them.',
     architecture: ['Ingest', 'Static', 'Redact', 'LLM', 'Correlate', 'Report'],
     shots: [
       {

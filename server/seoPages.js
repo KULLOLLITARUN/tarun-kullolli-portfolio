@@ -46,6 +46,7 @@ function projectStaticHtml(p) {
     (p.problem ? `<h2>The problem</h2><p>${esc(p.problem)}</p>` : '') +
     (p.approach?.length ? `<h2>Approach</h2>${list(p.approach)}` : '') +
     ((p.results || [p.result]).length ? `<h2>Results</h2>${list(p.results || [p.result])}` : '') +
+    (p.catch ? `<h2>The catch</h2><p>${esc(p.catch)}</p>` : '') +
     (p.stack?.length ? `<h2>Built with</h2><p>${p.stack.map(esc).join(', ')}</p>` : '') +
     `<p>${links}</p>` +
     `</main>`

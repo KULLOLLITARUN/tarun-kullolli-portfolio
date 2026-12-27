@@ -270,7 +270,7 @@ export default function Contact({ onCopyEmail }) {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
       <h2 id="contact-title" className="contact-title">
-        Let’s build something <em>intelligent</em>.
+        Let’s build something that <em>works</em>.
       </h2>
       <div className="contact-row">
         <a className="btn btn-primary btn-big" href={profile.resume} download="Tarun-Kullolli-Resume.pdf">

@@ -171,6 +171,11 @@ export default function ProjectDetail({ project: e, index, instant, onClose }) {
               <Bullets items={results} />
             </Section>
           )}
+          {e.catch && (
+            <Section label="The catch">
+              <p>{e.catch}</p>
+            </Section>
+          )}
           <Section label={e.architecture ? 'Architecture' : 'Built with'} className="pd-arch">
             <StackFlow stack={e.architecture || e.stack} seed={index} ordered={!!e.architecture} loop={retryLoop(e)} />
           </Section>

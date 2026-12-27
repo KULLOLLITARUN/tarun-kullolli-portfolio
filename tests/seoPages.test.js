@@ -53,6 +53,7 @@ describe('case study pages', () => {
     expect(html).not.toContain('{"home":true}')
     expect(html).toContain(`<h1>`)
     expect(html).toContain('SoftwareSourceCode')
+    if (p.catch) expect(html).toContain('<h2>The catch</h2>')
     expect(html).not.toContain('home.jpg')
     expect(html).toContain(`property="og:image" content="${SITE}${previewPath(p)}"`)
     expect(existsSync(`public/${previewPath(p)}`), 'run npm run previews').toBe(true)

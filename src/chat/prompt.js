@@ -47,6 +47,7 @@ export function buildSystemPrompt({ logging = false } = {}) {
         e.problem && `Problem: ${e.problem}`,
         e.approach?.length && `Approach: ${e.approach.join('; ')}.`,
         `Results: ${(e.results?.length ? e.results : [e.result]).join('; ')}.`,
+        e.catch && `Known limit, in his words: ${e.catch}`,
         projectLinks(e)
           .map(([kind, url]) => `${kind === 'live' ? 'Live demo' : 'Code'}: ${url}`)
           .join(', '),

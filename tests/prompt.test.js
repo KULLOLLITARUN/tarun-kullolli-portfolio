@@ -18,6 +18,7 @@ describe('system prompt', () => {
     expect(prompt).toContain(profile.name)
     expect(prompt).toContain(profile.email)
     for (const e of experiments) expect(prompt).toContain(e.title)
+    for (const e of experiments) if (e.catch) expect(prompt).toContain(e.catch)
     for (const a of acts.filter((x) => x.name !== 'Next')) expect(prompt).toContain(a.org)
     for (const g of skills.filter((x) => x.items.length)) expect(prompt).toContain(g.items[0])
   })

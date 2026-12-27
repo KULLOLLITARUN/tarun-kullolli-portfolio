@@ -281,10 +281,10 @@ export const experiments = [
   },
   {
     title: 'AegisScan',
-    card: 'A security scanner that checks code with fixed rules first, then with an LLM.',
+    card: 'A security scanner that checks code with fixed rules first, then, if you choose, with an LLM.',
     subtitle: 'Hybrid security scanner: static analysis plus LLM review',
     search:
-      'AegisScan checks code with Bandit, Semgrep and Gitleaks, then with an LLM, and scrubs secrets first. Runs as a CLI, a CI gate and a web dashboard.',
+      'AegisScan checks code with Bandit, Semgrep and Gitleaks, then optionally with an LLM, and scrubs secrets first. Runs as a CLI, CI gate and web dashboard.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -293,10 +293,11 @@ export const experiments = [
       'Static tools miss context and LLMs alone are not deterministic, so a codebase needs both, with secrets kept out of what is sent to the model.',
     approach: [
       'A 9-stage pipeline: workspace crawl with .gitignore support, file classifier, and Tree-sitter chunking for seven languages',
-      'Bandit, Semgrep, Gitleaks and built-in checks run concurrently; the LLM pass is triggered by risky patterns or static findings, or on every eligible chunk with --deep',
+      'Bandit, Semgrep, Gitleaks and built-in checks run concurrently in every scan, in one of three modes: normal (static tools only, no LLM), LLM-assisted (Groq also reviews chunks with a static finding or a risky pattern) or deep (Groq reviews every eligible chunk)',
       'Recognisable secrets are scrubbed before any code reaches the model, with three privacy levels (standard, redact, strict)',
       'Groq with model failover and rate limiting, then a graceful static-only fallback; high-confidence findings can get a generated git diff patch',
-      'Deduplication, multi-tool confidence boosting and baseline suppression, then a score, HTML and JSON reports, SQLite scan history, and a --fail-on gate for CI',
+      'Deduplication, multi-tool confidence boosting and baseline suppression, then a score, HTML, SARIF and JSON reports, SQLite scan history, and a --fail-on gate for CI',
+      'Every finding comes with a ready-made fix prompt to paste into your own coding agent, such as Claude Code, Copilot or Cursor; building it never calls a model',
       'A built-in web dashboard: a 3D floor plan with one tile per file and one pin per finding, a replay timeline, and an evidence inspector',
     ],
     result: '2,544 automated tests, plus a self-written benchmark suite',
@@ -319,7 +320,7 @@ export const experiments = [
         { stage: 'Static', line: 'Bandit, Semgrep, Gitleaks and AegisScan’s own checks run at the same time.' },
         {
           stage: 'Trigger',
-          line: 'Only chunks with a static finding or a risky pattern go to the LLM; --deep sends every eligible chunk.',
+          line: 'A normal scan skips the LLM; an LLM-assisted scan picks chunks with a static finding or risky pattern; --deep picks every eligible chunk.',
           branch: 'No finding, no LLM call',
         },
         {
@@ -335,7 +336,7 @@ export const experiments = [
         { stage: 'Correlate', line: 'Duplicates are merged, and a finding gains confidence when another tool agrees.' },
         {
           stage: 'Report',
-          line: 'Scores and results go to the terminal, HTML, SARIF or JSON; --fail-on fails the CI run past its threshold.',
+          line: 'Results go to the dashboard, terminal, HTML, SARIF or JSON, with a fix prompt available for each finding; --fail-on can fail a build.',
         },
       ],
       notes: ['2,544 automated tests', 'Self-written benchmark: 91.7% precision, all 71 in-scope issues found'],

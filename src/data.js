@@ -114,10 +114,9 @@ export const experiments = [
       {
         src: '/projects/archiva.webp',
         width: 1600,
-        height: 730,
-        alt: 'Archiva: a question box over two loaded documents, questions suggested from each one, and a third PDF still uploading, drawn as a stack of pages',
-        caption:
-          'The workspace: questions suggested from each document. While a new PDF is read, you can already ask about the rest.',
+        height: 726,
+        alt: 'Archiva: a question box over two loaded documents, with the opening text of the selected PDF drawn on a stack of pages',
+        caption: 'The workspace: pick a document to see how it opens, or ask a question across all of them.',
       },
     ],
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Groq', 'sentence-transformers', 'React'],

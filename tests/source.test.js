@@ -10,7 +10,8 @@ describe('where an answer comes from', () => {
       label: 'Archiva',
       command: { do: 'open', arg: 'archiva' },
     })
-    expect(sourceOf('Archiva has 523 tests.').command).toEqual({ do: 'results', arg: 'archiva' })
+    for (const n of ['1,272', '1272'])
+      expect(sourceOf(`Archiva has ${n} tests.`).command).toEqual({ do: 'results', arg: 'archiva' })
   })
 
   it('is Work for several projects, Career for a job and Skills for a skill', () => {

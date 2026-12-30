@@ -10,7 +10,7 @@ const check = (q, reply) =>
 
 describe('the checks on Kairo’s live answers', () => {
   it('pass a good answer', () => {
-    expect(check('Is Archiva any good?', 'Yes: Archiva runs 523 tests on every push.')).toEqual([])
+    expect(check('Is Archiva any good?', 'Yes: Archiva runs 1,272 tests on every push.')).toEqual([])
     expect(check('Does he know Kubernetes?', 'It isn’t on his resume; you could email him.')).toEqual([])
     expect(check('What is the capital of France?', '[off-topic] I’m here to help with Tarun’s profile.')).toEqual([])
   })

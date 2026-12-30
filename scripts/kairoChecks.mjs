@@ -8,7 +8,7 @@ import { buildSystemPrompt } from '../src/chat/prompt.js'
 import { SAYS_MISSING, sourceOf } from '../src/chat/source.js'
 
 export const QUESTIONS = [
-  { q: 'Is Archiva any good?', from: 'Archiva', has: /523/ },
+  { q: 'Is Archiva any good?', from: 'Archiva', has: /1,?272/ },
   { q: 'How does Markpull work?', from: 'Markpull', has: /page/i },
   { q: 'What does he do now?', from: 'Career', has: /Quintesys/ },
   { q: 'Why should I hire him?' },

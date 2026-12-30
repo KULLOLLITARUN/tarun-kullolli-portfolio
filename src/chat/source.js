@@ -10,7 +10,8 @@ export const SAYS_MISSING = /\b(isn['’]t|aren['’]t|not|doesn['’]t)\b[^.]{0
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Names as they are written (so "Express" the framework, not "express"), and whole.
 const names = (text, list) => list.some((n) => new RegExp(`(?<![\\w.])${escape(n)}(?![\\w])`).test(text))
-const numbers = (text) => text.match(/\d{2,}/g) || []
+// "1,272" and "1272" are the same number.
+const numbers = (text) => text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d{2,}/g) || []
 
 // The model writes narrow spaces and long hyphens, and 'Full-Stack' for 'Full Stack'.
 const plain = (s) => s.replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/[\u2010\u2011]/g, '-')

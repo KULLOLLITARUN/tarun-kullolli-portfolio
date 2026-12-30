@@ -49,7 +49,7 @@ export const experiments = [
     subtitle: 'Self-healing agentic RAG over your own documents',
     // The description in search results and link previews: at most 155 characters, or it gets cut off.
     search:
-      'Archiva answers questions strictly from your own documents and cites its sources. Hybrid retrieval, reranking and self-healing retries, with 523 tests.',
+      'Archiva answers questions strictly from your own documents and cites its sources. Hybrid retrieval, reranking and self-healing retries, with 1,272 tests.',
     year: '2026',
     role: 'solo build, AI-assisted',
     description:
@@ -58,18 +58,21 @@ export const experiments = [
       'Document Q&A has to answer strictly from the loaded documents, and say so when the answer is not there, instead of returning a weak or ungrounded answer.',
     approach: [
       'Hybrid search: keyword (BM25) and meaning-based (dense embeddings) results are merged with reciprocal rank fusion, then a cross-encoder re-ranks them',
-      'If no passage scores well enough, it answers "Not found in the document" without calling the LLM, and a semantic cache (cosine ≥ 0.97) skips the LLM for repeat questions',
-      'Self-healing: deterministic checks (overlap, number grounding, contradictions, zero LLM calls) classify a failure, then a healer rewrites the query, widens retrieval or tightens the prompt and retries',
-      'A router sends simple questions to a fast model (gpt-oss-20b) and complex ones to a strong model (gpt-oss-120b) on Groq',
-      'Also: multi-hop questions split into sub-questions, prompt-injection screening, scanned PDFs read with OCR as crash-safe background jobs, and Postgres storage shared by several workers',
+      'When the documents don\'t hold the answer it says "Not found in the document"; when the AI service is down it says "No answer" and why',
+      'Self-healing: checks that need no LLM (overlap, number grounding, contradictions) classify a failure, then a healer rewrites the query, widens retrieval or tightens the prompt and retries; a borderline first answer also goes to an LLM judge',
+      'A router sends simple questions to a fast model (gpt-oss-20b) and complex ones to a strong model (gpt-oss-120b) on Groq; if one is out of requests, the other answers',
+      'A passage cited from a PDF can open the real page, scrolled to the words the answer shares with it',
+      'Optional second, detailed reading of PDFs with Docling, in the background, for tables the quick reading misses or breaks; you can ask about the file the whole time',
+      'Also: multi-hop questions split into sub-questions, a semantic cache for repeat questions, prompt-injection screening, scanned PDFs read with OCR as crash-safe background jobs, and Postgres storage shared by several workers',
     ],
     result: 'Answers only from your documents, with self-healing retries',
     // What Kairo says about it on the guided tour.
     tourLine:
-      'Archiva answers only from your own documents, and retries and repairs its own failures. 523 tests run in CI.',
+      'Archiva answers only from your own documents, and retries and repairs its own failures. 1,272 tests run in CI.',
     results: [
-      '523 tests (unit, HTTP integration and Postgres) run in CI on every push, with every LLM call mocked',
-      'Offline retrieval-quality evaluation harness with golden queries, plus an end-to-end answer-quality eval against Groq',
+      '1,272 tests (1,048 backend, 224 frontend) run in CI on every push to main, with every LLM call mocked',
+      'On 30 questions about the tables of a 62-page guide, the right row reached the AI for 29 with the detailed reading, against 27 with the quick one',
+      'Offline retrieval evals, including 68 questions on long public documents, plus an end-to-end answer-quality eval against Groq',
       'Ingests .txt, .pdf, .docx, .md, .csv and .html; tables are kept as structured rows',
       'Answers stream over SSE with source citations',
     ],
@@ -84,37 +87,37 @@ export const experiments = [
         },
         { stage: 'Rerank', line: 'A cross-encoder re-ranks the merged passages.' },
         {
-          stage: 'Gate',
-          line: 'No passage good enough? It answers “Not found in the document” without calling the LLM.',
-          branch: 'Not found in the document',
-        },
-        {
           stage: 'Generate',
           line: 'A router sends simple questions to gpt-oss-20b and complex ones to gpt-oss-120b, on Groq.',
         },
         {
           stage: 'Reflect',
-          line: 'Deterministic checks (overlap, number grounding, contradictions) look for failures, with zero LLM calls.',
+          line: 'Checks that need no LLM (overlap, number grounding, contradictions) look for failures. A borderline first answer also goes to an LLM judge.',
         },
         {
           stage: 'Heal',
           line: 'A failure triggers a healer: rewrite the query, widen retrieval or tighten the prompt, then retry.',
           loop: 'Retrieve',
         },
-        { stage: 'Answer', line: 'The answer streams with source citations.' },
+        {
+          stage: 'Answer',
+          line: 'The answer comes with its sources, and a passage cited from a PDF can open the real page. If the documents don’t hold the answer, it says so.',
+          branch: 'Not found in the document',
+        },
       ],
-      notes: ['Repeat questions (semantic cache, cosine ≥ 0.97) skip the LLM', '523 tests in CI, LLM calls mocked'],
+      notes: ['Repeat questions are answered from a semantic cache', '1,272 tests in CI, LLM calls mocked'],
     },
     catch:
-      'It has no login. Anyone who can reach it can delete every document, so it is built to run on your own machine, not in public.',
+      'It has no login. Anyone who can reach it can read and delete every document, so it is built to run on your own machine, not in public.',
     architecture: ['Rewrite', 'Retrieve', 'Rerank', 'Generate', 'Reflect', 'Heal'],
     shots: [
       {
         src: '/projects/archiva.webp',
         width: 1600,
-        height: 727,
-        alt: 'Archiva workspace with two loaded documents, topic suggestions drawn from them and a question box',
-        caption: 'The workspace: loaded documents, topics suggested from them, and every answer traced back to a page.',
+        height: 730,
+        alt: 'Archiva: a question box over two loaded documents, questions suggested from each one, and a third PDF still uploading, drawn as a stack of pages',
+        caption:
+          'The workspace: questions suggested from each document. While a new PDF is read, you can already ask about the rest.',
       },
     ],
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Groq', 'sentence-transformers', 'React'],
